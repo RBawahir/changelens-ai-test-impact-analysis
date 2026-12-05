@@ -1,191 +1,110 @@
-# ChangeLens
+# ChangeLens: AI agents for test change-impact analysis
 
-**An AI agent team that works out how a change request affects testing, then proves whether it was right.**
+**A team of AI agents that reads a change request and tells a QA team, with evidence, which requirements,
+APIs and tests it affects. Then it checks its own predictions against the real changed app.**
 
-Give ChangeLens a product's approved baseline (requirements, API spec, test cases, automated tests) and a
-change request. In minutes it produces:
+![ChangeLens pipeline view](ChangeLensApp/docs/images/02_pipeline.png)
 
-1. a **Test Impact Analysis Report**: impacted requirements, API changes (breaking or not), an action for
-   every test case, new test cases, hidden side effects, risk, effort and open questions. A QA manager must
-   approve it;
-2. after approval, an updated **Test Case Document** with stable IDs, visible retirements, highlighted
-   changes and a change log;
-3. a **prediction check** that runs the old tests against the changed app and scores its own predictions
-   (precision and recall).
+## Why I built it
 
-It ships with a complete worked example, **Books Tracker v1.0 + change request CR-001**, and an offline
-**Demo Mode**, so you can try everything without an API key.
+When a product owner raises a change request, QA has to work out what it breaks. Which requirements change?
+Which test cases need updating, which can be retired, and what new tests are needed? Today that is done by
+hand. It is slow, depends on who does it, and misses the side effects nobody wrote down.
 
-![Pipeline view](docs/images/02_pipeline.png)
+ChangeLens does this analysis in minutes, keeps a human in charge through approval gates, and measures how
+accurate it was.
 
 ## Results on the worked example
+
+The repository includes a complete example: **Books Tracker v1.0** (a full-stack app with requirements, an
+API spec, 53 test cases and an automated test suite) and a change request, **CR-001**.
 
 | | |
 |---|---|
 | Change request split into | 11 change items + 12 open questions for the product owner |
 | Requirements | 17 of 24 modified or indirectly impacted; 5 new proposed |
-| API | 20 changes, 6 breaking |
+| API | 20 changes, 6 of them breaking |
 | Existing 53 test cases | 38 keep, 11 modify, 3 re-baseline, 1 retire; **28 new** |
-| Prediction check (old tests on the new app) | 6 failed; **all 6 predicted** (recall 1.0, precision 0.75) |
+| Prediction check (v1.0 tests run on v1.1) | 6 tests failed, **all 6 predicted** (recall 1.0, precision 0.75) |
 
 It also found side effects the change request never mentioned. For example, archived books would still have
-counted toward stats, the reading goal and shelf counts. And one UI test would break only because its test
-data made exactly one page at the new page size.
-
-> The recorded run uses **Demo Mode**: a curated analysis written against the real files and replayed by the
-> tool, labelled "DEMO MODE — no LLM calls" everywhere. The predictions were committed to Git before the
-> changed app was written. See `deliverables/C4_validation/` for the full, honest write-up.
-
-## Quick start (Windows, about 5 minutes)
-
-**You need:** Python 3.10+ and Node.js 18+ (Node is only needed for the prediction check's browser tests).
-Git is **not** needed.
-
-Put the three folders side by side:
-
-```
-<any folder>\
-  ChangeLensApp\          this repository
-  BookTrackerApp\         Books Tracker v1.0 + CR-001 (the worked example)
-  BookTrackerApp_v1.1\    Books Tracker v1.1 (CR-001 implemented), used by the prediction check
-```
-
-Then:
-
-```
-cd ChangeLensApp
-start.bat
-```
-
-The first run creates `.venv` and installs the requirements. After that it opens http://127.0.0.1:8765.
-On macOS/Linux use `./start.sh`.
-
-### Try it
-
-1. On **New run**, click **Use Books Tracker v1.0 + CR-001**, leave the provider on **Demo Mode** and click
-   **Start analysis**.
-2. Watch the agents work: status, live log, streamed output and **I/O & logs** for each agent.
-3. At each **review gate** (shown at the top of the page), enter your name and **Approve**. You can also
-   **Edit and approve**, **Regenerate with feedback** or **Reject**. Gate 2, the Impact Report, cannot be
-   skipped.
-4. Download the report and the updated Test Case Document from **Downloads**, and open
-   **Side-by-side v1.0 vs v1.1**.
-
-![Gate 2 review](docs/images/03_gate2_review.png)
-
-### Run the prediction check
-
-1. **One-time setup.** Install Books Tracker's test packages into its own Python:
-   ```
-   cd ..\BookTrackerApp
-   run_tests.bat tests\api
-   ```
-   This takes a few minutes the first time (it downloads a browser for the UI tests) and should end with
-   **37 passed**.
-2. On a completed run's page, go to **Prediction check**. Choose **Two folders (no Git needed)**; the
-   folders are filled in. Leave **Python for the tests** empty, so ChangeLens uses Books Tracker's own
-   `.venv`.
-3. Click **Run prediction check**. After about 2 minutes you should see 6 failed / 47 passed, precision
-   0.75, recall 1.0.
-
-![Prediction check](docs/images/05_prediction_check.png)
-
-## Use a real AI model
-
-Open **Settings** and pick a provider:
-
-| Provider | What you need | Default model |
-|---|---|---|
-| Demo Mode | nothing (offline) | curated replay |
-| Anthropic API | `ANTHROPIC_API_KEY` or a key saved on the Settings page | `claude-opus-5-5` |
-| OpenAI API | `OPENAI_API_KEY` or a key saved on the Settings page | `gpt-6.2-sol` |
-| Claude CLI | Claude Code installed and signed in (`claude` on PATH) | CLI default |
-
-Model lists were checked against the vendor docs on 2026-12-05; any newer model ID can be typed into
-**Custom model ID**. **Test connection** makes one tiny call.
-
-Keys stay on your machine (`data/secrets.json`, git-ignored; environment variables win), and they are
-redacted from every log.
+counted toward stats, the reading goal and shelf counts.
 
 ## How it works
 
-```
-Baseline Ingestion ─┐ parallel                  Gate 1 (optional): review change items
-CR Analyzer ────────┘ ──────────────────────────────┐
-Requirement Impact ─┐ parallel                      │
-API Impact ─────────┘ → Test Case Impact → Test Code Impact → Risk & Regression
-→ Reviewer/Validator (sends fixes back, max 2 loops) → Report Writer
-→ Gate 2 (MANDATORY) → Test Case Document Updater → Validator (v1.1) → Gate 3 (optional)
-→ Prediction check (optional)
-```
+Ten agents, each with one job, run as a pipeline with three human review gates:
 
-- **Ten agents behind an orchestrator.** Each agent has a prompt (`changelens/prompts/`), a JSON schema for
-  its output (`changelens/schemas/`) and a full record of input, prompt, response and output
-  (`runs/<run_id>/agents/`).
-- **Vendor-neutral.** Agents only talk to one `LLMProvider` interface, which validates every reply against
-  its schema and retries with the errors.
-- **Code where exactness matters, AI where judgement matters.** Parsing, ID checks, the validator, every
-  report table and the document rendering are plain code.
-- **The approval gate is enforced in code.** The updater refuses to run without a recorded approval whose
-  SHA-256 matches the report on disk.
-- **Runs are resumable.** State is saved after every step.
+1. **Read the baseline:** requirements, API spec, test cases and test code are parsed and linked.
+2. **Analyse the change:** the change request is split into change items and open questions.
+3. **Work out the impact:** separate agents assess requirements, the API, every test case and the test code,
+   then risk and regression scope.
+4. **Check the work:** a rule-based validator catches gaps (for example, a new requirement with no test) and
+   sends the work back for a fix, up to twice.
+5. **Report and approve:** a QA manager must approve the Impact Report (Word, Excel and JSON). Approval is
+   locked to the exact report that was reviewed.
+6. **Update the test cases:** only after approval, an updated Test Case Document is produced with stable
+   IDs, visible retirements and a change log.
+7. **Prove it:** the prediction check runs the old test suite against the changed app and scores the
+   predictions with precision and recall.
 
-Full design: [`docs/ChangeLens_Design.docx`](docs/ChangeLens_Design.docx).
-Plain-language overview: [`docs/ChangeLens_Interview_Pitch.docx`](docs/ChangeLens_Interview_Pitch.docx).
+![Gate 2 review: the Impact Report must be approved](ChangeLensApp/docs/images/03_gate2_review.png)
 
-![Side-by-side comparison](docs/images/04_compare.png)
+![Prediction check results](ChangeLensApp/docs/images/05_prediction_check.png)
 
-## Command line
+## What this project shows
 
-```
-.venv\Scripts\python -m changelens.cli run --prd ..\BookTrackerApp\docs\Books_Tracker_PRD_v1.0.md ^
-  --api ..\BookTrackerApp\api\openapi.yaml --tcd ..\BookTrackerApp\docs\Test_Case_Document_v1.0.xlsx ^
-  --tests ..\BookTrackerApp\tests --cr ..\BookTrackerApp\change_request\CR-001.md --provider demo
-.venv\Scripts\python -m changelens.cli status <run_id>
-.venv\Scripts\python -m changelens.cli decide <run_id> --gate gate_2 --decision approve --approver "Your Name"
-.venv\Scripts\python -m changelens.cli resume <run_id>
-.venv\Scripts\python -m changelens.cli check <run_id> --changed-app-dir ..\BookTrackerApp_v1.1 --baseline-tests-dir ..\BookTrackerApp\tests
-.venv\Scripts\python -m changelens.cli check <run_id> --repo ..\BookTrackerApp --baseline-ref v1.0 --changed-ref v1.1   (needs Git)
-```
+- **Agentic AI design:** single-purpose agents, parallel stages, schema-validated outputs, a validator with
+  a fix loop, and resumable runs.
+- **Human in the loop:** mandatory approval gates, with edit, regenerate-with-feedback and reject options.
+- **Provider-agnostic LLM layer:** Anthropic, OpenAI, the Claude CLI, and an offline Demo Mode.
+- **Test engineering:** traceability from requirements to test cases to test code, regression scoping, and
+  measuring prediction accuracy against real test results.
+- **Full-stack delivery:** FastAPI web app with live progress, plus Word and Excel report generation.
 
-`run` stops at every enabled gate. `--no-gate-1` and `--no-gate-3` switch the optional gates off; Gate 2
-always stops.
+## Tech stack
+
+| Part | Technology |
+|---|---|
+| ChangeLens | Python, FastAPI, Jinja2, server-sent events, Pydantic, JSON Schema, python-docx, openpyxl, Anthropic and OpenAI SDKs, pytest |
+| Books Tracker (the example app) | FastAPI, SQLAlchemy, SQLite, JWT auth, React, Vite |
+| Books Tracker tests | pytest (API tests), Playwright (UI tests) |
 
 ## Repository layout
 
 ```
-changelens/          the app: agents, providers, parsers, renderers, prediction check, web UI, orchestrator, CLI
-demo/fixtures/       curated Demo Mode outputs (generated and validated by tools/build_demo_fixtures.py)
-docs/                design note, plain-language overview, build prompt, screenshots
-deliverables/        the recorded CR-001 run (C3), the prediction validation (C4), the final summary (C5)
-tests/               ChangeLens's own tests:  .venv\Scripts\python -m pytest tests -q
-tools/               schema and fixture generators
-data/, runs/         local settings/keys and run folders (git-ignored)
+ChangeLensApp/          the ChangeLens app, docs and the recorded run (deliverables/)
+BookTrackerApp/         Books Tracker v1.0 baseline + change request CR-001
+BookTrackerApp_v1.1/    Books Tracker v1.1 with CR-001 implemented (used by the prediction check)
 ```
 
-To rebuild the whole project from scratch with an AI coding assistant, use
-[`docs/ChangeLens_Build_Prompt.md`](docs/ChangeLens_Build_Prompt.md).
+## Try it
 
-## Troubleshooting
+You need Python 3.10+ and Node.js 18+. Git and an API key are **not** needed: Demo Mode runs offline.
 
-| Problem | Fix |
-|---|---|
-| `start.bat` fails at once | Check `python --version` (3.10+) or `py -3 --version` |
-| A gate looks "stuck" | It's waiting for you. The review panel is at the top of the run page |
-| Prediction check: "missing the package 'X'" | Run `run_tests.bat tests\api` once in `BookTrackerApp` |
-| Prediction check: "Git is not installed" | Use **Two folders (no Git needed)** mode |
-| Prediction check: "port already in use" | Close other Books Tracker windows (the tests use ports 8899 and 4899) |
-| Demo Mode refuses my inputs | Demo Mode only knows Books Tracker + CR-001. Use a real provider for other products |
+```
+cd ChangeLensApp
+start.bat          (Windows)
+./start.sh         (macOS / Linux)
+```
 
-## Known limitations
+Then open http://127.0.0.1:8765, click **Use Books Tracker v1.0 + CR-001**, keep **Demo Mode** and click
+**Start analysis**. Full steps are in [ChangeLensApp/README.md](ChangeLensApp/README.md).
 
-- No live AI run has been recorded yet; the live providers are tested with simulated responses.
-- The prediction check measures one thing: which existing tests break. It does not judge the new test cases.
-- Input formats: Markdown or Word PRDs with `FR-xx`/`NFR-xx` headings, OpenAPI 3.x, test case tables with a
-  TC ID column, pytest test code.
-- Single user, local only. No login; it binds to 127.0.0.1.
+## Read more
 
-## Credits
+- [Project story, in plain language](ChangeLensApp/docs/ChangeLens_Interview_Pitch.md)
+- [Technical design](ChangeLensApp/docs/ChangeLens_Design.md)
+- [Prediction validation write-up](ChangeLensApp/deliverables/C4_validation/C4_Prediction_Validation_CR-001.md)
+- [Final summary](ChangeLensApp/deliverables/C5_Final_Summary.md)
+- [Running Books Tracker on its own](BookTrackerApp/README.md)
 
-Built by Rashida Bawahir for the GenAI and Agentic AI course (Neural Chaos), with Claude as an AI pair
-programmer.
+## A note on honesty
+
+- The recorded run uses **Demo Mode**: a curated analysis written against the real files and replayed by the
+  tool, labelled as Demo Mode everywhere it appears. With an API key, the same pipeline runs on a live model.
+- The precision and recall figures come from actually running the v1.0 test suite against v1.1.
+- Built as part of the GenAI and Agentic AI course (Neural Chaos), with Claude as an AI pair programmer.
+
+## Author
+
+**Rashida Bawahir**
