@@ -1,0 +1,37 @@
+{
+  "phase": "tcd",
+  "passed": true,
+  "checks": [
+    {
+      "rule": "T1",
+      "description": "No v1.0 test case was dropped or renumbered",
+      "status": "pass",
+      "issues": 0
+    },
+    {
+      "rule": "T2",
+      "description": "Test case IDs are unique and new IDs continue the numbering",
+      "status": "pass",
+      "issues": 0
+    },
+    {
+      "rule": "T3",
+      "description": "Every active v1.1 requirement has at least one active test case",
+      "status": "pass",
+      "issues": 0
+    },
+    {
+      "rule": "T4",
+      "description": "Every change log entry links to an impact ID in the approved report",
+      "status": "pass",
+      "issues": 0
+    },
+    {
+      "rule": "T5",
+      "description": "Every retired test case is marked with the CR and a reason",
+      "status": "pass",
+      "issues": 0
+    }
+  ],
+  "issues": []
+}

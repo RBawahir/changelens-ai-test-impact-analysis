@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}New run · ChangeLens{% endblock %}
+{% block banner %}{% if settings.provider == 'demo' %}<div class="demo-banner" data-testid="demo-banner">{{ demo_label }} — Demo Mode is the default provider. Change it per run below or on the Settings page.</div>{% endif %}{% endblock %}
+{% block content %}
+<h1>New impact analysis run</h1>
+<p class="muted">Give ChangeLens the approved baseline and the change request. For each input, upload files or type local paths (one per line). The Test Case Document is never changed until you approve the Impact Report.</p>
+{% if sample %}
+<div class="card row"><div style="flex:1"><b>Books Tracker sample found</b> next to this app. Fill the form with its v1.0 baseline and CR-001.</div>
+<button type="button" class="secondary" id="fill-sample" data-testid="fill-sample">Use Books Tracker v1.0 + CR-001</button></div>
+{% endif %}
+<form id="run-form" class="card" enctype="multipart/form-data">
+  <label>Run name <input type="text" name="name" data-testid="run-name" placeholder="e.g. CR-001 impact analysis"></label>
+  <div class="grid2">
+    <div><label>PRD <span class="hint">(.md / .docx)</span></label>
+      <textarea name="prd_path" data-testid="prd-path" placeholder="C:\path\Books_Tracker_PRD_v1.0.md"></textarea>
+      <input type="file" name="prd_files" accept=".md,.docx,.txt" data-testid="prd-files"></div>
+    <div><label>API specification <span class="hint">(OpenAPI .yaml/.json, optional .md)</span></label>
+      <textarea name="api_path" data-testid="api-path"></textarea>
+      <input type="file" name="api_files" multiple accept=".yaml,.yml,.json,.md" data-testid="api-files"></div>
+    <div><label>Test Case Document <span class="hint">(.xlsx / .docx / .md; give both renderings if you have them)</span></label>
+      <textarea name="tcd_path" data-testid="tcd-path"></textarea>
+      <input type="file" name="tcd_files" multiple accept=".xlsx,.docx,.md" data-testid="tcd-files"></div>
+    <div><label>Test code <span class="hint">(local folder path or git URL, or upload a .zip)</span></label>
+      <input type="text" name="test_code" data-testid="test-code-path">
+      <input type="file" name="test_zip" accept=".zip" data-testid="test-zip"></div>
+  </div>
+  <label>Change request <span class="hint">(.md / .docx / .pdf / .txt file, or paste the text)</span></label>
+  <div class="grid2">
+    <div><textarea name="cr_path" data-testid="cr-path" placeholder="Path to the CR file"></textarea>
+      <input type="file" name="cr_files" accept=".md,.docx,.pdf,.txt" data-testid="cr-files"></div>
+    <div><textarea name="cr_text" data-testid="cr-text" placeholder="…or paste the CR text here"></textarea></div>
+  </div>
+  <h2>LLM provider for this run</h2>
+  <div class="grid3">
+    <div><label>Provider</label><select name="provider" id="provider" data-testid="run-provider">
+      <option value="">Use Settings default ({{ settings.provider }})</option>
+      {% for p in providers %}<option value="{{ p.id }}">{{ p.label }}</option>{% endfor %}</select></div>
+    <div><label>Model</label><select name="model" id="model" data-testid="run-model"><option value="">Settings default</option></select></div>
+    <div><label>Custom model ID <span class="hint">(overrides the list)</span></label><input type="text" name="custom_model" data-testid="run-custom-model"></div>
+    <div><label>Temperature <span class="hint">(blank = provider default)</span></label><input type="number" step="0.1" min="0" max="2" name="temperature" data-testid="run-temperature"></div>
+    <div><label>Max tokens per call</label><input type="number" name="max_tokens" placeholder="{{ settings.max_tokens }}" data-testid="run-max-tokens"></div>
+  </div>
+  <h2>Human review gates</h2>
+  <div class="row">
+    <label class="row" style="font-weight:400"><input type="checkbox" name="gate_1" {% if settings.gates.gate_1 %}checked{% endif %} data-testid="gate1-toggle"> Gate 1 — review change items after the CR Analyzer</label>
+    <label class="row" style="font-weight:400"><input type="checkbox" checked disabled> Gate 2 — approve the Impact Report (mandatory)</label>
+    <label class="row" style="font-weight:400"><input type="checkbox" name="gate_3" {% if settings.gates.gate_3 %}checked{% endif %} data-testid="gate3-toggle"> Gate 3 — review Test Case Document v1.1</label>
+  </div>
+  <div class="row" style="margin-top:14px"><button type="submit" data-testid="start-run">Start analysis</button><span id="form-msg"></span></div>
+</form>
+<script>
+const MODELS = {{ models|tojson }};
+const SAMPLE = {{ (sample or {})|tojson }};
+const prov = document.getElementById('provider'), model = document.getElementById('model');
+prov.addEventListener('change', () => { model.innerHTML = '<option value="">Settings default</option>' + (MODELS[prov.value]||[]).map(m => `<option value="${m.id}">${m.label}</option>`).join(''); });
+const fill = document.getElementById('fill-sample');
+if (fill) fill.onclick = () => { const f = document.getElementById('run-form');
+  f.name.value = 'Books Tracker v1.0 + CR-001'; f.prd_path.value = SAMPLE.prd; f.api_path.value = SAMPLE.api_spec;
+  f.tcd_path.value = SAMPLE.tcd; f.test_code.value = SAMPLE.test_code; f.cr_path.value = SAMPLE.cr; };
+document.getElementById('run-form').onsubmit = async (e) => { e.preventDefault(); const msg = document.getElementById('form-msg');
+  msg.textContent = 'Starting…'; const r = await fetch('/api/runs', {method: 'POST', body: new FormData(e.target)}); const j = await r.json();
+  if (!r.ok) { msg.innerHTML = `<span class="msg err" data-testid="form-error">${j.error}</span>`; return; } location.href = j.url; };
+</script>
+{% endblock %}

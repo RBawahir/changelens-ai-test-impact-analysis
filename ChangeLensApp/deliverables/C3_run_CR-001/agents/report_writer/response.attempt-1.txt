@@ -1,0 +1,182 @@
+{
+ "executive_summary": "CR-001 makes six changes to Books Tracker: half-star ratings, a Paused status, renaming Abandoned to Did Not Finish, turning delete into a restorable archive, 25 books per page, and a new lending feature, plus a faster search target. ChangeLens split it into 11 change items and checked all 24 baseline requirements and 53 test cases against them.\nThe test impact is moderate but real: 17 requirements change or are indirectly affected, 6 API changes are breaking, 15 existing test cases need updating, 1 is retired and 28 new test cases are needed. ChangeLens predicts that 6 of the 53 current automated tests will fail against the new version as written, and 2 more depend on unanswered questions.\nThe biggest risks are not in the CR text. Archiving a book would still count it in the stats dashboard, the reading goal and shelf counts unless the team decides otherwise, and the status rename changes words readers see on every screen. Twelve open questions for the product owner are listed; four of them (AMB-01, AMB-04, AMB-05 and AMB-08) should be answered before development starts.",
+ "key_messages": [
+  "11 change items; 17 of 24 requirements are modified or indirectly impacted; 5 new requirements proposed (FR-19 to FR-23).",
+  "6 breaking API changes, mostly from the status rename, the rating type and the page-size default.",
+  "53 existing test cases: 38 keep, 11 modify, 3 re-baseline, 1 retire (TC-009, permanent delete); 28 new test cases.",
+  "Predicted on the unchanged v1.0 suite: 45 pass, 6 fail, 2 uncertain.",
+  "Hidden impacts found: stats, goal and shelf counts would include archived books; UI labels change for every status; a pagination UI test breaks through its test data.",
+  "Full regression recommended: the suite is fast and the change touches shared data.",
+  "Approve on condition that AMB-01, AMB-04, AMB-05 and AMB-08 are answered or the stated assumptions are accepted."
+ ],
+ "indirect_impacts": [
+  {
+   "id": "HID-01",
+   "title": "Status breakdown keys change on the stats dashboard",
+   "description": "The stats endpoint returns raw status values as keys. After the rename, 'abandoned' disappears and 'did_not_finish' and 'paused' appear. Dashboards or clients keyed on 'abandoned' break.",
+   "how_found": "FR-18 dependency on Book.status values; TC-030 asserts the exact breakdown dict.",
+   "chg_ids": [
+    "CHG-02",
+    "CHG-03"
+   ],
+   "req_ids": [
+    "FR-18"
+   ],
+   "tc_ids": [
+    "TC-030",
+    "NTC-14"
+   ]
+  },
+  {
+   "id": "HID-02",
+   "title": "Archived books would still count in stats and the reading goal",
+   "description": "Stats and goal progress count every finished book the user owns. The CR only removes archived books from lists and search, so a reader who archives a finished book would still see it counted.",
+   "how_found": "FR-17 and FR-18 read Book.status and finished_at with no notion of hidden books.",
+   "chg_ids": [
+    "CHG-04"
+   ],
+   "req_ids": [
+    "FR-17",
+    "FR-18"
+   ],
+   "tc_ids": [
+    "NTC-13"
+   ]
+  },
+  {
+   "id": "HID-03",
+   "title": "Shelf book counts include archived books",
+   "description": "Shelf book_count counts every link row, so archived books would still be counted on their shelves.",
+   "how_found": "FR-11 dependency on BookShelf rows.",
+   "chg_ids": [
+    "CHG-04"
+   ],
+   "req_ids": [
+    "FR-11"
+   ],
+   "tc_ids": [
+    "NTC-15"
+   ]
+  },
+  {
+   "id": "HID-04",
+   "title": "A UI pagination test breaks through its test data",
+   "description": "The pagination UI test creates 20 books on top of 5 seeded ones, i.e. exactly 25. At 25 per page there is no second page, so the test fails even though pagination works.",
+   "how_found": "TC-050's test data and the page-size dependency.",
+   "chg_ids": [
+    "CHG-06"
+   ],
+   "req_ids": [
+    "FR-16"
+   ],
+   "tc_ids": [
+    "TC-050"
+   ]
+  },
+  {
+   "id": "HID-05",
+   "title": "Status labels change on every screen",
+   "description": "The UI shows raw status values ('finished', 'abandoned'). Showing 'Did Not Finish' needs reader-facing labels, which changes the visible text of every status and breaks UI tests that check it.",
+   "how_found": "Ingestion note: status values are rendered raw; TC-042 and TC-045 assert the raw text.",
+   "chg_ids": [
+    "CHG-03"
+   ],
+   "req_ids": [
+    "FR-06",
+    "FR-07"
+   ],
+   "tc_ids": [
+    "TC-042",
+    "TC-045",
+    "NTC-09"
+   ]
+  },
+  {
+   "id": "HID-06",
+   "title": "'Lent Out' could collide with user shelves",
+   "description": "If Lent Out is a normal shelf, readers could create a duplicate, toggle books on and off it by hand, and it would appear in the shelf checkboxes on the book page.",
+   "how_found": "FR-11/FR-12 dependency: all shelves are user-managed; TC-046 clicks the last shelf checkbox.",
+   "chg_ids": [
+    "CHG-10"
+   ],
+   "req_ids": [
+    "FR-11",
+    "FR-12"
+   ],
+   "tc_ids": [
+    "TC-046",
+    "NTC-22"
+   ]
+  },
+  {
+   "id": "HID-07",
+   "title": "The archive filter lands on the performance-critical query",
+   "description": "Search must now exclude archived books while meeting a tighter 200 ms target on the same query.",
+   "how_found": "FR-14 and NFR-02 share GET /api/books.",
+   "chg_ids": [
+    "CHG-04",
+    "CHG-11"
+   ],
+   "req_ids": [
+    "FR-14",
+    "NFR-02"
+   ],
+   "tc_ids": [
+    "TC-053",
+    "NTC-23"
+   ]
+  },
+  {
+   "id": "HID-08",
+   "title": "Seed data changes would break count-based tests",
+   "description": "Several tests assert seeded counts (5 and 1 books, 2 finished). Seed data for the new features must be added without changing these counts.",
+   "how_found": "NFR-04 dependency and tc_dependencies for TC-011, TC-036, TC-028, TC-042.",
+   "chg_ids": [
+    "CHG-03",
+    "CHG-07"
+   ],
+   "req_ids": [
+    "NFR-04"
+   ],
+   "tc_ids": [
+    "TC-011",
+    "TC-036",
+    "TC-042"
+   ]
+  },
+  {
+   "id": "HID-09",
+   "title": "Existing data must be migrated",
+   "description": "Stored 'abandoned' statuses and integer ratings must be converted; the CR says existing books and ratings must look the same.",
+   "how_found": "FR-07 and FR-09 store enum and integer values in the database.",
+   "chg_ids": [
+    "CHG-01",
+    "CHG-03"
+   ],
+   "req_ids": [
+    "FR-07",
+    "FR-09"
+   ],
+   "tc_ids": [
+    "NTC-03",
+    "NTC-08"
+   ]
+  },
+  {
+   "id": "HID-10",
+   "title": "Rating type change can break API clients",
+   "description": "Ratings become decimal numbers (4.5) in every book response; clients that expect integers may fail.",
+   "how_found": "BookOut.rating schema type.",
+   "chg_ids": [
+    "CHG-01"
+   ],
+   "req_ids": [
+    "FR-09"
+   ],
+   "tc_ids": [
+    "TC-016"
+   ]
+  }
+ ],
+ "recommendation": "Approve the impact analysis as the basis for test planning, on condition that the product owner answers AMB-01 (API rename), AMB-04 (archived books in stats, goal and shelf counts), AMB-05 (archived book detail) and AMB-08 (Lent Out shelf) before development starts, or explicitly accepts the stated assumptions. Run the full regression suite plus the 28 new test cases on v1.1, and re-run ChangeLens if any answer differs from the assumption."
+}

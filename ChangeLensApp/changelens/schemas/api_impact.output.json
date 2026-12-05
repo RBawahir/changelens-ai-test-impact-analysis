@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ApiImpact",
+  "type": "object",
+  "properties": {
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "impact_id": {
+            "type": "string",
+            "pattern": "^IMP-A-\\d+$"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "element": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "request",
+              "response",
+              "status",
+              "default",
+              "enum",
+              "behaviour",
+              "schema"
+            ]
+          },
+          "before": {
+            "type": "string"
+          },
+          "after": {
+            "type": "string"
+          },
+          "breaking": {
+            "type": "boolean"
+          },
+          "rationale": {
+            "type": "string"
+          },
+          "chg_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^CHG-\\d+$"
+            }
+          },
+          "req_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(FR|NFR)-\\d+$"
+            }
+          },
+          "confidence": {
+            "enum": [
+              "High",
+              "Medium",
+              "Low"
+            ]
+          }
+        },
+        "required": [
+          "impact_id",
+          "method",
+          "path",
+          "element",
+          "kind",
+          "before",
+          "after",
+          "breaking",
+          "rationale",
+          "chg_ids",
+          "req_ids",
+          "confidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "new_endpoints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "impact_id": {
+            "type": "string",
+            "pattern": "^IMP-A-\\d+$"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "req_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(FR|NFR)-\\d+$"
+            }
+          },
+          "chg_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^CHG-\\d+$"
+            }
+          },
+          "status": {
+            "const": "proposed"
+          }
+        },
+        "required": [
+          "impact_id",
+          "method",
+          "path",
+          "purpose",
+          "req_ids",
+          "chg_ids",
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "changes",
+    "new_endpoints"
+  ],
+  "additionalProperties": false
+}

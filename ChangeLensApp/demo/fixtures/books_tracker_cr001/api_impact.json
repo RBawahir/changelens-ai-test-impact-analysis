@@ -1,0 +1,463 @@
+{
+ "task": "api_impact",
+ "curated": true,
+ "response": {
+  "changes": [
+   {
+    "impact_id": "IMP-A-01",
+    "method": "POST",
+    "path": "/api/books/{book_id}/rating",
+    "element": "RatingReviewUpdate.rating",
+    "kind": "request",
+    "before": "integer 1-5",
+    "after": "number, multiple of 0.5, 0.5-5.0",
+    "breaking": false,
+    "rationale": "Widening: every valid v1.0 request is still valid.",
+    "chg_ids": [
+     "CHG-01"
+    ],
+    "req_ids": [
+     "FR-09",
+     "NFR-05"
+    ],
+    "confidence": "High"
+   },
+   {
+    "impact_id": "IMP-A-02",
+    "method": "GET",
+    "path": "/api/books",
+    "element": "BookOut.rating (all book responses)",
+    "kind": "schema",
+    "before": "integer|null",
+    "after": "number|null (e.g. 4.5)",
+    "breaking": true,
+    "rationale": "Clients that type rating as an integer (generated clients, strict parsers) can break on 4.5.",
+    "chg_ids": [
+     "CHG-01"
+    ],
+    "req_ids": [
+     "FR-09",
+     "FR-06"
+    ],
+    "confidence": "High"
+   },
+   {
+    "impact_id": "IMP-A-03",
+    "method": "GET",
+    "path": "/api/books",
+    "element": "query min_rating",
+    "kind": "request",
+    "before": "integer 1-5",
+    "after": "number 0.5-5.0 in half steps",
+    "breaking": false,
+    "rationale": "Widening of accepted values.",
+    "chg_ids": [
+     "CHG-01"
+    ],
+    "req_ids": [
+     "FR-15"
+    ],
+    "confidence": "Medium"
+   },
+   {
+    "impact_id": "IMP-A-04",
+    "method": "POST",
+    "path": "/api/books/{book_id}/status",
+    "element": "ReadingStatus enum",
+    "kind": "enum",
+    "before": "want_to_read | reading | finished | abandoned",
+    "after": "want_to_read | reading | paused | finished | did_not_finish",
+    "breaking": true,
+    "rationale": "'abandoned' is removed (renamed) and 'paused' added; requests with 'abandoned' are rejected and strict clients may reject the new values (AMB-01 default).",
+    "chg_ids": [
+     "CHG-02",
+     "CHG-03"
+    ],
+    "req_ids": [
+     "FR-07"
+    ],
+    "confidence": "High"
+   },
+   {
+    "impact_id": "IMP-A-05",
+    "method": "POST",
+    "path": "/api/books/{book_id}/status",
+    "element": "transition rules",
+    "kind": "behaviour",
+    "before": "reading → finished | abandoned",
+    "after": "reading → paused | finished | did_not_finish; paused → reading | did_not_finish",
+    "breaking": false,
+    "rationale": "New transitions are additive; removal of 'abandoned' is covered by IMP-A-04.",
+    "chg_ids": [
+     "CHG-02",
+     "CHG-03"
+    ],
+    "req_ids": [
+     "FR-07"
+    ],
+    "confidence": "High"
+   },
+   {
+    "impact_id": "IMP-A-06",
+    "method": "GET",
+    "path": "/api/books",
+    "element": "query status",
+    "kind": "enum",
+    "before": "accepts abandoned",
+    "after": "accepts paused, did_not_finish; 'abandoned' returns 422",
+    "breaking": true,
+    "rationale": "Saved filters or clients sending status=abandoned break.",
+    "chg_ids": [
+     "CHG-02",
+     "CHG-03"
+    ],
+    "req_ids": [
+     "FR-15"
+    ],
+    "confidence": "High"
+   },
+   {
+    "impact_id": "IMP-A-07",
+    "method": "POST",
+    "path": "/api/books/{book_id}/rating",
+    "element": "allowed states",
+    "kind": "behaviour",
+    "before": "finished | abandoned",
+    "after": "finished | did_not_finish",
+    "breaking": false,
+    "rationale": "Same rule under the new name.",
+    "chg_ids": [
+     "CHG-03"
+    ],
+    "req_ids": [
+     "FR-09",
+     "FR-10"
+    ],
+    "confidence": "High"
+   },
+   {
+    "impact_id": "IMP-A-08",
+    "method": "DELETE",
+    "path": "/api/books/{book_id}",
+    "element": "operation semantics",
+    "kind": "behaviour",
+    "before": "Hard delete; 204; GET afterwards 404",
+    "after": "Archive; 204; book hidden from list/search/detail; restorable; 409 if the book has an open loan",
+    "breaking": true,
+    "rationale": "Same status code, different meaning: clients that relied on data being gone (or that delete lent books) see different behaviour.",
+    "chg_ids": [
+     "CHG-04"
+    ],
+    "req_ids": [
+     "FR-05"
+    ],
+    "confidence": "High"
+   },
+   {
+    "impact_id": "IMP-A-09",
+    "method": "GET",
+    "path": "/api/books",
+    "element": "result set",
+    "kind": "behaviour",
+    "before": "All owned books",
+    "after": "Owned books that are not archived",
+    "breaking": false,
+    "rationale": "Result narrowing; contract shape unchanged.",
+    "chg_ids": [
+     "CHG-04"
+    ],
+    "req_ids": [
+     "FR-06",
+     "FR-14"
+    ],
+    "confidence": "High"
+   },
+   {
+    "impact_id": "IMP-A-10",
+    "method": "GET",
+    "path": "/api/books/{book_id}",
+    "element": "archived book",
+    "kind": "status",
+    "before": "n/a (no archive)",
+    "after": "404 for an archived book (AMB-05 default)",
+    "breaking": false,
+    "rationale": "New case only.",
+    "chg_ids": [
+     "CHG-04"
+    ],
+    "req_ids": [
+     "FR-06"
+    ],
+    "confidence": "Medium"
+   },
+   {
+    "impact_id": "IMP-A-11",
+    "method": "GET",
+    "path": "/api/books",
+    "element": "query page_size default",
+    "kind": "default",
+    "before": "20",
+    "after": "25",
+    "breaking": true,
+    "rationale": "Clients that omit page_size and assume 20 per page get different pages.",
+    "chg_ids": [
+     "CHG-06"
+    ],
+    "req_ids": [
+     "FR-16"
+    ],
+    "confidence": "High"
+   },
+   {
+    "impact_id": "IMP-A-12",
+    "method": "GET",
+    "path": "/api/books",
+    "element": "BookOut fields",
+    "kind": "response",
+    "before": "no archive/loan fields",
+    "after": "adds archived_at (null for active) and current_loan (null or loan summary)",
+    "breaking": false,
+    "rationale": "Additive optional fields.",
+    "chg_ids": [
+     "CHG-04",
+     "CHG-07"
+    ],
+    "req_ids": [
+     "FR-06"
+    ],
+    "confidence": "Medium"
+   },
+   {
+    "impact_id": "IMP-A-13",
+    "method": "GET",
+    "path": "/api/stats",
+    "element": "StatsOut.status_breakdown keys",
+    "kind": "response",
+    "before": "keys from {want_to_read, reading, finished, abandoned}",
+    "after": "keys from {want_to_read, reading, paused, finished, did_not_finish}; archived books excluded",
+    "breaking": true,
+    "rationale": "Dashboard clients keyed on 'abandoned' break.",
+    "chg_ids": [
+     "CHG-02",
+     "CHG-03",
+     "CHG-04"
+    ],
+    "req_ids": [
+     "FR-18"
+    ],
+    "confidence": "High"
+   },
+   {
+    "impact_id": "IMP-A-14",
+    "method": "GET",
+    "path": "/api/stats",
+    "element": "books_finished / pages_read / average_rating",
+    "kind": "behaviour",
+    "before": "all owned books",
+    "after": "archived books excluded; average over half-star ratings",
+    "breaking": false,
+    "rationale": "Values change for users with archived books (AMB-04).",
+    "chg_ids": [
+     "CHG-01",
+     "CHG-04"
+    ],
+    "req_ids": [
+     "FR-18"
+    ],
+    "confidence": "Medium"
+   },
+   {
+    "impact_id": "IMP-A-15",
+    "method": "GET",
+    "path": "/api/goals/{year}",
+    "element": "books_read",
+    "kind": "behaviour",
+    "before": "counts all finished books",
+    "after": "excludes archived finished books",
+    "breaking": false,
+    "rationale": "Values change for users with archived books (AMB-04). PUT /api/goals returns the same progress block.",
+    "chg_ids": [
+     "CHG-04"
+    ],
+    "req_ids": [
+     "FR-17"
+    ],
+    "confidence": "Medium"
+   },
+   {
+    "impact_id": "IMP-A-16",
+    "method": "PUT",
+    "path": "/api/goals",
+    "element": "books_read in response",
+    "kind": "behaviour",
+    "before": "counts all finished books",
+    "after": "excludes archived finished books",
+    "breaking": false,
+    "rationale": "Same rule as IMP-A-15.",
+    "chg_ids": [
+     "CHG-04"
+    ],
+    "req_ids": [
+     "FR-17"
+    ],
+    "confidence": "Medium"
+   },
+   {
+    "impact_id": "IMP-A-17",
+    "method": "GET",
+    "path": "/api/shelves",
+    "element": "book_count",
+    "kind": "behaviour",
+    "before": "counts all linked books",
+    "after": "excludes archived books",
+    "breaking": false,
+    "rationale": "AMB-04 default.",
+    "chg_ids": [
+     "CHG-04"
+    ],
+    "req_ids": [
+     "FR-11"
+    ],
+    "confidence": "Medium"
+   },
+   {
+    "impact_id": "IMP-A-18",
+    "method": "POST",
+    "path": "/api/shelves",
+    "element": "shelf name",
+    "kind": "status",
+    "before": "any unique name",
+    "after": "'Lent Out' (any case) rejected with 409 duplicate_shelf",
+    "breaking": false,
+    "rationale": "New error case only (AMB-08).",
+    "chg_ids": [
+     "CHG-10"
+    ],
+    "req_ids": [
+     "FR-11",
+     "FR-23"
+    ],
+    "confidence": "Medium"
+   },
+   {
+    "impact_id": "IMP-A-19",
+    "method": "POST",
+    "path": "/api/books/{book_id}/shelves/{shelf_id}",
+    "element": "archived book",
+    "kind": "status",
+    "before": "n/a",
+    "after": "404 for an archived book",
+    "breaking": false,
+    "rationale": "Follows AMB-05.",
+    "chg_ids": [
+     "CHG-04"
+    ],
+    "req_ids": [
+     "FR-12"
+    ],
+    "confidence": "Medium"
+   },
+   {
+    "impact_id": "IMP-A-20",
+    "method": "POST",
+    "path": "/api/dev/reset-seed",
+    "element": "seed dataset",
+    "kind": "behaviour",
+    "before": "priya: 5 books incl. one abandoned; sam: 1",
+    "after": "same books with the abandoned one migrated to did_not_finish; extra seed data for new features must not change existing counts",
+    "breaking": false,
+    "rationale": "Count-based tests depend on the seed (TC-011, TC-036, TC-042, TC-030).",
+    "chg_ids": [
+     "CHG-03",
+     "CHG-07"
+    ],
+    "req_ids": [
+     "NFR-04"
+    ],
+    "confidence": "Medium"
+   }
+  ],
+  "new_endpoints": [
+   {
+    "impact_id": "IMP-A-21",
+    "method": "GET",
+    "path": "/api/books/archive",
+    "purpose": "List the caller's archived books (paginated like GET /api/books).",
+    "req_ids": [
+     "FR-19"
+    ],
+    "chg_ids": [
+     "CHG-05"
+    ],
+    "status": "proposed"
+   },
+   {
+    "impact_id": "IMP-A-22",
+    "method": "POST",
+    "path": "/api/books/{book_id}/restore",
+    "purpose": "Restore an archived book; 404 if not owned or not archived.",
+    "req_ids": [
+     "FR-19"
+    ],
+    "chg_ids": [
+     "CHG-05"
+    ],
+    "status": "proposed"
+   },
+   {
+    "impact_id": "IMP-A-23",
+    "method": "POST",
+    "path": "/api/books/{book_id}/loans",
+    "purpose": "Record a loan {borrower_name, lent_on, due_on}; 422 on invalid dates, 409 if an open loan exists.",
+    "req_ids": [
+     "FR-20"
+    ],
+    "chg_ids": [
+     "CHG-07"
+    ],
+    "status": "proposed"
+   },
+   {
+    "impact_id": "IMP-A-24",
+    "method": "POST",
+    "path": "/api/loans/{loan_id}/return",
+    "purpose": "Mark a loan returned; 409 if already returned.",
+    "req_ids": [
+     "FR-21"
+    ],
+    "chg_ids": [
+     "CHG-08"
+    ],
+    "status": "proposed"
+   },
+   {
+    "impact_id": "IMP-A-25",
+    "method": "GET",
+    "path": "/api/loans",
+    "purpose": "List the caller's loans; ?status=open|returned|overdue.",
+    "req_ids": [
+     "FR-20",
+     "FR-22"
+    ],
+    "chg_ids": [
+     "CHG-07",
+     "CHG-09"
+    ],
+    "status": "proposed"
+   },
+   {
+    "impact_id": "IMP-A-26",
+    "method": "GET",
+    "path": "/api/shelves/lent-out",
+    "purpose": "The automatic Lent Out shelf: books with an open loan.",
+    "req_ids": [
+     "FR-23"
+    ],
+    "chg_ids": [
+     "CHG-10"
+    ],
+    "status": "proposed"
+   }
+  ]
+ }
+}

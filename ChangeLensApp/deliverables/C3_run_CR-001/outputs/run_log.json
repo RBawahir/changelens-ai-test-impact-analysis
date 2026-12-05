@@ -1,0 +1,302 @@
+{
+  "run_id": "20261205-033903-33fc3c",
+  "created_at": "2026-12-05T03:39:03+00:00",
+  "updated_at": "2026-12-05T04:08:42+00:00",
+  "status": "completed",
+  "provider": "demo",
+  "model": "demo-replay",
+  "mode_label": "DEMO MODE — no LLM calls",
+  "token_usage_note": "Demo Mode replays curated outputs; no LLM was called, so token usage is 0 (not estimated).",
+  "total_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0
+  },
+  "validation_loops": 1,
+  "gates": {
+    "gate_1": {
+      "decision": "approved",
+      "approver": "auto (gate switched off)",
+      "decided_at": "2026-12-05T03:39:04+00:00",
+      "comment": "Gate switched off for this run."
+    },
+    "gate_2": {
+      "decision": "approved",
+      "opened_at": "2026-12-05T03:39:11+00:00",
+      "decided_at": "2026-12-05T04:08:25+00:00",
+      "approver": "Rashida Bawahir",
+      "comment": "Approved by the user in chat (Gate 2 question), 2026-12-05 IST",
+      "report_sha256": "42b105e5a3bd7134624da2195bbbdcf8a9dc735c0d7dc294e58da250c22eec56"
+    },
+    "gate_3": {
+      "decision": "approved",
+      "approver": "auto (gate switched off)",
+      "decided_at": "2026-12-05T04:08:42+00:00",
+      "comment": "Gate switched off for this run."
+    }
+  },
+  "agents": [
+    {
+      "agent": "baseline_ingestion",
+      "title": "Baseline Ingestion",
+      "kind": "Tools + LLM",
+      "status": "done",
+      "runs": 1,
+      "duration_s": 0.75,
+      "llm_calls": 1,
+      "json_attempts": 1,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "input": "agents/baseline_ingestion/input.json",
+      "output": "agents/baseline_ingestion/output.json",
+      "prompts": [
+        "agents/baseline_ingestion/prompt.attempt-1.txt"
+      ],
+      "responses": [
+        "agents/baseline_ingestion/response.attempt-1.txt"
+      ],
+      "log": "agents/baseline_ingestion/log.jsonl",
+      "error": null
+    },
+    {
+      "agent": "cr_analyzer",
+      "title": "CR Analyzer",
+      "kind": "LLM",
+      "status": "done",
+      "runs": 1,
+      "duration_s": 0.68,
+      "llm_calls": 1,
+      "json_attempts": 1,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "input": "agents/cr_analyzer/input.json",
+      "output": "agents/cr_analyzer/output.json",
+      "prompts": [
+        "agents/cr_analyzer/prompt.attempt-1.txt"
+      ],
+      "responses": [
+        "agents/cr_analyzer/response.attempt-1.txt"
+      ],
+      "log": "agents/cr_analyzer/log.jsonl",
+      "error": null
+    },
+    {
+      "agent": "requirement_impact",
+      "title": "Requirement Impact",
+      "kind": "LLM",
+      "status": "done",
+      "runs": 1,
+      "duration_s": 0.74,
+      "llm_calls": 1,
+      "json_attempts": 1,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "input": "agents/requirement_impact/input.json",
+      "output": "agents/requirement_impact/output.json",
+      "prompts": [
+        "agents/requirement_impact/prompt.attempt-1.txt"
+      ],
+      "responses": [
+        "agents/requirement_impact/response.attempt-1.txt"
+      ],
+      "log": "agents/requirement_impact/log.jsonl",
+      "error": null
+    },
+    {
+      "agent": "api_impact",
+      "title": "API Impact",
+      "kind": "LLM + tools",
+      "status": "done",
+      "runs": 1,
+      "duration_s": 0.56,
+      "llm_calls": 1,
+      "json_attempts": 1,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "input": "agents/api_impact/input.json",
+      "output": "agents/api_impact/output.json",
+      "prompts": [
+        "agents/api_impact/prompt.attempt-1.txt"
+      ],
+      "responses": [
+        "agents/api_impact/response.attempt-1.txt"
+      ],
+      "log": "agents/api_impact/log.jsonl",
+      "error": null
+    },
+    {
+      "agent": "test_case_impact",
+      "title": "Test Case Impact",
+      "kind": "LLM",
+      "status": "done",
+      "runs": 2,
+      "duration_s": 2.17,
+      "llm_calls": 2,
+      "json_attempts": 2,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "input": "agents/test_case_impact/input.json",
+      "output": "agents/test_case_impact/output.json",
+      "prompts": [
+        "agents/test_case_impact/prompt.attempt-1.txt",
+        "agents/test_case_impact/prompt.attempt-2.txt"
+      ],
+      "responses": [
+        "agents/test_case_impact/response.attempt-1.txt",
+        "agents/test_case_impact/response.attempt-2.txt"
+      ],
+      "log": "agents/test_case_impact/log.jsonl",
+      "error": null
+    },
+    {
+      "agent": "test_code_impact",
+      "title": "Test Code Impact",
+      "kind": "Tools + LLM",
+      "status": "done",
+      "runs": 2,
+      "duration_s": 0.41,
+      "llm_calls": 2,
+      "json_attempts": 2,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "input": "agents/test_code_impact/input.json",
+      "output": "agents/test_code_impact/output.json",
+      "prompts": [
+        "agents/test_code_impact/prompt.attempt-1.txt",
+        "agents/test_code_impact/prompt.attempt-2.txt"
+      ],
+      "responses": [
+        "agents/test_code_impact/response.attempt-1.txt",
+        "agents/test_code_impact/response.attempt-2.txt"
+      ],
+      "log": "agents/test_code_impact/log.jsonl",
+      "error": null
+    },
+    {
+      "agent": "risk_regression",
+      "title": "Risk & Regression",
+      "kind": "LLM",
+      "status": "done",
+      "runs": 2,
+      "duration_s": 0.25,
+      "llm_calls": 2,
+      "json_attempts": 2,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "input": "agents/risk_regression/input.json",
+      "output": "agents/risk_regression/output.json",
+      "prompts": [
+        "agents/risk_regression/prompt.attempt-1.txt",
+        "agents/risk_regression/prompt.attempt-2.txt"
+      ],
+      "responses": [
+        "agents/risk_regression/response.attempt-1.txt",
+        "agents/risk_regression/response.attempt-2.txt"
+      ],
+      "log": "agents/risk_regression/log.jsonl",
+      "error": null
+    },
+    {
+      "agent": "report_writer",
+      "title": "Report Writer",
+      "kind": "LLM + renderer",
+      "status": "done",
+      "runs": 1,
+      "duration_s": 0.38,
+      "llm_calls": 1,
+      "json_attempts": 1,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "input": "agents/report_writer/input.json",
+      "output": "agents/report_writer/output.json",
+      "prompts": [
+        "agents/report_writer/prompt.attempt-1.txt"
+      ],
+      "responses": [
+        "agents/report_writer/response.attempt-1.txt"
+      ],
+      "log": "agents/report_writer/log.jsonl",
+      "error": null
+    },
+    {
+      "agent": "tcd_updater",
+      "title": "Test Case Document Updater",
+      "kind": "LLM + code",
+      "status": "done",
+      "runs": 1,
+      "duration_s": 1.17,
+      "llm_calls": 1,
+      "json_attempts": 1,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "input": "agents/tcd_updater/input.json",
+      "output": "agents/tcd_updater/output.json",
+      "prompts": [
+        "agents/tcd_updater/prompt.attempt-1.txt"
+      ],
+      "responses": [
+        "agents/tcd_updater/response.attempt-1.txt"
+      ],
+      "log": "agents/tcd_updater/log.jsonl",
+      "error": null
+    }
+  ],
+  "validation": {
+    "analysis": {
+      "passed": true,
+      "history": [
+        {
+          "loop": 0,
+          "passed": false,
+          "summary": "1 error(s), 0 warning(s): [V3] FR-17 is 'Indirectly impacted' (CHG-04, CHG-03) but no test case is modified, re-baselined, retired or added for it.",
+          "issues": 1
+        },
+        {
+          "loop": 1,
+          "passed": true,
+          "summary": "0 error(s), 0 warning(s)",
+          "issues": 0
+        }
+      ]
+    },
+    "tcd": {
+      "passed": true,
+      "history": []
+    }
+  },
+  "outputs": {
+    "report_json": "Test_Impact_Analysis_Report_CR-001.json",
+    "report_docx": "Test_Impact_Analysis_Report_CR-001.docx",
+    "report_xlsx": "Test_Impact_Analysis_Report_CR-001.xlsx",
+    "tcd_json": "Test_Case_Document_v1.1.json",
+    "tcd_docx": "Test_Case_Document_v1.1.docx",
+    "tcd_xlsx": "Test_Case_Document_v1.1.xlsx"
+  }
+}

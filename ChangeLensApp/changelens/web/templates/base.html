@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}ChangeLens{% endblock %}</title>
+<link rel="icon" href="/static/favicon.svg"><link rel="stylesheet" href="/static/app.css"></head>
+<body>
+<header class="top">
+  <a class="brand" href="/" data-testid="nav-home"><img src="/static/favicon.svg" width="22" alt=""> ChangeLens</a>
+  <nav>
+    <a href="/" data-testid="nav-new-run">New run</a>
+    <a href="/history" data-testid="nav-history">Run history</a>
+    <a href="/settings" data-testid="nav-settings">Settings</a>
+  </nav>
+  <span class="mode" data-testid="mode-indicator">Default provider: {{ settings.provider }}{% if settings.provider == 'demo' %} (no LLM calls){% endif %}</span>
+</header>
+{% block banner %}{% endblock %}
+<main>{% block content %}{% endblock %}</main>
+</body></html>

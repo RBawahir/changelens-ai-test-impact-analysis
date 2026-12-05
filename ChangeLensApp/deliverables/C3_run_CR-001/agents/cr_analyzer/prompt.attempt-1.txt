@@ -1,0 +1,149 @@
+=== SYSTEM ===
+You are the CR Analyzer Agent in ChangeLens. You read a product owner's change request, written in business
+language, and break it into atomic, testable change items.
+
+Rules:
+- One change item (CHG-01, CHG-02, ...) per independently testable change. Split compound requests
+  (e.g. "add a status AND rename another" is two items; "lend, mark returned, list overdue" is several).
+- Type each item: Modify (existing behaviour changes), Add (new behaviour), Remove, Rename, or NFR change
+  (performance, security, etc.).
+- Quote the exact CR sentence(s) each item comes from in source_excerpt.
+- Restate acceptance criteria per item in testable terms, using the CR's own criteria where given.
+- Do NOT map to requirement IDs, endpoints or test cases. That is another agent's job.
+- List every ambiguity or unstated decision that would change how the item is built or tested, as AMB-01..n,
+  with why it matters and the assumption you would use if the product owner does not answer. Look hard for:
+  state transitions the CR does not define, data migration of existing records, interactions between two
+  changes, boundary values, what "hidden" or "removed" means for other features (counts, totals, filters),
+  naming collisions, and how non-functional targets are measured.
+- Use cr_id exactly as it appears in the CR.
+
+=== USER ===
+Change request text:
+
+# Change Request CR-001: Reading Flexibility and Book Lending
+
+| Field | Value |
+|---|---|
+| Change Request ID | CR-001 |
+| Product | Books Tracker |
+| Current release | 1.0 (live) |
+| Target release | 1.1 |
+| Requested by | Product Owner, Books Tracker |
+| Date raised | 5 December 2026 |
+| Overall priority | High |
+| Status | Submitted for impact analysis |
+
+## 1. Business reason
+
+Books Tracker 1.0 has been live for a few months and readers like it, but three themes keep coming up in feedback, support tickets and our last round of user interviews.
+
+**Readers want to be more honest about how they read.** Many readers put a book down for a few weeks and come back to it. Today they have to pretend they are still reading it, which makes their "currently reading" list cluttered and inaccurate. Readers also told us that the word "Abandoned" feels judgemental. "Did Not Finish" is the term the reading community uses, and it is what readers expect to see.
+
+**Readers want ratings that match how they think.** Whole-star ratings are too coarse. Readers regularly ask for "3.5" or "4.5" so they can separate a good book from a great one. Competing apps already offer half-stars, and it is the most-requested feature on our feedback board.
+
+**Readers are afraid of losing data, and they lend books to friends.** Several support tickets came from readers who deleted a book by accident and lost its rating, review and reading history for good. We also heard repeatedly that readers lend physical books to friends and lose track of them. A simple way to record who has a book and when it should come back would make Books Tracker the place readers manage their whole personal library.
+
+Finally, as libraries grow, search feels sluggish to our most active readers. We want search to feel instant.
+
+The goal of release 1.1 is to address these themes without making the app harder to use for casual readers.
+
+## 2. Requested changes
+
+### Change 1: Half-star ratings
+
+Readers can rate a book from half a star up to five stars, in half-star steps (0.5, 1.0, 1.5 … 5.0). Ratings that readers have already given keep their current value.
+
+### Change 2: Pause a book, and rename "Abandoned"
+
+- Add a new reading status called **Paused**. A reader who is reading a book can pause it, and can later pick it up again and carry on reading.
+- Rename the **Abandoned** status to **Did Not Finish** everywhere readers see it. Books that readers have already marked as Abandoned should simply show as Did Not Finish.
+- Everything else about how a reader moves a book from "want to read" to "reading" to "finished" stays the same.
+
+### Change 3: Deleting a book archives it instead
+
+- When a reader deletes a book, it is not removed for good. It moves to an **Archive**.
+- Archived books no longer appear in the reader's library list or in search results.
+- The reader can see their archived books and **restore** any of them. A restored book comes back exactly as it was, with its rating, review, shelves, tags and reading progress.
+
+### Change 4: Show more books per page
+
+The library list shows **25 books per page** by default, instead of 20. Readers who choose a different page size today can still do so.
+
+### Change 5: Book lending (new feature)
+
+- A reader can record that they have **lent a book to a friend**, with the friend's name, the date it was lent and the date it is due back.
+- The reader can **mark a lent book as returned**.
+- The reader can see a list of their **overdue loans**: books that are past their due date and have not been returned.
+- Books that are currently lent out appear on a **"Lent Out" shelf**, so readers can see at a glance what is away from home.
+
+### Change 6: Faster search
+
+Searching the library should feel instant. For a library of 500 books, search results should come back within **0.2 seconds** for 95% of searches, down from today's 0.3 seconds.
+
+## 3. Acceptance criteria
+
+### Change 1: Half-star ratings
+- A reader can give a finished book a rating of 3.5 and sees 3.5 stars afterwards.
+- A reader can give the lowest rating of half a star and the highest rating of five stars.
+- A rating that is not a half-star step (for example 3.3), a rating of zero, or a rating above five is refused with a clear message.
+- A book rated 4 before the release still shows 4 stars after the release.
+
+### Change 2: Paused and Did Not Finish
+- A reader who is reading a book can mark it as Paused, and can later mark it as Reading again. Their place in the book (current page) is kept while it is paused.
+- A reader can mark a book they are reading as Did Not Finish, and can rate and review it, exactly as they could with Abandoned before.
+- No screen, filter or message shows the word "Abandoned" any more.
+- A book that was Abandoned before the release shows as Did Not Finish after the release.
+- A reader can filter their library to show only Paused books, or only Did Not Finish books.
+
+### Change 3: Archive and restore
+- After a reader deletes a book, it no longer appears in their library or in search.
+- The reader can open their Archive and see the deleted book there.
+- The reader can restore the book, and it reappears in their library with its rating, review, shelves, tags and progress unchanged.
+- A reader still cannot see, archive or restore another reader's books.
+
+### Change 4: 25 books per page
+- A reader with 30 books who opens their library without changing the page size sees 25 books on the first page and 5 on the second.
+- A reader can still choose a different page size, up to the existing maximum.
+
+### Change 5: Lending
+- A reader can record a loan with a friend's name, a lend date and a due date, and sees the book on the "Lent Out" shelf.
+- A reader can mark the loan as returned, and the book leaves the "Lent Out" shelf.
+- A loan whose due date has passed and that has not been returned appears in the overdue list. A returned loan never appears there.
+- The friend's name is required, and the due date cannot be before the lend date.
+- A reader cannot see or change another reader's loans.
+
+### Change 6: Faster search
+- With a library of 500 books, 95% of searches return results within 0.2 seconds.
+
+## 4. Priority
+
+| Change | Priority | Notes |
+|---|---|---|
+| 1. Half-star ratings | Must have | Most-requested feature on the feedback board. |
+| 2. Paused and Did Not Finish | Must have | Wording change is a quick win; Paused fixes cluttered "reading" lists. |
+| 3. Archive and restore | Must have | Addresses data-loss support tickets. |
+| 4. 25 books per page | Should have | Small change, requested by readers with large libraries. |
+| 5. Book lending | Should have | New feature; can slip to 1.2 if it puts the release at risk. |
+| 6. Faster search | Should have | Important for our most active readers. |
+
+## 5. Out of scope for this request
+
+- Lending books to other Books Tracker users, or any sharing between accounts.
+- Reminders or notifications about overdue loans (readers check the overdue list themselves).
+- Permanently deleting a book from the Archive (may come in a later request).
+- Any change to sign-up, login or the reading goal target.
+
+## 6. Approval
+
+| Role | Name | Decision | Date |
+|---|---|---|---|
+| Product Owner | | Submitted | 5 December 2026 |
+| QA Lead | Rashida Bawahir | Pending impact analysis | |
+| Engineering Manager | | Pending | |
+
+
+CR ID found in the text: CR-001
+
+## Output format
+Reply with ONE JSON object only (no prose, no code fences) that validates against this JSON Schema:
+{"$schema":"https://json-schema.org/draft/2020-12/schema","title":"ChangeItems","type":"object","properties":{"cr_id":{"type":"string"},"title":{"type":"string"},"summary":{"type":"string"},"items":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string","pattern":"^CHG-\\d+$"},"type":{"enum":["Modify","Add","Remove","Rename","NFR change"]},"title":{"type":"string"},"description":{"type":"string"},"source_excerpt":{"type":"string"},"acceptance_criteria":{"type":"array","items":{"type":"string"}},"priority":{"enum":["Must have","Should have","Could have"]}},"required":["id","type","title","description","source_excerpt","acceptance_criteria","priority"],"additionalProperties":false},"minItems":1},"ambiguities":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string","pattern":"^AMB-\\d+$"},"chg_ids":{"type":"array","items":{"type":"string","pattern":"^CHG-\\d+$"}},"question":{"type":"string"},"why_it_matters":{"type":"string"},"default_assumption":{"type":"string"}},"required":["id","chg_ids","question","why_it_matters","default_assumption"],"additionalProperties":false}}},"required":["cr_id","title","summary","items","ambiguities"],"additionalProperties":false}

@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}Run {{ run.run_id }} · ChangeLens{% endblock %}
+{% block banner %}{% if is_demo %}<div class="demo-banner" data-testid="run-demo-banner">{{ demo_label }} — this run replays curated agent outputs. Parsing, validation, gates and file output are real; token usage is 0.</div>{% endif %}{% endblock %}
+{% block content %}
+<div class="row"><h1 style="margin-right:auto">{{ run.config.name or 'Run' }} <span class="muted mono small">{{ run.run_id }}</span></h1>
+<span class="pill s-{{ run.status.split('_')[0] }}" id="run-status" data-testid="run-status">{{ run.status.replace('_', ' ') }}</span></div>
+<div class="stats card">
+  <div class="stat"><b>{{ run.config.llm.provider }}</b><span>provider</span></div>
+  <div class="stat"><b class="small">{{ 'demo-replay' if is_demo else run.config.llm.model }}</b><span>model</span></div>
+  <div class="stat"><b id="tok">{{ run.usage.total_tokens }}</b><span>tokens (in {{ run.usage.input_tokens }} / out {{ run.usage.output_tokens }})</span></div>
+  <div class="stat"><b id="loops">{{ run.validation_loops }}</b><span>validator fix loops (max {{ run.config.max_fix_loops }})</span></div>
+  <div class="stat"><b>{{ 'on' if run.config.gates.gate_1 else 'off' }} / on / {{ 'on' if run.config.gates.gate_3 else 'off' }}</b><span>gates 1 / 2 / 3</span></div>
+</div>
+{% if run.error %}<div class="msg err" data-testid="run-error"><b>Run failed:</b> {{ run.error }} <button class="secondary" id="resume">Resume from the failed stage</button></div>{% endif %}
+
+{% if gate %}
+<div class="card gate-panel {% if gate == 'gate_2' %}mandatory{% endif %}" id="gate-panel" data-testid="gate-panel-{{ gate }}">
+  <h2 style="margin-top:0">Review gate: {{ gate_label }}{% if gate == 'gate_2' %} — mandatory{% endif %}</h2>
+  {% if gate == 'gate_2' %}<p><b>Nothing in the Test Case Document changes until this report is approved.</b> Download and read the report, then decide.</p>{% endif %}
+  {% if gate == 'gate_1' %}
+    <h3>Change items ({{ gate_payload['items']|length }})</h3>
+    <table><tr><th>CHG</th><th>Type</th><th>Title</th><th>Description</th><th>Priority</th></tr>
+    {% for c in gate_payload['items'] %}<tr><td>{{ c.id }}</td><td>{{ c.type }}</td><td>{{ c.title }}</td><td>{{ c.description }}</td><td>{{ c.priority }}</td></tr>{% endfor %}</table>
+    <h3>Open questions for the product owner ({{ gate_payload.ambiguities|length }})</h3>
+    <table><tr><th>ID</th><th>Question</th><th>Assumption if unanswered</th></tr>
+    {% for a in gate_payload.ambiguities %}<tr><td>{{ a.id }}</td><td>{{ a.question }}</td><td>{{ a.default_assumption }}</td></tr>{% endfor %}</table>
+  {% elif gate == 'gate_2' %}
+    {% set s = gate_payload.stats %}
+    <div class="stats">
+      <div class="stat"><b>{{ s.change_items }}</b><span>change items</span></div>
+      <div class="stat"><b>{{ (s.requirements_by_type.get('Modified', 0)) + (s.requirements_by_type.get('Indirectly impacted', 0)) }}</b><span>requirements modified / indirectly impacted</span></div>
+      <div class="stat"><b>{{ s.proposed_requirements }}</b><span>proposed new FRs</span></div>
+      <div class="stat"><b>{{ s.api_breaking }} / {{ s.api_changes }}</b><span>breaking / API changes</span></div>
+      <div class="stat"><b>{{ s.test_case_actions.get('Modify',0) + s.test_case_actions.get('Re-baseline',0) }}</b><span>TCs to modify / re-baseline</span></div>
+      <div class="stat"><b>{{ s.test_case_actions.get('Retire',0) }}</b><span>TCs to retire</span></div>
+      <div class="stat"><b>{{ s.new_test_cases }}</b><span>new TCs</span></div>
+      <div class="stat"><b>{{ s.predicted_v10_on_v11.get('fail',0) }} + {{ s.predicted_v10_on_v11.get('uncertain',0) }}</b><span>v1.0 tests predicted to fail + uncertain</span></div>
+    </div>
+    <h3>Executive summary</h3>{% for p in gate_payload.executive_summary.split('\n') %}<p>{{ p }}</p>{% endfor %}
+    <p><b>Recommendation:</b> {{ gate_payload.recommendation }}</p>
+    <p><a class="btn secondary" href="/runs/{{ run.run_id }}/files/Test_Impact_Analysis_Report_{{ gate_payload.cr_id }}.docx" data-testid="gate-dl-docx">Download report (.docx)</a>
+       <a class="btn secondary" href="/runs/{{ run.run_id }}/files/Test_Impact_Analysis_Report_{{ gate_payload.cr_id }}.xlsx">Download tables (.xlsx)</a></p>
+    <details><summary>Test case actions ({{ gate_payload.test_case_actions|length }})</summary>
+    <table><tr><th>TC</th><th>Title</th><th>Action</th><th>Predicted v1.0 on v1.1</th><th>Reason</th></tr>
+    {% for a in gate_payload.test_case_actions %}<tr><td>{{ a.tc_id }}</td><td>{{ a.title }}</td><td class="a-{{ a.action }}">{{ a.action }}</td><td class="p-{{ a.predicted_v10_on_v11 }}">{{ a.predicted_v10_on_v11 }}</td><td>{{ a.reason }}</td></tr>{% endfor %}</table></details>
+    <details><summary>Indirect / hidden impacts ({{ gate_payload.indirect_impacts|length }})</summary><ul>
+    {% for h in gate_payload.indirect_impacts %}<li><b>{{ h.id }} {{ h.title }}</b> — {{ h.description }}</li>{% endfor %}</ul></details>
+  {% elif gate == 'gate_3' %}
+    {% set s = gate_payload.summary %}
+    <div class="stats"><div class="stat"><b>{{ s.total }}</b><span>test cases</span></div><div class="stat"><b>{{ s.kept }}</b><span>unchanged</span></div>
+      <div class="stat"><b>{{ s.modified }} / {{ s.rebaselined }}</b><span>modified / re-baselined</span></div><div class="stat"><b>{{ s.retired }}</b><span>retired (kept visible)</span></div>
+      <div class="stat"><b>{{ s.new }}</b><span>new</span></div></div>
+    <p><a class="btn secondary" href="/runs/{{ run.run_id }}/compare">Side-by-side v1.0 vs v1.1</a></p>
+  {% endif %}
+  <h3>Decision</h3>
+  <div class="tabs"><button type="button" class="active" data-tab="decide">Decide</button><button type="button" data-tab="edit" data-testid="tab-edit">Edit and approve (JSON)</button></div>
+  <div id="tab-decide">
+    <div class="grid2"><div><label>Your name (approver)</label><input type="text" id="approver" data-testid="approver"></div>
+    <div><label>Comment <span class="hint">(optional, recorded with the decision)</span></label><input type="text" id="comment" data-testid="gate-comment"></div></div>
+    <label>Feedback <span class="hint">(required to regenerate; sent to the agents before this gate)</span></label><textarea id="feedback" data-testid="gate-feedback"></textarea>
+    {% if is_demo %}<p class="small muted">Demo Mode replays the same curated output when regenerating.</p>{% endif %}
+    <div class="row"><button data-decision="approve" data-testid="gate-approve">Approve</button>
+      <button class="warn" data-decision="regenerate" data-testid="gate-regenerate">Regenerate with feedback</button>
+      <button class="danger" data-decision="reject" data-testid="gate-reject">Reject</button></div>
+  </div>
+  <div id="tab-edit" style="display:none">
+    <p class="small muted">Edit the output below. It is re-validated (schema and traceability rules) before it is accepted.</p>
+    <textarea class="code" id="edited" data-testid="gate-edited">{{ gate_json }}</textarea>
+    <button data-decision="edit" data-testid="gate-edit-approve">Validate, save and approve</button>
+  </div>
+  <div id="gate-msg"></div>
+</div>
+{% endif %}
+
+<div class="grid2">
+<div class="card">
+  <h2 style="margin-top:0">Pipeline</h2>
+  <table class="pipeline" data-testid="pipeline"><tr><th>Stage</th><th>Kind</th><th>Status</th><th>Tokens</th><th>Time (s)</th><th></th></tr>
+  {% for r in rows %}<tr class="{{ 'gate' if r.name.startswith('gate') else '' }}" id="row-{{ r.name }}">
+    <td class="name">{{ r.title }}{% if r.group %} <span class="group">∥ parallel {{ r.group }}</span>{% endif %}</td><td class="small">{{ r.kind }}</td>
+    <td><span class="pill s-{{ r.status or 'pending' }}" data-testid="status-{{ r.name }}">{{ r.status or 'pending' }}</span></td>
+    <td class="small" data-col="tok">{{ r.usage.total_tokens if r.usage else '' }}</td><td class="small" data-col="dur">{{ r.duration_s or '' }}</td>
+    <td class="small">{% if not r.name.startswith('gate') and not r.name.startswith('validate') %}<a href="/runs/{{ run.run_id }}/agents/{{ r.name }}">I/O &amp; logs</a>{% elif r.name.startswith('validate') %}<a href="/runs/{{ run.run_id }}/agents/validator">results</a>{% endif %}</td></tr>{% endfor %}
+  </table>
+</div>
+<div class="card">
+  <h2 style="margin-top:0">Live log</h2>
+  <div class="log" id="log" data-testid="live-log"></div>
+  <h3>Streaming output <span class="muted small" id="stream-agent"></span></h3>
+  <div class="stream" id="stream" data-testid="stream"></div>
+</div>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0">Downloads</h2>
+  {% if files %}<table data-testid="downloads"><tr><th>File</th><th></th></tr>
+  {% for f in files %}<tr><td class="mono">{{ f }}</td><td><a href="/runs/{{ run.run_id }}/files/{{ f }}" data-testid="dl-{{ f }}">download</a></td></tr>{% endfor %}</table>
+  {% else %}<p class="muted">No output files yet.</p>{% endif %}
+  {% if run.outputs and run.outputs.tcd_json %}<p><a class="btn secondary" href="/runs/{{ run.run_id }}/compare" data-testid="open-compare">Side-by-side v1.0 vs v1.1</a></p>{% endif %}
+</div>
+
+{% if run.outputs and run.outputs.report_json and not run.status.startswith('awaiting') %}
+<div class="card">
+  <h2 style="margin-top:0">Prediction check (validate the analysis against the changed app)</h2>
+  <p class="small muted">Runs the <b>unchanged</b> baseline test suite against the changed application in a temporary copy (your folders are not modified) and compares actual failures with the report's predictions.</p>
+  {% if run.prediction_check %}<div class="stats" data-testid="check-metrics">{% for k, v in run.prediction_check.items() %}<div class="stat"><b>{{ v }}</b><span>{{ k.replace('_',' ') }}</span></div>{% endfor %}</div>{% endif %}
+  <div class="row" style="margin:6px 0 4px">
+    <label class="row" style="font-weight:400"><input type="radio" name="c-mode" value="folders" {% if not git_available %}checked{% endif %} data-testid="mode-folders"> Two folders (no Git needed)</label>
+    <label class="row" style="font-weight:400"><input type="radio" name="c-mode" value="git" {% if git_available %}checked{% endif %} data-testid="mode-git"> Git repository with two refs{% if not git_available %} <span class="muted small">(Git not found on this PC)</span>{% endif %}</label>
+  </div>
+  <div class="grid3" id="mode-folders-fields">
+    <div><label>Changed app folder <span class="hint">(e.g. the v1.1 copy)</span></label><input type="text" id="c-changed-app" value="{{ sample.changed_app if sample else '' }}" data-testid="check-changed-app"></div>
+    <div><label>Baseline tests folder <span class="hint">(the unchanged v1.0 tests)</span></label><input type="text" id="c-base-tests" value="{{ sample.baseline_tests if sample else '' }}" data-testid="check-baseline-tests"></div>
+  </div>
+  <div class="grid3" id="mode-git-fields">
+    <div><label>Git repository (local path)</label><input type="text" id="c-repo" value="{{ sample.repo if sample else '' }}"></div>
+    <div><label>Baseline ref</label><input type="text" id="c-base" value="v1.0"></div><div><label>Changed ref</label><input type="text" id="c-changed" value="v1.1"></div>
+  </div>
+  <div class="grid3">
+    <div><label>Tests folder name <span class="hint">(inside the app)</span></label><input type="text" id="c-tests" value="tests"></div><div><label>pytest targets</label><input type="text" id="c-args" value="tests/api tests/ui"></div>
+    <div><label>Python for the tests <span class="hint">(blank = the app's own .venv if it has one, else ChangeLens's Python)</span></label><input type="text" id="c-python" placeholder="e.g. C:\path\to\python.exe"></div>
+  </div>
+  <div class="row" style="margin-top:10px"><button id="run-check" data-testid="run-check">Run prediction check</button><span id="check-msg"></span></div>
+</div>
+{% endif %}
+
+<script>
+const RUN = "{{ run.run_id }}", STATUS = "{{ run.status }}";
+const log = document.getElementById('log'), stream = document.getElementById('stream');
+function line(kind, text){ const d = document.createElement('div'); d.className = 'k-' + kind; d.textContent = text; log.appendChild(d); log.scrollTop = log.scrollHeight; }
+let curAgent = null;
+const es = new EventSource(`/api/runs/${RUN}/events`);
+es.onmessage = (m) => { const e = JSON.parse(m.data); const t = (e.ts||'').slice(11,19);
+  if (e.kind === 'delta') { if (curAgent !== e.agent) { curAgent = e.agent; stream.textContent = ''; document.getElementById('stream-agent').textContent = '— ' + e.agent; }
+    stream.textContent += e.text; if (stream.textContent.length > 60000) stream.textContent = stream.textContent.slice(-40000); stream.scrollTop = stream.scrollHeight; return; }
+  let text = e.text || '';
+  if (e.kind === 'stage') text = `${e.stage}: ${e.status}${e.duration_s ? ' (' + e.duration_s + ' s)' : ''}${e.error ? ' — ' + e.error : ''}`;
+  if (e.kind === 'validation') text = `validator${e.phase ? ' [' + e.phase + ']' : ''} loop ${e.loop ?? ''}: ${e.passed ? 'PASSED' : 'issues'} — ${e.summary}`;
+  if (e.kind === 'gate') text = `${e.gate}: ${e.status}${e.approver ? ' by ' + e.approver : ''}`;
+  if (e.kind === 'run') text = `run ${e.status}${e.label ? ' — ' + e.label : ''}${e.error ? ' — ' + e.error : ''}`;
+  if (e.kind === 'usage') text = `${e.agent}: tokens in ${e.usage.input_tokens} / out ${e.usage.output_tokens} (${e.model})`;
+  if (e.kind === 'outputs') text = 'files: ' + e.files.join(', ');
+  if (e.kind === 'json_retry') text = `${e.agent}: output failed schema, retry ${e.attempt}: ${e.errors.join('; ')}`;
+  if (e.kind === 'check') text = 'prediction check: ' + (e.text || e.status) + (e.metrics ? ' ' + JSON.stringify(e.metrics) : '');
+  line(e.kind, `${t}  ${text}`);
+  if (['stage','gate','run','validation','fix_loop','usage'].includes(e.kind)) refresh();
+};
+async function refresh(){ const r = await fetch(`/api/runs/${RUN}/state`); const s = await r.json();
+  document.getElementById('run-status').textContent = s.status.replaceAll('_',' '); document.getElementById('tok').textContent = s.usage.total_tokens;
+  document.getElementById('loops').textContent = s.validation_loops;
+  for (const [name, rec] of Object.entries(s.stages)) { const row = document.getElementById('row-' + name); if (!row) continue;
+    const pill = row.querySelector('.pill'); pill.className = 'pill s-' + (rec.status||'pending'); pill.textContent = rec.status || 'pending';
+    row.querySelector('[data-col=tok]').textContent = rec.usage ? rec.usage.total_tokens : ''; row.querySelector('[data-col=dur]').textContent = rec.duration_s || ''; }
+  if (s.status !== STATUS && (s.status.startsWith('awaiting') || ['completed','failed','rejected'].includes(s.status))) setTimeout(() => location.reload(), 400);
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('active', x === b));
+  document.getElementById('tab-decide').style.display = b.dataset.tab === 'decide' ? '' : 'none'; document.getElementById('tab-edit').style.display = b.dataset.tab === 'edit' ? '' : 'none'; });
+document.querySelectorAll('[data-decision]').forEach(b => b.onclick = async () => { const gm = document.getElementById('gate-msg');
+  const body = {decision: b.dataset.decision, approver: document.getElementById('approver').value, comment: document.getElementById('comment').value,
+    feedback: document.getElementById('feedback').value};
+  if (b.dataset.decision === 'edit') { body.edited = document.getElementById('edited').value; body.approver = body.approver || prompt('Approver name'); }
+  gm.innerHTML = 'Submitting…'; const r = await fetch(`/api/runs/${RUN}/gates/{{ gate or '' }}`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+  const j = await r.json(); if (!r.ok) { gm.innerHTML = `<div class="msg err" data-testid="gate-error">${j.error}</div>`; return; } gm.innerHTML = '<div class="msg ok">Recorded. Continuing…</div>'; setTimeout(() => location.reload(), 800); });
+function showMode(){ const m = document.querySelector('input[name=c-mode]:checked'); if (!m) return;
+  document.getElementById('mode-folders-fields').style.display = m.value === 'folders' ? '' : 'none';
+  document.getElementById('mode-git-fields').style.display = m.value === 'git' ? '' : 'none'; }
+document.querySelectorAll('input[name=c-mode]').forEach(x => x.onchange = showMode); showMode();
+const rs = document.getElementById('resume'); if (rs) rs.onclick = async () => { await fetch(`/api/runs/${RUN}/resume`, {method:'POST'}); location.reload(); };
+const rc = document.getElementById('run-check'); if (rc) rc.onclick = async () => { const cm = document.getElementById('check-msg'); cm.textContent = 'Running the baseline suite against the changed app… (a few minutes)'; rc.disabled = true;
+  const mode = document.querySelector('input[name=c-mode]:checked').value;
+  const r = await fetch(`/api/runs/${RUN}/check`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({mode, repo: document.getElementById('c-repo').value,
+    changed_app: document.getElementById('c-changed-app').value, baseline_tests: document.getElementById('c-base-tests').value,
+    baseline_ref: document.getElementById('c-base').value, changed_ref: document.getElementById('c-changed').value, tests_dir: document.getElementById('c-tests').value, pytest_args: document.getElementById('c-args').value, python: document.getElementById('c-python').value})});
+  const j = await r.json(); rc.disabled = false; cm.innerHTML = r.ok ? `<span class="msg ok">precision ${j.metrics.precision}, recall ${j.metrics.recall}</span>` : `<span class="msg err">${j.error}</span>`; if (r.ok) setTimeout(() => location.reload(), 1200); };
+</script>
+{% endblock %}

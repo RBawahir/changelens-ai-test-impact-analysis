@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BaselineModel",
+  "type": "object",
+  "properties": {
+    "product": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(FR|NFR)-\\d+$"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "acceptance_criteria": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "user_stories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "text",
+          "acceptance_criteria",
+          "user_stories"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "user_stories": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "endpoints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "method",
+          "path",
+          "req_ids"
+        ]
+      }
+    },
+    "schemas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "fields"
+        ]
+      }
+    },
+    "test_cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^TC-\\d+$"
+          },
+          "req_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "area": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "preconditions": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "string"
+          },
+          "test_data": {
+            "type": "string"
+          },
+          "expected": {
+            "type": "string"
+          },
+          "test_ref": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "req_ids",
+          "area",
+          "type",
+          "priority",
+          "title",
+          "preconditions",
+          "steps",
+          "test_data",
+          "expected",
+          "test_ref"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "test_functions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "ref",
+          "file",
+          "function",
+          "tc_ids"
+        ]
+      }
+    },
+    "links": {
+      "type": "object",
+      "properties": {
+        "req_to_tc": {
+          "type": "object"
+        },
+        "tc_to_function": {
+          "type": "object"
+        },
+        "endpoint_to_req": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "req_to_tc",
+        "tc_to_function",
+        "endpoint_to_req"
+      ],
+      "additionalProperties": false
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "tc_dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "sections": {
+      "type": "object"
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "detail"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "sources": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "product",
+    "version",
+    "requirements",
+    "endpoints",
+    "test_cases",
+    "test_functions",
+    "links",
+    "dependencies",
+    "gaps"
+  ],
+  "additionalProperties": true
+}

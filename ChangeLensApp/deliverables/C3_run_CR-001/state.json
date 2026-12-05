@@ -1,0 +1,388 @@
+{
+  "run_id": "20261205-033903-33fc3c",
+  "created_at": "2026-12-05T03:39:03+00:00",
+  "updated_at": "2026-12-05T04:22:33+00:00",
+  "status": "completed",
+  "config": {
+    "name": "C3: Books Tracker v1.0 + CR-001 (Demo Mode)",
+    "inputs": {
+      "prd": [
+        "/home/claude/work/books-tracker/docs/Books_Tracker_PRD_v1.0.md"
+      ],
+      "api_spec": [
+        "/home/claude/work/books-tracker/api/openapi.yaml",
+        "/home/claude/work/books-tracker/api/API_Spec_v1.0.md"
+      ],
+      "tcd": [
+        "/home/claude/work/books-tracker/docs/Test_Case_Document_v1.0.xlsx",
+        "/home/claude/work/books-tracker/docs/Test_Case_Document_v1.0.docx"
+      ],
+      "test_code": "/home/claude/work/books-tracker/tests",
+      "cr": [
+        "/home/claude/work/books-tracker/change_request/CR-001.md"
+      ],
+      "cr_text": ""
+    },
+    "llm": {
+      "provider": "demo",
+      "model": null,
+      "temperature": null,
+      "max_tokens": 16000,
+      "claude_cli_path": "",
+      "demo_delay": 0.02
+    },
+    "gates": {
+      "gate_1": false,
+      "gate_3": false,
+      "gate_2": true
+    },
+    "validation": {},
+    "max_fix_loops": 2
+  },
+  "stages": {
+    "baseline_ingestion": {
+      "status": "done",
+      "started_at": "2026-12-05T03:39:03+00:00",
+      "attempt": 1,
+      "error": null,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "llm_calls": 1,
+      "json_attempts": 1,
+      "model": "demo-replay",
+      "finished_at": "2026-12-05T03:39:04+00:00",
+      "duration_s": 0.75
+    },
+    "cr_analyzer": {
+      "status": "done",
+      "started_at": "2026-12-05T03:39:03+00:00",
+      "attempt": 1,
+      "error": null,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "llm_calls": 1,
+      "json_attempts": 1,
+      "model": "demo-replay",
+      "finished_at": "2026-12-05T03:39:04+00:00",
+      "duration_s": 0.68
+    },
+    "gate_1": {
+      "status": "done",
+      "finished_at": "2026-12-05T03:39:04+00:00"
+    },
+    "api_impact": {
+      "status": "done",
+      "started_at": "2026-12-05T03:39:04+00:00",
+      "attempt": 1,
+      "error": null,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "llm_calls": 1,
+      "json_attempts": 1,
+      "model": "demo-replay",
+      "finished_at": "2026-12-05T03:39:04+00:00",
+      "duration_s": 0.56
+    },
+    "requirement_impact": {
+      "status": "done",
+      "started_at": "2026-12-05T03:39:04+00:00",
+      "attempt": 1,
+      "error": null,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "llm_calls": 1,
+      "json_attempts": 1,
+      "model": "demo-replay",
+      "finished_at": "2026-12-05T03:39:04+00:00",
+      "duration_s": 0.74
+    },
+    "test_case_impact": {
+      "status": "done",
+      "started_at": "2026-12-05T03:39:07+00:00",
+      "attempt": 2,
+      "error": null,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "llm_calls": 2,
+      "json_attempts": 2,
+      "model": "demo-replay",
+      "finished_at": "2026-12-05T03:39:09+00:00",
+      "duration_s": 2.17
+    },
+    "test_code_impact": {
+      "status": "done",
+      "started_at": "2026-12-05T03:39:09+00:00",
+      "attempt": 2,
+      "error": null,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "llm_calls": 2,
+      "json_attempts": 2,
+      "model": "demo-replay",
+      "finished_at": "2026-12-05T03:39:10+00:00",
+      "duration_s": 0.41
+    },
+    "risk_regression": {
+      "status": "done",
+      "started_at": "2026-12-05T03:39:10+00:00",
+      "attempt": 2,
+      "error": null,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "llm_calls": 2,
+      "json_attempts": 2,
+      "model": "demo-replay",
+      "finished_at": "2026-12-05T03:39:10+00:00",
+      "duration_s": 0.25
+    },
+    "validate_analysis": {
+      "status": "done",
+      "started_at": "2026-12-05T03:39:07+00:00",
+      "finished_at": "2026-12-05T03:39:10+00:00"
+    },
+    "report_writer": {
+      "status": "done",
+      "started_at": "2026-12-05T03:39:10+00:00",
+      "attempt": 1,
+      "error": null,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "llm_calls": 1,
+      "json_attempts": 1,
+      "model": "demo-replay",
+      "finished_at": "2026-12-05T03:39:10+00:00",
+      "duration_s": 0.38
+    },
+    "gate_2": {
+      "status": "done"
+    },
+    "tcd_updater": {
+      "status": "done",
+      "started_at": "2026-12-05T04:08:40+00:00",
+      "attempt": 1,
+      "error": null,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "llm_calls": 1,
+      "json_attempts": 1,
+      "model": "demo-replay",
+      "finished_at": "2026-12-05T04:08:41+00:00",
+      "duration_s": 1.17
+    },
+    "validate_tcd": {
+      "status": "done",
+      "started_at": "2026-12-05T04:08:42+00:00",
+      "finished_at": "2026-12-05T04:08:42+00:00",
+      "error": null
+    },
+    "gate_3": {
+      "status": "done",
+      "finished_at": "2026-12-05T04:08:42+00:00"
+    }
+  },
+  "gates": {
+    "gate_1": {
+      "decision": "approved",
+      "approver": "auto (gate switched off)",
+      "decided_at": "2026-12-05T03:39:04+00:00",
+      "comment": "Gate switched off for this run."
+    },
+    "gate_2": {
+      "decision": "approved",
+      "opened_at": "2026-12-05T03:39:11+00:00",
+      "decided_at": "2026-12-05T04:08:25+00:00",
+      "approver": "Rashida Bawahir",
+      "comment": "Approved by the user in chat (Gate 2 question), 2026-12-05 IST",
+      "report_sha256": "42b105e5a3bd7134624da2195bbbdcf8a9dc735c0d7dc294e58da250c22eec56"
+    },
+    "gate_3": {
+      "decision": "approved",
+      "approver": "auto (gate switched off)",
+      "decided_at": "2026-12-05T04:08:42+00:00",
+      "comment": "Gate switched off for this run."
+    }
+  },
+  "feedback": {},
+  "agent_attempts": {
+    "baseline_ingestion": 1,
+    "cr_analyzer": 1,
+    "requirement_impact": 1,
+    "api_impact": 1,
+    "test_case_impact": 2,
+    "test_code_impact": 2,
+    "risk_regression": 2,
+    "report_writer": 1,
+    "tcd_updater": 1
+  },
+  "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0
+  },
+  "validation_loops": 1,
+  "error": null,
+  "history": [
+    {
+      "at": "2026-12-05T04:08:25+00:00",
+      "gate": "gate_2",
+      "decision": "approved",
+      "by": "Rashida Bawahir"
+    }
+  ],
+  "validation": {
+    "analysis": {
+      "history": [
+        {
+          "loop": 0,
+          "passed": false,
+          "summary": "1 error(s), 0 warning(s): [V3] FR-17 is 'Indirectly impacted' (CHG-04, CHG-03) but no test case is modified, re-baselined, retired or added for it.",
+          "issues": 1
+        },
+        {
+          "loop": 1,
+          "passed": true,
+          "summary": "0 error(s), 0 warning(s)",
+          "issues": 0
+        }
+      ],
+      "phase": "analysis",
+      "passed": true,
+      "checks": [
+        {
+          "rule": "V1",
+          "description": "Every change item (CHG) is covered by at least one requirement impact",
+          "status": "pass",
+          "issues": 0
+        },
+        {
+          "rule": "V2",
+          "description": "Every baseline requirement has exactly one impact row",
+          "status": "pass",
+          "issues": 0
+        },
+        {
+          "rule": "V3",
+          "description": "Every Modified / New / Indirectly impacted requirement has a non-Keep test action or a new test case",
+          "status": "pass",
+          "issues": 0
+        },
+        {
+          "rule": "V4",
+          "description": "Every baseline test case has exactly one action (no orphans)",
+          "status": "pass",
+          "issues": 0
+        },
+        {
+          "rule": "V5",
+          "description": "No invented IDs (requirements, test cases, CHG items, endpoints, test functions)",
+          "status": "pass",
+          "issues": 0
+        },
+        {
+          "rule": "V6",
+          "description": "Every new test case traces to a requirement and a CHG item",
+          "status": "pass",
+          "issues": 0
+        },
+        {
+          "rule": "V7",
+          "description": "Every Regression-only requirement has at least one test case kept or modified",
+          "status": "pass",
+          "issues": 0
+        }
+      ],
+      "issues": []
+    },
+    "tcd": {
+      "phase": "tcd",
+      "passed": true,
+      "checks": [
+        {
+          "rule": "T1",
+          "description": "No v1.0 test case was dropped or renumbered",
+          "status": "pass",
+          "issues": 0
+        },
+        {
+          "rule": "T2",
+          "description": "Test case IDs are unique and new IDs continue the numbering",
+          "status": "pass",
+          "issues": 0
+        },
+        {
+          "rule": "T3",
+          "description": "Every active v1.1 requirement has at least one active test case",
+          "status": "pass",
+          "issues": 0
+        },
+        {
+          "rule": "T4",
+          "description": "Every change log entry links to an impact ID in the approved report",
+          "status": "pass",
+          "issues": 0
+        },
+        {
+          "rule": "T5",
+          "description": "Every retired test case is marked with the CR and a reason",
+          "status": "pass",
+          "issues": 0
+        }
+      ],
+      "issues": []
+    }
+  },
+  "outputs": {
+    "report_json": "/home/claude/work/ChangeLensApp/runs/20261205-033903-33fc3c/outputs/Test_Impact_Analysis_Report_CR-001.json",
+    "report_docx": "/home/claude/work/ChangeLensApp/runs/20261205-033903-33fc3c/outputs/Test_Impact_Analysis_Report_CR-001.docx",
+    "report_xlsx": "/home/claude/work/ChangeLensApp/runs/20261205-033903-33fc3c/outputs/Test_Impact_Analysis_Report_CR-001.xlsx",
+    "tcd_json": "/home/claude/work/ChangeLensApp/runs/20261205-033903-33fc3c/outputs/Test_Case_Document_v1.1.json",
+    "tcd_docx": "/home/claude/work/ChangeLensApp/runs/20261205-033903-33fc3c/outputs/Test_Case_Document_v1.1.docx",
+    "tcd_xlsx": "/home/claude/work/ChangeLensApp/runs/20261205-033903-33fc3c/outputs/Test_Case_Document_v1.1.xlsx",
+    "prediction_check_json": "/home/claude/work/ChangeLensApp/runs/20261205-033903-33fc3c/outputs/Prediction_Check_CR-001.json",
+    "prediction_check_xlsx": "/home/claude/work/ChangeLensApp/runs/20261205-033903-33fc3c/outputs/Prediction_Check_CR-001.xlsx"
+  },
+  "prediction_check": {
+    "tests_scored": 53,
+    "actual_failures": 6,
+    "predicted_fail_or_uncertain": 8,
+    "TP": 6,
+    "FP": 2,
+    "FN": 0,
+    "TN": 45,
+    "precision": 0.75,
+    "recall": 1.0,
+    "f1": 0.857,
+    "strict_precision_fail_only": 1.0,
+    "strict_recall_fail_only": 1.0,
+    "uncertain_total": 2,
+    "uncertain_failed": 0,
+    "not_run": 0
+  }
+}

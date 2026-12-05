@@ -1,0 +1,2 @@
+{"ts": "2026-12-05T03:39:10.561+00:00", "agent": "report_writer", "event": "llm_call", "provider": "demo", "model": null, "attempt": 1, "prompt_chars": 29424}
+{"ts": "2026-12-05T03:39:10.929+00:00", "agent": "report_writer", "event": "llm_done", "usage": {"input_tokens": 0, "output_tokens": 0, "total_tokens": 0}, "json_attempts": 1, "duration_s": 0.37, "model": "demo-replay"}

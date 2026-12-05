@@ -1,0 +1,4373 @@
+{
+  "report_id": "TIA-CR-001",
+  "title": "Test Impact Analysis Report: CR-001",
+  "cr_id": "CR-001",
+  "cr_title": "Reading Flexibility and Book Lending",
+  "product": "Books Tracker",
+  "baseline_version": "1.0",
+  "target_version": "1.1",
+  "generated_at": "2026-12-05T03:39:10+00:00",
+  "run_id": "20261205-033903-33fc3c",
+  "provider": "demo",
+  "model": "demo-replay",
+  "demo_mode": true,
+  "demo_label": "DEMO MODE — no LLM calls",
+  "executive_summary": "CR-001 makes six changes to Books Tracker: half-star ratings, a Paused status, renaming Abandoned to Did Not Finish, turning delete into a restorable archive, 25 books per page, and a new lending feature, plus a faster search target. ChangeLens split it into 11 change items and checked all 24 baseline requirements and 53 test cases against them.\nThe test impact is moderate but real: 17 requirements change or are indirectly affected, 6 API changes are breaking, 15 existing test cases need updating, 1 is retired and 28 new test cases are needed. ChangeLens predicts that 6 of the 53 current automated tests will fail against the new version as written, and 2 more depend on unanswered questions.\nThe biggest risks are not in the CR text. Archiving a book would still count it in the stats dashboard, the reading goal and shelf counts unless the team decides otherwise, and the status rename changes words readers see on every screen. Twelve open questions for the product owner are listed; four of them (AMB-01, AMB-04, AMB-05 and AMB-08) should be answered before development starts.",
+  "key_messages": [
+    "11 change items; 17 of 24 requirements are modified or indirectly impacted; 5 new requirements proposed (FR-19 to FR-23).",
+    "6 breaking API changes, mostly from the status rename, the rating type and the page-size default.",
+    "53 existing test cases: 38 keep, 11 modify, 3 re-baseline, 1 retire (TC-009, permanent delete); 28 new test cases.",
+    "Predicted on the unchanged v1.0 suite: 45 pass, 6 fail, 2 uncertain.",
+    "Hidden impacts found: stats, goal and shelf counts would include archived books; UI labels change for every status; a pagination UI test breaks through its test data.",
+    "Full regression recommended: the suite is fast and the change touches shared data.",
+    "Approve on condition that AMB-01, AMB-04, AMB-05 and AMB-08 are answered or the stated assumptions are accepted."
+  ],
+  "recommendation": "Approve the impact analysis as the basis for test planning, on condition that the product owner answers AMB-01 (API rename), AMB-04 (archived books in stats, goal and shelf counts), AMB-05 (archived book detail) and AMB-08 (Lent Out shelf) before development starts, or explicitly accepts the stated assumptions. Run the full regression suite plus the 28 new test cases on v1.1, and re-run ChangeLens if any answer differs from the assumption.",
+  "stats": {
+    "change_items": 11,
+    "ambiguities": 12,
+    "requirements_total": 24,
+    "requirements_by_type": {
+      "Not impacted": 3,
+      "Regression-only": 4,
+      "Modified": 9,
+      "Indirectly impacted": 8
+    },
+    "proposed_requirements": 5,
+    "api_changes": 20,
+    "api_breaking": 6,
+    "new_endpoints": 6,
+    "test_cases_total": 53,
+    "test_case_actions": {
+      "Keep": 38,
+      "Retire": 1,
+      "Modify": 11,
+      "Re-baseline": 3
+    },
+    "new_test_cases": 28,
+    "predicted_v10_on_v11": {
+      "pass": 45,
+      "uncertain": 2,
+      "fail": 6
+    },
+    "test_code_items": 26
+  },
+  "cr_summary": "CR-001 asks for release 1.1 of Books Tracker to add half-star ratings, a Paused reading status, rename Abandoned to Did Not Finish, turn deletion into a restorable archive, show 25 books per page, add book lending (record a loan, mark it returned, list overdue loans, a 'Lent Out' shelf) and make search faster (0.2 s p95 at 500 books). It is split into 11 atomic change items. The CR does not say how these changes affect counts, totals, filters or existing data; those questions are listed below.",
+  "change_items": [
+    {
+      "id": "CHG-01",
+      "type": "Modify",
+      "title": "Half-star ratings",
+      "description": "Ratings move from whole stars 1-5 to half-star steps from 0.5 to 5.0. Existing ratings keep their value.",
+      "source_excerpt": "Readers can rate a book from half a star up to five stars, in half-star steps (0.5, 1.0, 1.5 … 5.0). Ratings that readers have already given keep their current value.",
+      "acceptance_criteria": [
+        "A finished book can be rated 3.5 and shows 3.5 afterwards.",
+        "0.5 and 5.0 are accepted.",
+        "3.3, 0 and values above 5 are refused with a clear message.",
+        "A rating of 4 given before the release still shows 4."
+      ],
+      "priority": "Must have"
+    },
+    {
+      "id": "CHG-02",
+      "type": "Add",
+      "title": "Paused reading status",
+      "description": "New status Paused. A book being read can be paused and later resumed; the current page is kept.",
+      "source_excerpt": "Add a new reading status called Paused. A reader who is reading a book can pause it, and can later pick it up again and carry on reading.",
+      "acceptance_criteria": [
+        "Reading -> Paused and Paused -> Reading are allowed.",
+        "current_page is unchanged while paused.",
+        "The library can be filtered to Paused books."
+      ],
+      "priority": "Must have"
+    },
+    {
+      "id": "CHG-03",
+      "type": "Rename",
+      "title": "Rename Abandoned to Did Not Finish",
+      "description": "The Abandoned status is renamed Did Not Finish everywhere readers see it; existing Abandoned books show as Did Not Finish. Behaviour (rating/review allowed) is unchanged.",
+      "source_excerpt": "Rename the Abandoned status to Did Not Finish everywhere readers see it. Books that readers have already marked as Abandoned should simply show as Did Not Finish.",
+      "acceptance_criteria": [
+        "No screen, filter or message shows 'Abandoned'.",
+        "A book Abandoned before the release shows as Did Not Finish.",
+        "A Did Not Finish book can be rated and reviewed.",
+        "The library can be filtered to Did Not Finish books."
+      ],
+      "priority": "Must have"
+    },
+    {
+      "id": "CHG-04",
+      "type": "Modify",
+      "title": "Deleting a book archives it",
+      "description": "Delete no longer removes the book permanently; it moves the book to an Archive. Archived books are excluded from the library list and search.",
+      "source_excerpt": "When a reader deletes a book, it is not removed for good. It moves to an Archive. Archived books no longer appear in the reader's library list or in search results.",
+      "acceptance_criteria": [
+        "After delete, the book is not in the library list or search.",
+        "Another reader still cannot archive the book."
+      ],
+      "priority": "Must have"
+    },
+    {
+      "id": "CHG-05",
+      "type": "Add",
+      "title": "View archive and restore a book",
+      "description": "Readers can list their archived books and restore one; it returns with rating, review, shelves, tags and progress intact.",
+      "source_excerpt": "The reader can see their archived books and restore any of them. A restored book comes back exactly as it was, with its rating, review, shelves, tags and reading progress.",
+      "acceptance_criteria": [
+        "The archived book is listed in the Archive.",
+        "Restore brings it back to the library unchanged.",
+        "Another reader cannot see or restore it."
+      ],
+      "priority": "Must have"
+    },
+    {
+      "id": "CHG-06",
+      "type": "Modify",
+      "title": "Default page size 25",
+      "description": "The library list shows 25 books per page by default instead of 20; readers can still choose another page size up to the existing maximum.",
+      "source_excerpt": "The library list shows 25 books per page by default, instead of 20. Readers who choose a different page size today can still do so.",
+      "acceptance_criteria": [
+        "30 books with no page size chosen: 25 on page 1, 5 on page 2.",
+        "An explicit page size up to the maximum still works."
+      ],
+      "priority": "Should have"
+    },
+    {
+      "id": "CHG-07",
+      "type": "Add",
+      "title": "Record a loan",
+      "description": "A reader records that a book was lent to a friend: borrower name, lend date, due date.",
+      "source_excerpt": "A reader can record that they have lent a book to a friend, with the friend's name, the date it was lent and the date it is due back.",
+      "acceptance_criteria": [
+        "A loan with name, lend date and due date is saved.",
+        "Name is required.",
+        "Due date cannot be before lend date.",
+        "Another reader cannot see or change the loan."
+      ],
+      "priority": "Should have"
+    },
+    {
+      "id": "CHG-08",
+      "type": "Add",
+      "title": "Mark a loan returned",
+      "description": "A reader marks a lent book as returned; it leaves the Lent Out shelf.",
+      "source_excerpt": "The reader can mark a lent book as returned.",
+      "acceptance_criteria": [
+        "After marking returned, the book leaves the Lent Out shelf.",
+        "A returned loan never appears as overdue."
+      ],
+      "priority": "Should have"
+    },
+    {
+      "id": "CHG-09",
+      "type": "Add",
+      "title": "Overdue loans list",
+      "description": "A reader sees loans whose due date has passed and that are not returned.",
+      "source_excerpt": "The reader can see a list of their overdue loans: books that are past their due date and have not been returned.",
+      "acceptance_criteria": [
+        "A past-due, unreturned loan is listed.",
+        "A returned loan is never listed."
+      ],
+      "priority": "Should have"
+    },
+    {
+      "id": "CHG-10",
+      "type": "Add",
+      "title": "Lent Out shelf",
+      "description": "Books currently lent out appear on a 'Lent Out' shelf.",
+      "source_excerpt": "Books that are currently lent out appear on a \"Lent Out\" shelf, so readers can see at a glance what is away from home.",
+      "acceptance_criteria": [
+        "A lent book appears on Lent Out.",
+        "A returned book leaves Lent Out."
+      ],
+      "priority": "Should have"
+    },
+    {
+      "id": "CHG-11",
+      "type": "NFR change",
+      "title": "Faster search",
+      "description": "Search p95 latency target tightens from 0.3 s to 0.2 s for a 500-book library.",
+      "source_excerpt": "For a library of 500 books, search results should come back within 0.2 seconds for 95% of searches, down from today's 0.3 seconds.",
+      "acceptance_criteria": [
+        "With 500 books, 95% of searches return within 0.2 s."
+      ],
+      "priority": "Should have"
+    }
+  ],
+  "ambiguities": [
+    {
+      "id": "AMB-01",
+      "chg_ids": [
+        "CHG-03"
+      ],
+      "question": "Is 'Abandoned' renamed only on screen, or also in the API and stored data?",
+      "why_it_matters": "Renaming the stored/API value is a breaking API change and needs a data migration; a label-only rename keeps the API stable but leaves 'abandoned' visible to API users.",
+      "default_assumption": "The value is renamed to did_not_finish in the API and data, existing rows are migrated, and 'abandoned' is no longer accepted."
+    },
+    {
+      "id": "AMB-02",
+      "chg_ids": [
+        "CHG-02",
+        "CHG-03"
+      ],
+      "question": "Which transitions are allowed from Paused? Can a paused book go straight to Did Not Finish or Finished?",
+      "why_it_matters": "Defines the state-transition test set and what the UI offers on a paused book.",
+      "default_assumption": "Paused -> Reading and Paused -> Did Not Finish are allowed; Paused -> Finished is not (resume first). Only Reading -> Paused enters Paused."
+    },
+    {
+      "id": "AMB-03",
+      "chg_ids": [
+        "CHG-02"
+      ],
+      "question": "Can reading progress be updated while a book is Paused?",
+      "why_it_matters": "Changes the progress rule, which today allows updates only in Reading.",
+      "default_assumption": "No. Progress updates are rejected while Paused; the current page is kept."
+    },
+    {
+      "id": "AMB-04",
+      "chg_ids": [
+        "CHG-04"
+      ],
+      "question": "Do archived books still count in the stats dashboard, reading-goal progress and shelf book counts?",
+      "why_it_matters": "The CR only says archived books leave lists and search. Stats, goal progress and shelf counts read every book today, so archiving a finished book would otherwise still count.",
+      "default_assumption": "Archived books are excluded from stats, goal progress and shelf counts until restored."
+    },
+    {
+      "id": "AMB-05",
+      "chg_ids": [
+        "CHG-04",
+        "CHG-05"
+      ],
+      "question": "Can an archived book still be opened, edited, re-statused or rated by its direct link?",
+      "why_it_matters": "Decides whether the book detail endpoint returns the archived book or 404, and whether edits are allowed.",
+      "default_assumption": "No. An archived book is only reachable through the Archive; normal detail returns 404 until it is restored."
+    },
+    {
+      "id": "AMB-06",
+      "chg_ids": [
+        "CHG-04",
+        "CHG-07"
+      ],
+      "question": "Can an archived book be lent out, and can a lent book be archived?",
+      "why_it_matters": "Interaction between two new features; affects validation rules and the Lent Out shelf.",
+      "default_assumption": "An archived book cannot be lent. A book with an open loan cannot be archived until it is returned."
+    },
+    {
+      "id": "AMB-07",
+      "chg_ids": [
+        "CHG-07"
+      ],
+      "question": "Can one book have more than one open loan at a time?",
+      "why_it_matters": "Physical books can only be in one place; affects validation and the overdue list.",
+      "default_assumption": "At most one open loan per book; a second loan is rejected until the first is returned."
+    },
+    {
+      "id": "AMB-08",
+      "chg_ids": [
+        "CHG-10"
+      ],
+      "question": "Is 'Lent Out' a real shelf readers can edit, or an automatic view? What if a reader already has a shelf called 'Lent Out'?",
+      "why_it_matters": "A real shelf would appear in shelf lists and toggles and collide with user shelf names; an automatic view does not.",
+      "default_assumption": "Lent Out is an automatic, read-only shelf derived from open loans. It cannot be added to or removed from by hand, and the name is reserved for new user shelves."
+    },
+    {
+      "id": "AMB-09",
+      "chg_ids": [
+        "CHG-01"
+      ],
+      "question": "Do the minimum-rating filter and the stats average follow half-star values?",
+      "why_it_matters": "The filter accepts integers 1-5 today; the stats average is rounded to 2 decimals.",
+      "default_assumption": "The filter accepts half-star values 0.5-5.0; the average keeps 2-decimal rounding."
+    },
+    {
+      "id": "AMB-10",
+      "chg_ids": [
+        "CHG-09"
+      ],
+      "question": "Is a loan due today overdue? Which time zone defines 'today'?",
+      "why_it_matters": "Boundary of the overdue rule.",
+      "default_assumption": "Overdue means due date is before today (UTC); a loan due today is not overdue."
+    },
+    {
+      "id": "AMB-11",
+      "chg_ids": [
+        "CHG-11"
+      ],
+      "question": "How is the 0.2 s search target measured?",
+      "why_it_matters": "The baseline measures in-process latency, not end-to-end; the method decides whether the target is met.",
+      "default_assumption": "Same method and dataset as the baseline performance test (500 books, in-process, p95 of 20 searches)."
+    },
+    {
+      "id": "AMB-12",
+      "chg_ids": [
+        "CHG-06"
+      ],
+      "question": "Does the 25-per-page default apply to the library screen as well as the API?",
+      "why_it_matters": "The library screen currently asks for 20 per page explicitly, so an API-only change would not be visible to readers.",
+      "default_assumption": "Yes; both the API default and the library screen use 25."
+    }
+  ],
+  "requirement_impacts": [
+    {
+      "impact_id": "IMP-R-01",
+      "req_id": "FR-01",
+      "v10_text": "Given a visitor on the registration screen, When they submit a unique email and a password meeting the policy (min. 8 characters, at least one letter and one number), Then a new account is created, the password is stored only as a salted hash, and the response includes a valid JWT access token. Given an email already registered, When registration is attempted again with that email, Then the request is rejected with HTTP 409.",
+      "change_type": "Not impacted",
+      "chg_ids": [],
+      "v11_text": null,
+      "rationale": "Registration does not read or write any data the CR changes.",
+      "confidence": "High",
+      "inferred": false
+    },
+    {
+      "impact_id": "IMP-R-02",
+      "req_id": "FR-02",
+      "v10_text": "Given a registered user, When they submit the correct email and password, Then they receive a valid JWT access token and HTTP 200. Given an incorrect email or password, When login is attempted, Then the request is rejected with HTTP 401, and the error message does not reveal which field was wrong.",
+      "change_type": "Not impacted",
+      "chg_ids": [],
+      "v11_text": null,
+      "rationale": "Login is unaffected.",
+      "confidence": "High",
+      "inferred": false
+    },
+    {
+      "impact_id": "IMP-R-03",
+      "req_id": "FR-03",
+      "v10_text": "Given a logged-in user, When they submit a new book with title, author, and a valid ISBN-10 or ISBN-13 (checksum-validated), Then the book is created with status `want_to_read` and HTTP 201 is returned. Given an invalid ISBN checksum, When the book is submitted, Then the request is rejected with HTTP 422 and a field-level error. Genre, pages, published year, and cover URL are optional at creation.",
+      "change_type": "Regression-only",
+      "chg_ids": [
+        "CHG-01"
+      ],
+      "v11_text": null,
+      "rationale": "Adding a book is unchanged (still starts in want_to_read), but the Book schema gains fields (rating type, archive and loan data); re-run creation tests.",
+      "confidence": "Medium",
+      "inferred": true
+    },
+    {
+      "impact_id": "IMP-R-04",
+      "req_id": "FR-04",
+      "v10_text": "Given a logged-in user and a book they own, When they submit updated fields, Then the book is updated and the new values are returned; ISBN and rating validation rules apply identically to edits.",
+      "change_type": "Regression-only",
+      "chg_ids": [
+        "CHG-01",
+        "CHG-04"
+      ],
+      "v11_text": null,
+      "rationale": "The text says rating rules apply to edits, but the edit endpoint has no rating field, so half-stars do not change edit behaviour. Editing archived books is covered by AMB-05.",
+      "confidence": "Medium",
+      "inferred": true
+    },
+    {
+      "impact_id": "IMP-R-05",
+      "req_id": "FR-05",
+      "v10_text": "Given a logged-in user and a book they own, When they request deletion, Then the book and its shelf/tag associations are permanently removed and HTTP 204 is returned. Given a book belonging to another user, When deletion is attempted, Then the request is rejected with HTTP 404 (not 403), so as not to confirm the book's existence to a non-owner.",
+      "change_type": "Modified",
+      "chg_ids": [
+        "CHG-04"
+      ],
+      "v11_text": "Given a logged-in user and a book they own, When they request deletion, Then the book is archived (not permanently removed): it keeps its rating, review, progress, shelf links and tags, disappears from the library list and search, and HTTP 204 is returned. Given a book belonging to another user, When deletion is attempted, Then HTTP 404 is returned. A book with an open loan cannot be archived until it is returned (HTTP 409).",
+      "rationale": "Delete changes from hard delete to archive.",
+      "confidence": "High",
+      "inferred": false
+    },
+    {
+      "impact_id": "IMP-R-06",
+      "req_id": "FR-06",
+      "v10_text": "Given a logged-in user, When they request their book list or a single book by ID, Then only books they own are returned, including computed fields (current shelves, current tags).",
+      "change_type": "Modified",
+      "chg_ids": [
+        "CHG-04",
+        "CHG-07"
+      ],
+      "v11_text": "Given a logged-in user, When they request their book list or a single book by ID, Then only books they own that are not archived are returned (an archived book's detail returns HTTP 404 until restored), including computed fields (current shelves, current tags, current open loan).",
+      "rationale": "Lists and detail must exclude archived books; book responses gain loan information.",
+      "confidence": "High",
+      "inferred": false
+    },
+    {
+      "impact_id": "IMP-R-07",
+      "req_id": "FR-07",
+      "v10_text": "The valid states are `want_to_read`, `reading`, `finished`, `abandoned`. Valid transitions: `want_to_read → reading`, `reading → finished`, `reading → abandoned`. All other transitions (e.g. `finished → reading`, `want_to_read → finished`) are rejected with HTTP 422. Given a book moves into `reading`, When no prior progress exists, Then `current_page` initializes to 0. Given a book moves into `finished` or `abandoned`, When the transition occurs, Then `finished_at` is set to the current UTC timestamp.",
+      "change_type": "Modified",
+      "chg_ids": [
+        "CHG-02",
+        "CHG-03"
+      ],
+      "v11_text": "The valid states are want_to_read, reading, paused, finished, did_not_finish. Valid transitions: want_to_read → reading, reading → paused, paused → reading, paused → did_not_finish, reading → finished, reading → did_not_finish. All other transitions are rejected with HTTP 422. Given a book moves into reading, When no prior progress exists, Then current_page initializes to 0; a book resumed from paused keeps its current_page. Given a book moves into finished or did_not_finish, Then finished_at is set to the current UTC timestamp. Existing abandoned books are migrated to did_not_finish.",
+      "rationale": "New Paused state and transitions; Abandoned renamed to Did Not Finish (per AMB-01/AMB-02 defaults).",
+      "confidence": "High",
+      "inferred": false
+    },
+    {
+      "impact_id": "IMP-R-08",
+      "req_id": "FR-08",
+      "v10_text": "Given a book in `reading` status, When the user sets `current_page`, Then `percent_complete` is recomputed as `current_page / total_pages` (capped at 100%, rounded to the nearest whole percent); if `total_pages` is unknown, `percent_complete` is omitted. Given a book not in `reading` status, When a progress update is attempted, Then it is rejected with HTTP 422.",
+      "change_type": "Indirectly impacted",
+      "chg_ids": [
+        "CHG-02"
+      ],
+      "v11_text": null,
+      "rationale": "Progress is allowed only in reading. Paused is a new non-reading state, so progress must be rejected while paused and the current page kept (AMB-03). Found through the state dependency of FR-08 on Book.status.",
+      "confidence": "Medium",
+      "inferred": true
+    },
+    {
+      "impact_id": "IMP-R-09",
+      "req_id": "FR-09",
+      "v10_text": "Given a book in `finished` or `abandoned` status, When the user sets a rating, Then it must be an integer 1-5; any other value is rejected with HTTP 422. Given a book not yet in a terminal status, When a rating is attempted, Then it is rejected with HTTP 422.",
+      "change_type": "Modified",
+      "chg_ids": [
+        "CHG-01",
+        "CHG-03"
+      ],
+      "v11_text": "Given a book in finished or did_not_finish status, When the user sets a rating, Then it must be a multiple of 0.5 from 0.5 to 5.0; any other value (including 0, 3.3 and values above 5) is rejected with HTTP 422. Ratings given before v1.1 keep their value. Given a book not in a terminal status, When a rating is attempted, Then it is rejected with HTTP 422.",
+      "rationale": "Half-star scale and the renamed terminal status.",
+      "confidence": "High",
+      "inferred": false
+    },
+    {
+      "impact_id": "IMP-R-10",
+      "req_id": "FR-10",
+      "v10_text": "Given a book in `finished` or `abandoned` status, When the user submits review text (0-2000 characters), Then it is stored and returned verbatim with the book.",
+      "change_type": "Indirectly impacted",
+      "chg_ids": [
+        "CHG-03"
+      ],
+      "v11_text": null,
+      "rationale": "Review is allowed in finished or abandoned; the precondition now reads finished or did_not_finish. Text change only through the rename.",
+      "confidence": "High",
+      "inferred": true
+    },
+    {
+      "impact_id": "IMP-R-11",
+      "req_id": "FR-11",
+      "v10_text": "Given a logged-in user, When they create a shelf with a non-empty name (max 50 characters), Then it is created scoped to that user; shelf names are unique per user, case-insensitive (a duplicate returns HTTP 409). Given a logged-in user, When they delete a shelf, Then the shelf and its book associations are removed, but the books themselves are not deleted.",
+      "change_type": "Indirectly impacted",
+      "chg_ids": [
+        "CHG-04",
+        "CHG-10"
+      ],
+      "v11_text": null,
+      "rationale": "Shelf book counts read every BookShelf row, so archived books would still be counted (AMB-04). The automatic 'Lent Out' shelf could collide with a user shelf of the same name (AMB-08).",
+      "confidence": "Medium",
+      "inferred": true
+    },
+    {
+      "impact_id": "IMP-R-12",
+      "req_id": "FR-12",
+      "v10_text": "Given a logged-in user, a book they own, and a shelf they own, When they add the book to the shelf, Then the association is created (idempotent); a book may be on any number of shelves. Given a book currently on a shelf, When removed, Then the association is deleted and both the book and shelf continue to exist.",
+      "change_type": "Indirectly impacted",
+      "chg_ids": [
+        "CHG-10",
+        "CHG-04"
+      ],
+      "v11_text": null,
+      "rationale": "Today every shelf is user-managed. Lent Out is system-managed and must not be toggled by hand; archived books should not be added to shelves.",
+      "confidence": "Medium",
+      "inferred": true
+    },
+    {
+      "impact_id": "IMP-R-13",
+      "req_id": "FR-13",
+      "v10_text": "Given a logged-in user and a book they own, When they add one or more free-text tags (max 30 characters each, max 10 tags per book), Then the tags are stored and returned with the book; tag comparison is case-insensitive (adding \"Sci-fi\" when \"sci-fi\" exists on the same book has no additional effect).",
+      "change_type": "Regression-only",
+      "chg_ids": [
+        "CHG-05"
+      ],
+      "v11_text": null,
+      "rationale": "Tags must survive archive and restore; tagging itself is unchanged.",
+      "confidence": "High",
+      "inferred": true
+    },
+    {
+      "impact_id": "IMP-R-14",
+      "req_id": "FR-14",
+      "v10_text": "Given a `q` query parameter, When supplied, Then books whose title, author, or ISBN contains the (case-insensitive) search term are returned.",
+      "change_type": "Modified",
+      "chg_ids": [
+        "CHG-04",
+        "CHG-11"
+      ],
+      "v11_text": "Given a q query parameter, When supplied, Then the user's non-archived books whose title, author, or ISBN contains the (case-insensitive) search term are returned.",
+      "rationale": "Search must exclude archived books and is subject to the tighter latency target.",
+      "confidence": "High",
+      "inferred": false
+    },
+    {
+      "impact_id": "IMP-R-15",
+      "req_id": "FR-15",
+      "v10_text": "Given any combination of `status`, `genre`, `shelf_id`, and `min_rating` query parameters, When supplied, Then results are restricted to books matching all supplied filters simultaneously (logical AND).",
+      "change_type": "Modified",
+      "chg_ids": [
+        "CHG-01",
+        "CHG-02",
+        "CHG-03"
+      ],
+      "v11_text": "Given any combination of status (want_to_read, reading, paused, finished, did_not_finish), genre, shelf_id, and min_rating (0.5-5.0 in half-star steps) query parameters, When supplied, Then results are restricted to non-archived books matching all supplied filters simultaneously (logical AND).",
+      "rationale": "Status filter values change and min_rating becomes half-star.",
+      "confidence": "High",
+      "inferred": true
+    },
+    {
+      "impact_id": "IMP-R-16",
+      "req_id": "FR-16",
+      "v10_text": "Given a `sort` parameter (`title`, `author`, `date_added`, `date_finished`, or `rating`) and `page`/`page_size` parameters (defaults: `page=1`, `page_size=20`, max 100), When supplied, Then the correctly sorted and paginated slice is returned along with `total_count`, `page`, `page_size`, and `total_pages`; a `page_size` above 100 is rejected with HTTP 422.",
+      "change_type": "Modified",
+      "chg_ids": [
+        "CHG-06"
+      ],
+      "v11_text": "Given a sort parameter (title, author, date_added, date_finished, or rating) and page/page_size parameters (defaults: page=1, page_size=25, max 100), When supplied, Then the correctly sorted and paginated slice is returned along with total_count, page, page_size, and total_pages; a page_size above 100 is rejected with HTTP 422.",
+      "rationale": "Default page size 20 → 25.",
+      "confidence": "High",
+      "inferred": false
+    },
+    {
+      "impact_id": "IMP-R-17",
+      "req_id": "FR-17",
+      "v10_text": "Given a logged-in user, When they set a goal for a calendar year (`year`, `target_books`, a positive integer ≤ 1000), Then the goal is created or, if one exists for that year, updated (one goal per user per year). Given a user has a goal for year Y, When progress is requested, Then the server computes `books_read` = count of that user's books with status `finished` and `finished_at` within calendar year Y (UTC), and returns `books_read`, `target_books`, and `percent_complete` (capped at 100%). Given no goal exists for the requested year, When progress is requested, Then the response indicates no goal is set (not an error).",
+      "change_type": "Indirectly impacted",
+      "chg_ids": [
+        "CHG-04",
+        "CHG-03"
+      ],
+      "v11_text": null,
+      "rationale": "books_read counts every finished book. An archived finished book would still count towards the goal unless excluded (AMB-04). Did Not Finish books must stay excluded after the rename. Found through FR-17 reading Book.status and finished_at with no archive filter.",
+      "confidence": "Medium",
+      "inferred": true
+    },
+    {
+      "impact_id": "IMP-R-18",
+      "req_id": "FR-18",
+      "v10_text": "Given a logged-in user, When they request dashboard stats for a year (default: current year), Then the response includes: count of books finished that year, total pages read that year, average rating across books finished that year, and a count of books by status.",
+      "change_type": "Indirectly impacted",
+      "chg_ids": [
+        "CHG-01",
+        "CHG-02",
+        "CHG-03",
+        "CHG-04"
+      ],
+      "v11_text": null,
+      "rationale": "status_breakdown keys are raw enum values: 'abandoned' becomes 'did_not_finish' and 'paused' appears. Average rating now averages half-stars. Archived books would still be counted (AMB-04).",
+      "confidence": "High",
+      "inferred": true
+    },
+    {
+      "impact_id": "IMP-R-19",
+      "req_id": "NFR-01",
+      "v10_text": "Passwords are stored only as salted hashes (bcrypt or equivalent), never in plaintext or reversibly encrypted. JWT access tokens expire after 60 minutes. Any endpoint other than registration, login, and `/health` rejects a request with a missing, invalid, or expired JWT with HTTP 401. Cross-user access to another user's resource returns HTTP 404, never HTTP 403 (does not confirm existence). The seed/reset endpoint (FR-supporting, see NFR-04) is disabled whenever `ENV=production`.",
+      "change_type": "Indirectly impacted",
+      "chg_ids": [
+        "CHG-05",
+        "CHG-07",
+        "CHG-08",
+        "CHG-09"
+      ],
+      "v11_text": null,
+      "rationale": "New archive, restore and loan endpoints must enforce JWT and return 404 (never 403) for other users' data.",
+      "confidence": "High",
+      "inferred": true
+    },
+    {
+      "impact_id": "IMP-R-20",
+      "req_id": "NFR-02",
+      "v10_text": "The book-list/search endpoint responds within 300ms at the 95th percentile for a library of up to 500 books, measured under the baseline load-test configuration documented in the test plan.",
+      "change_type": "Modified",
+      "chg_ids": [
+        "CHG-11"
+      ],
+      "v11_text": "The book-list/search endpoint responds within 200ms at the 95th percentile for a library of up to 500 books (archived books excluded from results), measured under the baseline load-test configuration documented in the test plan.",
+      "rationale": "Target tightens from 300 ms to 200 ms; the archive filter adds work to the same query.",
+      "confidence": "High",
+      "inferred": false
+    },
+    {
+      "impact_id": "IMP-R-21",
+      "req_id": "NFR-03",
+      "v10_text": "Every error response across every endpoint uses the consistent JSON shape `{\"code\": \"...\", \"message\": \"...\", \"details\": {...}}`, with `details` omitted or empty when there is nothing further to report.",
+      "change_type": "Regression-only",
+      "chg_ids": [
+        "CHG-07"
+      ],
+      "v11_text": null,
+      "rationale": "New endpoints must use the same error JSON shape.",
+      "confidence": "High",
+      "inferred": true
+    },
+    {
+      "impact_id": "IMP-R-22",
+      "req_id": "NFR-04",
+      "v10_text": "A `POST /api/dev/reset-seed` endpoint wipes and repopulates the database with a fixed, documented seed dataset (fixed users with known credentials, a fixed set of books/shelves/goals) so automated tests always start from an identical, known state. Disabled per NFR-01 in production. Every interactive element in the UI carries a stable `data-testid` attribute.",
+      "change_type": "Indirectly impacted",
+      "chg_ids": [
+        "CHG-02",
+        "CHG-04",
+        "CHG-07"
+      ],
+      "v11_text": null,
+      "rationale": "New features need seed data (paused, archived, loans) and data-testids on new UI. Changing the existing seeded users' books would break count-based tests; add new seed data without changing the existing counts.",
+      "confidence": "Medium",
+      "inferred": true
+    },
+    {
+      "impact_id": "IMP-R-23",
+      "req_id": "NFR-05",
+      "v10_text": "ISBN-10 and ISBN-13 values are checksum-validated, not merely format-validated. Rating is strictly an integer in the closed range 1-5; any other value (including decimals) is rejected. `page_size` above 100 and `target_books` above 1000 are rejected with HTTP 422.",
+      "change_type": "Modified",
+      "chg_ids": [
+        "CHG-01",
+        "CHG-07"
+      ],
+      "v11_text": "ISBN-10 and ISBN-13 values are checksum-validated. Rating is a multiple of 0.5 in the closed range 0.5-5.0; any other value is rejected. A loan's due date may not be before its lend date. page_size above 100 and target_books above 1000 are rejected with HTTP 422.",
+      "rationale": "Rating integrity rule changes; loan date rule is new.",
+      "confidence": "High",
+      "inferred": false
+    },
+    {
+      "impact_id": "IMP-R-24",
+      "req_id": "NFR-06",
+      "v10_text": "`GET /health` requires no authentication and returns HTTP 200 within 100ms whenever the application is running, reporting at minimum `{\"status\": \"ok\"}`.",
+      "change_type": "Not impacted",
+      "chg_ids": [],
+      "v11_text": null,
+      "rationale": "Health endpoint unchanged.",
+      "confidence": "High",
+      "inferred": false
+    }
+  ],
+  "proposed_requirements": [
+    {
+      "impact_id": "IMP-R-25",
+      "id": "FR-19",
+      "title": "Archive view and restore",
+      "status": "proposed",
+      "chg_ids": [
+        "CHG-05",
+        "CHG-04"
+      ],
+      "text": "A logged-in user can list their archived books and restore any of them. A restored book returns to the library with its status, progress, rating, review, shelves and tags unchanged.",
+      "acceptance_criteria": [
+        "Given a user archived a book, When they open the Archive, Then the book is listed.",
+        "Given an archived book, When the user restores it, Then it appears in the library and search again, unchanged.",
+        "Given another user's archived book, When restore is attempted, Then HTTP 404 is returned."
+      ]
+    },
+    {
+      "impact_id": "IMP-R-26",
+      "id": "FR-20",
+      "title": "Record a loan",
+      "status": "proposed",
+      "chg_ids": [
+        "CHG-07"
+      ],
+      "text": "A logged-in user can record that a book they own was lent to a friend, with borrower name (required, max 100 characters), lend date and due date.",
+      "acceptance_criteria": [
+        "Given a non-archived book with no open loan, When a loan with borrower, lend date and due date is recorded, Then HTTP 201 and the loan is open.",
+        "Given a due date before the lend date or an empty borrower, Then HTTP 422.",
+        "Given a book with an open loan, When another loan is recorded, Then HTTP 409.",
+        "Given an archived book, When a loan is recorded, Then it is rejected."
+      ]
+    },
+    {
+      "impact_id": "IMP-R-27",
+      "id": "FR-21",
+      "title": "Mark a loan returned",
+      "status": "proposed",
+      "chg_ids": [
+        "CHG-08"
+      ],
+      "text": "A logged-in user can mark an open loan as returned, recording the return date.",
+      "acceptance_criteria": [
+        "Given an open loan, When it is marked returned, Then returned_at is set and the book leaves the Lent Out shelf.",
+        "Given an already returned loan, When it is marked returned again, Then HTTP 409."
+      ]
+    },
+    {
+      "impact_id": "IMP-R-28",
+      "id": "FR-22",
+      "title": "Overdue loans",
+      "status": "proposed",
+      "chg_ids": [
+        "CHG-09"
+      ],
+      "text": "A logged-in user can list their overdue loans: open loans whose due date is before today (UTC).",
+      "acceptance_criteria": [
+        "Given an open loan due yesterday, Then it is listed as overdue.",
+        "Given an open loan due today, Then it is not overdue.",
+        "Given a returned loan, Then it is never overdue."
+      ]
+    },
+    {
+      "impact_id": "IMP-R-29",
+      "id": "FR-23",
+      "title": "Lent Out shelf",
+      "status": "proposed",
+      "chg_ids": [
+        "CHG-10"
+      ],
+      "text": "Books with an open loan appear on an automatic, read-only 'Lent Out' shelf. Users cannot add books to it or remove books from it by hand, and cannot create a user shelf with that name.",
+      "acceptance_criteria": [
+        "Given a book with an open loan, Then it appears on Lent Out.",
+        "Given the loan is returned, Then it leaves Lent Out.",
+        "Given a user creates a shelf named 'Lent Out', Then HTTP 409."
+      ]
+    }
+  ],
+  "api_changes": [
+    {
+      "impact_id": "IMP-A-01",
+      "method": "POST",
+      "path": "/api/books/{book_id}/rating",
+      "element": "RatingReviewUpdate.rating",
+      "kind": "request",
+      "before": "integer 1-5",
+      "after": "number, multiple of 0.5, 0.5-5.0",
+      "breaking": false,
+      "rationale": "Widening: every valid v1.0 request is still valid.",
+      "chg_ids": [
+        "CHG-01"
+      ],
+      "req_ids": [
+        "FR-09",
+        "NFR-05"
+      ],
+      "confidence": "High",
+      "exists_in_baseline": true
+    },
+    {
+      "impact_id": "IMP-A-02",
+      "method": "GET",
+      "path": "/api/books",
+      "element": "BookOut.rating (all book responses)",
+      "kind": "schema",
+      "before": "integer|null",
+      "after": "number|null (e.g. 4.5)",
+      "breaking": true,
+      "rationale": "Clients that type rating as an integer (generated clients, strict parsers) can break on 4.5.",
+      "chg_ids": [
+        "CHG-01"
+      ],
+      "req_ids": [
+        "FR-09",
+        "FR-06"
+      ],
+      "confidence": "High",
+      "exists_in_baseline": true
+    },
+    {
+      "impact_id": "IMP-A-03",
+      "method": "GET",
+      "path": "/api/books",
+      "element": "query min_rating",
+      "kind": "request",
+      "before": "integer 1-5",
+      "after": "number 0.5-5.0 in half steps",
+      "breaking": false,
+      "rationale": "Widening of accepted values.",
+      "chg_ids": [
+        "CHG-01"
+      ],
+      "req_ids": [
+        "FR-15"
+      ],
+      "confidence": "Medium",
+      "exists_in_baseline": true
+    },
+    {
+      "impact_id": "IMP-A-04",
+      "method": "POST",
+      "path": "/api/books/{book_id}/status",
+      "element": "ReadingStatus enum",
+      "kind": "enum",
+      "before": "want_to_read | reading | finished | abandoned",
+      "after": "want_to_read | reading | paused | finished | did_not_finish",
+      "breaking": true,
+      "rationale": "'abandoned' is removed (renamed) and 'paused' added; requests with 'abandoned' are rejected and strict clients may reject the new values (AMB-01 default).",
+      "chg_ids": [
+        "CHG-02",
+        "CHG-03"
+      ],
+      "req_ids": [
+        "FR-07"
+      ],
+      "confidence": "High",
+      "exists_in_baseline": true
+    },
+    {
+      "impact_id": "IMP-A-05",
+      "method": "POST",
+      "path": "/api/books/{book_id}/status",
+      "element": "transition rules",
+      "kind": "behaviour",
+      "before": "reading → finished | abandoned",
+      "after": "reading → paused | finished | did_not_finish; paused → reading | did_not_finish",
+      "breaking": false,
+      "rationale": "New transitions are additive; removal of 'abandoned' is covered by IMP-A-04.",
+      "chg_ids": [
+        "CHG-02",
+        "CHG-03"
+      ],
+      "req_ids": [
+        "FR-07"
+      ],
+      "confidence": "High",
+      "exists_in_baseline": true
+    },
+    {
+      "impact_id": "IMP-A-06",
+      "method": "GET",
+      "path": "/api/books",
+      "element": "query status",
+      "kind": "enum",
+      "before": "accepts abandoned",
+      "after": "accepts paused, did_not_finish; 'abandoned' returns 422",
+      "breaking": true,
+      "rationale": "Saved filters or clients sending status=abandoned break.",
+      "chg_ids": [
+        "CHG-02",
+        "CHG-03"
+      ],
+      "req_ids": [
+        "FR-15"
+      ],
+      "confidence": "High",
+      "exists_in_baseline": true
+    },
+    {
+      "impact_id": "IMP-A-07",
+      "method": "POST",
+      "path": "/api/books/{book_id}/rating",
+      "element": "allowed states",
+      "kind": "behaviour",
+      "before": "finished | abandoned",
+      "after": "finished | did_not_finish",
+      "breaking": false,
+      "rationale": "Same rule under the new name.",
+      "chg_ids": [
+        "CHG-03"
+      ],
+      "req_ids": [
+        "FR-09",
+        "FR-10"
+      ],
+      "confidence": "High",
+      "exists_in_baseline": true
+    },
+    {
+      "impact_id": "IMP-A-08",
+      "method": "DELETE",
+      "path": "/api/books/{book_id}",
+      "element": "operation semantics",
+      "kind": "behaviour",
+      "before": "Hard delete; 204; GET afterwards 404",
+      "after": "Archive; 204; book hidden from list/search/detail; restorable; 409 if the book has an open loan",
+      "breaking": true,
+      "rationale": "Same status code, different meaning: clients that relied on data being gone (or that delete lent books) see different behaviour.",
+      "chg_ids": [
+        "CHG-04"
+      ],
+      "req_ids": [
+        "FR-05"
+      ],
+      "confidence": "High",
+      "exists_in_baseline": true
+    },
+    {
+      "impact_id": "IMP-A-09",
+      "method": "GET",
+      "path": "/api/books",
+      "element": "result set",
+      "kind": "behaviour",
+      "before": "All owned books",
+      "after": "Owned books that are not archived",
+      "breaking": false,
+      "rationale": "Result narrowing; contract shape unchanged.",
+      "chg_ids": [
+        "CHG-04"
+      ],
+      "req_ids": [
+        "FR-06",
+        "FR-14"
+      ],
+      "confidence": "High",
+      "exists_in_baseline": true
+    },
+    {
+      "impact_id": "IMP-A-10",
+      "method": "GET",
+      "path": "/api/books/{book_id}",
+      "element": "archived book",
+      "kind": "status",
+      "before": "n/a (no archive)",
+      "after": "404 for an archived book (AMB-05 default)",
+      "breaking": false,
+      "rationale": "New case only.",
+      "chg_ids": [
+        "CHG-04"
+      ],
+      "req_ids": [
+        "FR-06"
+      ],
+      "confidence": "Medium",
+      "exists_in_baseline": true
+    },
+    {
+      "impact_id": "IMP-A-11",
+      "method": "GET",
+      "path": "/api/books",
+      "element": "query page_size default",
+      "kind": "default",
+      "before": "20",
+      "after": "25",
+      "breaking": true,
+      "rationale": "Clients that omit page_size and assume 20 per page get different pages.",
+      "chg_ids": [
+        "CHG-06"
+      ],
+      "req_ids": [
+        "FR-16"
+      ],
+      "confidence": "High",
+      "exists_in_baseline": true
+    },
+    {
+      "impact_id": "IMP-A-12",
+      "method": "GET",
+      "path": "/api/books",
+      "element": "BookOut fields",
+      "kind": "response",
+      "before": "no archive/loan fields",
+      "after": "adds archived_at (null for active) and current_loan (null or loan summary)",
+      "breaking": false,
+      "rationale": "Additive optional fields.",
+      "chg_ids": [
+        "CHG-04",
+        "CHG-07"
+      ],
+      "req_ids": [
+        "FR-06"
+      ],
+      "confidence": "Medium",
+      "exists_in_baseline": true
+    },
+    {
+      "impact_id": "IMP-A-13",
+      "method": "GET",
+      "path": "/api/stats",
+      "element": "StatsOut.status_breakdown keys",
+      "kind": "response",
+      "before": "keys from {want_to_read, reading, finished, abandoned}",
+      "after": "keys from {want_to_read, reading, paused, finished, did_not_finish}; archived books excluded",
+      "breaking": true,
+      "rationale": "Dashboard clients keyed on 'abandoned' break.",
+      "chg_ids": [
+        "CHG-02",
+        "CHG-03",
+        "CHG-04"
+      ],
+      "req_ids": [
+        "FR-18"
+      ],
+      "confidence": "High",
+      "exists_in_baseline": true
+    },
+    {
+      "impact_id": "IMP-A-14",
+      "method": "GET",
+      "path": "/api/stats",
+      "element": "books_finished / pages_read / average_rating",
+      "kind": "behaviour",
+      "before": "all owned books",
+      "after": "archived books excluded; average over half-star ratings",
+      "breaking": false,
+      "rationale": "Values change for users with archived books (AMB-04).",
+      "chg_ids": [
+        "CHG-01",
+        "CHG-04"
+      ],
+      "req_ids": [
+        "FR-18"
+      ],
+      "confidence": "Medium",
+      "exists_in_baseline": true
+    },
+    {
+      "impact_id": "IMP-A-15",
+      "method": "GET",
+      "path": "/api/goals/{year}",
+      "element": "books_read",
+      "kind": "behaviour",
+      "before": "counts all finished books",
+      "after": "excludes archived finished books",
+      "breaking": false,
+      "rationale": "Values change for users with archived books (AMB-04). PUT /api/goals returns the same progress block.",
+      "chg_ids": [
+        "CHG-04"
+      ],
+      "req_ids": [
+        "FR-17"
+      ],
+      "confidence": "Medium",
+      "exists_in_baseline": true
+    },
+    {
+      "impact_id": "IMP-A-16",
+      "method": "PUT",
+      "path": "/api/goals",
+      "element": "books_read in response",
+      "kind": "behaviour",
+      "before": "counts all finished books",
+      "after": "excludes archived finished books",
+      "breaking": false,
+      "rationale": "Same rule as IMP-A-15.",
+      "chg_ids": [
+        "CHG-04"
+      ],
+      "req_ids": [
+        "FR-17"
+      ],
+      "confidence": "Medium",
+      "exists_in_baseline": true
+    },
+    {
+      "impact_id": "IMP-A-17",
+      "method": "GET",
+      "path": "/api/shelves",
+      "element": "book_count",
+      "kind": "behaviour",
+      "before": "counts all linked books",
+      "after": "excludes archived books",
+      "breaking": false,
+      "rationale": "AMB-04 default.",
+      "chg_ids": [
+        "CHG-04"
+      ],
+      "req_ids": [
+        "FR-11"
+      ],
+      "confidence": "Medium",
+      "exists_in_baseline": true
+    },
+    {
+      "impact_id": "IMP-A-18",
+      "method": "POST",
+      "path": "/api/shelves",
+      "element": "shelf name",
+      "kind": "status",
+      "before": "any unique name",
+      "after": "'Lent Out' (any case) rejected with 409 duplicate_shelf",
+      "breaking": false,
+      "rationale": "New error case only (AMB-08).",
+      "chg_ids": [
+        "CHG-10"
+      ],
+      "req_ids": [
+        "FR-11",
+        "FR-23"
+      ],
+      "confidence": "Medium",
+      "exists_in_baseline": true
+    },
+    {
+      "impact_id": "IMP-A-19",
+      "method": "POST",
+      "path": "/api/books/{book_id}/shelves/{shelf_id}",
+      "element": "archived book",
+      "kind": "status",
+      "before": "n/a",
+      "after": "404 for an archived book",
+      "breaking": false,
+      "rationale": "Follows AMB-05.",
+      "chg_ids": [
+        "CHG-04"
+      ],
+      "req_ids": [
+        "FR-12"
+      ],
+      "confidence": "Medium",
+      "exists_in_baseline": true
+    },
+    {
+      "impact_id": "IMP-A-20",
+      "method": "POST",
+      "path": "/api/dev/reset-seed",
+      "element": "seed dataset",
+      "kind": "behaviour",
+      "before": "priya: 5 books incl. one abandoned; sam: 1",
+      "after": "same books with the abandoned one migrated to did_not_finish; extra seed data for new features must not change existing counts",
+      "breaking": false,
+      "rationale": "Count-based tests depend on the seed (TC-011, TC-036, TC-042, TC-030).",
+      "chg_ids": [
+        "CHG-03",
+        "CHG-07"
+      ],
+      "req_ids": [
+        "NFR-04"
+      ],
+      "confidence": "Medium",
+      "exists_in_baseline": true
+    }
+  ],
+  "new_endpoints": [
+    {
+      "impact_id": "IMP-A-21",
+      "method": "GET",
+      "path": "/api/books/archive",
+      "purpose": "List the caller's archived books (paginated like GET /api/books).",
+      "req_ids": [
+        "FR-19"
+      ],
+      "chg_ids": [
+        "CHG-05"
+      ],
+      "status": "proposed"
+    },
+    {
+      "impact_id": "IMP-A-22",
+      "method": "POST",
+      "path": "/api/books/{book_id}/restore",
+      "purpose": "Restore an archived book; 404 if not owned or not archived.",
+      "req_ids": [
+        "FR-19"
+      ],
+      "chg_ids": [
+        "CHG-05"
+      ],
+      "status": "proposed"
+    },
+    {
+      "impact_id": "IMP-A-23",
+      "method": "POST",
+      "path": "/api/books/{book_id}/loans",
+      "purpose": "Record a loan {borrower_name, lent_on, due_on}; 422 on invalid dates, 409 if an open loan exists.",
+      "req_ids": [
+        "FR-20"
+      ],
+      "chg_ids": [
+        "CHG-07"
+      ],
+      "status": "proposed"
+    },
+    {
+      "impact_id": "IMP-A-24",
+      "method": "POST",
+      "path": "/api/loans/{loan_id}/return",
+      "purpose": "Mark a loan returned; 409 if already returned.",
+      "req_ids": [
+        "FR-21"
+      ],
+      "chg_ids": [
+        "CHG-08"
+      ],
+      "status": "proposed"
+    },
+    {
+      "impact_id": "IMP-A-25",
+      "method": "GET",
+      "path": "/api/loans",
+      "purpose": "List the caller's loans; ?status=open|returned|overdue.",
+      "req_ids": [
+        "FR-20",
+        "FR-22"
+      ],
+      "chg_ids": [
+        "CHG-07",
+        "CHG-09"
+      ],
+      "status": "proposed"
+    },
+    {
+      "impact_id": "IMP-A-26",
+      "method": "GET",
+      "path": "/api/shelves/lent-out",
+      "purpose": "The automatic Lent Out shelf: books with an open loan.",
+      "req_ids": [
+        "FR-23"
+      ],
+      "chg_ids": [
+        "CHG-10"
+      ],
+      "status": "proposed"
+    }
+  ],
+  "test_case_actions": [
+    {
+      "impact_id": "IMP-T-01",
+      "tc_id": "TC-001",
+      "action": "Keep",
+      "reason": "Registration is untouched by CR-001.",
+      "chg_ids": [],
+      "req_ids": [
+        "FR-01"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "No changed data or endpoint.",
+      "field_changes": {},
+      "confidence": "High",
+      "title": "Register with valid email and password"
+    },
+    {
+      "impact_id": "IMP-T-02",
+      "tc_id": "TC-002",
+      "action": "Keep",
+      "reason": "Password policy unchanged.",
+      "chg_ids": [],
+      "req_ids": [
+        "FR-01"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "No changed data or endpoint.",
+      "field_changes": {},
+      "confidence": "High",
+      "title": "Register rejects a password that fails the policy"
+    },
+    {
+      "impact_id": "IMP-T-03",
+      "tc_id": "TC-003",
+      "action": "Keep",
+      "reason": "Duplicate-email rule unchanged.",
+      "chg_ids": [],
+      "req_ids": [
+        "FR-01"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "No changed data or endpoint.",
+      "field_changes": {},
+      "confidence": "High",
+      "title": "Register rejects a duplicate email"
+    },
+    {
+      "impact_id": "IMP-T-04",
+      "tc_id": "TC-004",
+      "action": "Keep",
+      "reason": "Login unchanged.",
+      "chg_ids": [],
+      "req_ids": [
+        "FR-02"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "Seeded credentials unchanged.",
+      "field_changes": {},
+      "confidence": "High",
+      "title": "Login with correct credentials"
+    },
+    {
+      "impact_id": "IMP-T-05",
+      "tc_id": "TC-005",
+      "action": "Keep",
+      "reason": "Login error unchanged.",
+      "chg_ids": [],
+      "req_ids": [
+        "FR-02"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "No change.",
+      "field_changes": {},
+      "confidence": "High",
+      "title": "Login rejects incorrect password"
+    },
+    {
+      "impact_id": "IMP-T-06",
+      "tc_id": "TC-006",
+      "action": "Keep",
+      "reason": "Books still start in want_to_read; regression for the extended Book schema.",
+      "chg_ids": [
+        "CHG-01"
+      ],
+      "req_ids": [
+        "FR-03"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "Asserts 201 and status want_to_read, both unchanged.",
+      "field_changes": {},
+      "confidence": "High",
+      "title": "Add a book with a valid ISBN-10 and a valid ISBN-13"
+    },
+    {
+      "impact_id": "IMP-T-07",
+      "tc_id": "TC-007",
+      "action": "Keep",
+      "reason": "ISBN validation unchanged.",
+      "chg_ids": [],
+      "req_ids": [
+        "FR-03"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "No change.",
+      "field_changes": {},
+      "confidence": "High",
+      "title": "Add a book rejects an ISBN that fails checksum"
+    },
+    {
+      "impact_id": "IMP-T-08",
+      "tc_id": "TC-008",
+      "action": "Keep",
+      "reason": "Editing descriptive fields unchanged; regression for FR-04.",
+      "chg_ids": [
+        "CHG-04"
+      ],
+      "req_ids": [
+        "FR-04"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "Edits an active book only.",
+      "field_changes": {},
+      "confidence": "High",
+      "title": "Edit a book's fields"
+    },
+    {
+      "impact_id": "IMP-T-09",
+      "tc_id": "TC-009",
+      "action": "Retire",
+      "reason": "It verifies permanent deletion (GET returns 404 because the row is gone). Permanent deletion no longer exists in v1.1; archive and restore behaviour is covered by new test cases.",
+      "chg_ids": [
+        "CHG-04"
+      ],
+      "req_ids": [
+        "FR-05"
+      ],
+      "predicted_v10_on_v11": "uncertain",
+      "prediction_reason": "Passes only if an archived book's detail returns 404 and delete still returns 204 (AMB-05 default). If detail returns the archived book, it fails.",
+      "field_changes": {},
+      "confidence": "Medium",
+      "title": "Delete an owned book"
+    },
+    {
+      "impact_id": "IMP-T-10",
+      "tc_id": "TC-010",
+      "action": "Keep",
+      "reason": "Cross-user delete still returns 404; regression for the new archive semantics.",
+      "chg_ids": [
+        "CHG-04"
+      ],
+      "req_ids": [
+        "FR-05",
+        "NFR-01"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "Asserts 404 for GET and DELETE on another user's book; unchanged.",
+      "field_changes": {},
+      "confidence": "High",
+      "title": "Deleting or accessing another user's book returns 404, not 403"
+    },
+    {
+      "impact_id": "IMP-T-11",
+      "tc_id": "TC-011",
+      "action": "Keep",
+      "reason": "Owner scoping unchanged; seeded counts stay 5 and 1 if the seed keeps existing users' books (NFR-04 note).",
+      "chg_ids": [
+        "CHG-04"
+      ],
+      "req_ids": [
+        "FR-06"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "Seed has no archived books; counts unchanged unless the seed is changed.",
+      "field_changes": {},
+      "confidence": "Medium",
+      "title": "List and detail endpoints return only the caller's own books"
+    },
+    {
+      "impact_id": "IMP-T-12",
+      "tc_id": "TC-012",
+      "action": "Modify",
+      "reason": "Uses status 'abandoned', which v1.1 renames to 'did_not_finish', and does not cover Paused.",
+      "chg_ids": [
+        "CHG-02",
+        "CHG-03"
+      ],
+      "req_ids": [
+        "FR-07"
+      ],
+      "predicted_v10_on_v11": "fail",
+      "prediction_reason": "Posts status=abandoned; v1.1 rejects the old value with 422 (AMB-01 default), so the 200 assertion fails.",
+      "field_changes": {
+        "title": "Valid status transitions succeed and set derived fields (incl. Paused and Did Not Finish)",
+        "steps": "POST .../status reading, then .../status paused, then .../status reading, then .../status finished. On a second book: reading, then did_not_finish.",
+        "expected": "reading sets current_page=0; paused → reading keeps current_page; finished/did_not_finish set finished_at (UTC now); every call HTTP 200."
+      },
+      "confidence": "High",
+      "title": "Valid status transitions succeed and set derived fields"
+    },
+    {
+      "impact_id": "IMP-T-13",
+      "tc_id": "TC-013",
+      "action": "Modify",
+      "reason": "Add invalid transitions introduced by Paused (want_to_read → paused, paused → finished) and the removed value 'abandoned'.",
+      "chg_ids": [
+        "CHG-02",
+        "CHG-03"
+      ],
+      "req_ids": [
+        "FR-07"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "Its two existing invalid transitions stay invalid in v1.1.",
+      "field_changes": {
+        "steps": "POST .../status finished from want_to_read; POST .../status reading from finished; POST .../status paused from want_to_read; POST .../status finished from paused; POST .../status abandoned from reading.",
+        "expected": "All rejected with HTTP 422 (code=invalid_transition, or a validation error for the retired value 'abandoned')."
+      },
+      "confidence": "High",
+      "title": "Invalid status transitions are rejected"
+    },
+    {
+      "impact_id": "IMP-T-14",
+      "tc_id": "TC-014",
+      "action": "Keep",
+      "reason": "Progress calculation unchanged.",
+      "chg_ids": [],
+      "req_ids": [
+        "FR-08"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "No change.",
+      "field_changes": {},
+      "confidence": "High",
+      "title": "Progress update while Reading computes percent_complete"
+    },
+    {
+      "impact_id": "IMP-T-15",
+      "tc_id": "TC-015",
+      "action": "Modify",
+      "reason": "Progress must also be rejected while Paused (AMB-03).",
+      "chg_ids": [
+        "CHG-02"
+      ],
+      "req_ids": [
+        "FR-08"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "Its existing want_to_read case still returns invalid_state.",
+      "field_changes": {
+        "preconditions": "A book in want_to_read, and a book in paused (current_page=120).",
+        "steps": "POST .../progress current_page=10 on each book.",
+        "expected": "Both HTTP 422, code=invalid_state; the paused book keeps current_page=120."
+      },
+      "confidence": "Medium",
+      "title": "Progress update is rejected outside Reading status"
+    },
+    {
+      "impact_id": "IMP-T-16",
+      "tc_id": "TC-016",
+      "action": "Modify",
+      "reason": "Extend valid rating data to half-star values.",
+      "chg_ids": [
+        "CHG-01"
+      ],
+      "req_ids": [
+        "FR-09"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "Rating 5 is still valid; 5 == 5.0 when the API returns a number.",
+      "field_changes": {
+        "title": "Set a valid whole or half-star rating while Finished",
+        "test_data": "rating=5; rating=4.5",
+        "steps": "POST .../rating rating=5, then rating=4.5.",
+        "expected": "HTTP 200 each time; rating=5 then rating=4.5 in the response."
+      },
+      "confidence": "Medium",
+      "title": "Set a valid rating while Finished"
+    },
+    {
+      "impact_id": "IMP-T-17",
+      "tc_id": "TC-017",
+      "action": "Modify",
+      "reason": "Out-of-range data must reflect the half-star scale (0, 3.3, 5.5) and the renamed terminal status.",
+      "chg_ids": [
+        "CHG-01",
+        "CHG-03"
+      ],
+      "req_ids": [
+        "FR-09"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "7 is still out of range and want_to_read is still not terminal.",
+      "field_changes": {
+        "test_data": "rating=7; rating=5.5; rating=3.3; rating=0; rating=4 on want_to_read",
+        "steps": "POST .../rating with each invalid value on the finished book; POST .../rating rating=4 on the want_to_read book.",
+        "expected": "All HTTP 422 (range/step validation, or code=invalid_state for the want_to_read book)."
+      },
+      "confidence": "High",
+      "title": "Rating is rejected out of range and rejected outside terminal status"
+    },
+    {
+      "impact_id": "IMP-T-18",
+      "tc_id": "TC-018",
+      "action": "Keep",
+      "reason": "Review on a finished book unchanged; DNF review is a new test case.",
+      "chg_ids": [
+        "CHG-03"
+      ],
+      "req_ids": [
+        "FR-10"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "Uses finished only.",
+      "field_changes": {},
+      "confidence": "High",
+      "title": "Review text is stored and returned verbatim"
+    },
+    {
+      "impact_id": "IMP-T-19",
+      "tc_id": "TC-019",
+      "action": "Keep",
+      "reason": "Shelf creation unchanged.",
+      "chg_ids": [],
+      "req_ids": [
+        "FR-11"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "No change.",
+      "field_changes": {},
+      "confidence": "High",
+      "title": "Create a shelf"
+    },
+    {
+      "impact_id": "IMP-T-20",
+      "tc_id": "TC-020",
+      "action": "Keep",
+      "reason": "Duplicate shelf rule unchanged; the reserved 'Lent Out' name is a new test case.",
+      "chg_ids": [
+        "CHG-10"
+      ],
+      "req_ids": [
+        "FR-11"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "No change for 'favorites'.",
+      "field_changes": {},
+      "confidence": "High",
+      "title": "Duplicate shelf name is rejected case-insensitively"
+    },
+    {
+      "impact_id": "IMP-T-21",
+      "tc_id": "TC-021",
+      "action": "Keep",
+      "reason": "Deleting a shelf keeps its books; unchanged.",
+      "chg_ids": [],
+      "req_ids": [
+        "FR-11"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "No change.",
+      "field_changes": {},
+      "confidence": "High",
+      "title": "Deleting a shelf does not delete its books"
+    },
+    {
+      "impact_id": "IMP-T-22",
+      "tc_id": "TC-022",
+      "action": "Keep",
+      "reason": "Add/remove shelf idempotency unchanged for user shelves.",
+      "chg_ids": [
+        "CHG-10"
+      ],
+      "req_ids": [
+        "FR-12"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "Active book and user shelf.",
+      "field_changes": {},
+      "confidence": "High",
+      "title": "Add and remove a book from a shelf, add is idempotent"
+    },
+    {
+      "impact_id": "IMP-T-23",
+      "tc_id": "TC-023",
+      "action": "Keep",
+      "reason": "Tag rules unchanged.",
+      "chg_ids": [],
+      "req_ids": [
+        "FR-13"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "No change.",
+      "field_changes": {},
+      "confidence": "High",
+      "title": "Tags dedup case-insensitively and enforce the max-10 limit"
+    },
+    {
+      "impact_id": "IMP-T-24",
+      "tc_id": "TC-024",
+      "action": "Keep",
+      "reason": "Search matching unchanged; archived-book exclusion is a new test case.",
+      "chg_ids": [
+        "CHG-04"
+      ],
+      "req_ids": [
+        "FR-14"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "Seed has no archived books.",
+      "field_changes": {},
+      "confidence": "High",
+      "title": "Search matches title, author, or ISBN"
+    },
+    {
+      "impact_id": "IMP-T-25",
+      "tc_id": "TC-025",
+      "action": "Keep",
+      "reason": "AND-combination of filters unchanged; half-star and new status filter values are new test cases.",
+      "chg_ids": [
+        "CHG-01"
+      ],
+      "req_ids": [
+        "FR-15"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "min_rating=5 is still valid; both seeded books rated 5.",
+      "field_changes": {},
+      "confidence": "Medium",
+      "title": "Combined filters apply with logical AND"
+    },
+    {
+      "impact_id": "IMP-T-26",
+      "tc_id": "TC-026",
+      "action": "Keep",
+      "reason": "Sort options unchanged.",
+      "chg_ids": [],
+      "req_ids": [
+        "FR-16"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "No change.",
+      "field_changes": {},
+      "confidence": "High",
+      "title": "Sort by rating, title, and date_finished each order correctly"
+    },
+    {
+      "impact_id": "IMP-T-27",
+      "tc_id": "TC-027",
+      "action": "Re-baseline",
+      "reason": "Default page size changes from 20 to 25.",
+      "chg_ids": [
+        "CHG-06"
+      ],
+      "req_ids": [
+        "FR-16"
+      ],
+      "predicted_v10_on_v11": "fail",
+      "prediction_reason": "Asserts page_size == 20 on a request without page_size; v1.1 returns 25.",
+      "field_changes": {
+        "title": "Pagination defaults to page_size=25 and enforces the max of 100",
+        "expected": "First call's page_size field is 25; second call is HTTP 422."
+      },
+      "confidence": "High",
+      "title": "Pagination defaults to page_size=20 and enforces the max of 100"
+    },
+    {
+      "impact_id": "IMP-T-28",
+      "tc_id": "TC-028",
+      "action": "Keep",
+      "reason": "Goal upsert and progress unchanged for active books; archived-book exclusion is a new test case.",
+      "chg_ids": [
+        "CHG-04"
+      ],
+      "req_ids": [
+        "FR-17"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "Seed has 2 finished books this year and none archived.",
+      "field_changes": {},
+      "confidence": "Medium",
+      "title": "Set a yearly goal (upsert) and see correct progress"
+    },
+    {
+      "impact_id": "IMP-T-29",
+      "tc_id": "TC-029",
+      "action": "Keep",
+      "reason": "No-goal response unchanged.",
+      "chg_ids": [],
+      "req_ids": [
+        "FR-17"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "No change.",
+      "field_changes": {},
+      "confidence": "High",
+      "title": "No goal set for a year returns goal_set=false, not an error"
+    },
+    {
+      "impact_id": "IMP-T-30",
+      "tc_id": "TC-030",
+      "action": "Re-baseline",
+      "reason": "status_breakdown keys change: 'abandoned' becomes 'did_not_finish' (and 'paused' may appear).",
+      "chg_ids": [
+        "CHG-02",
+        "CHG-03"
+      ],
+      "req_ids": [
+        "FR-18"
+      ],
+      "predicted_v10_on_v11": "fail",
+      "prediction_reason": "Asserts the exact dict with key 'abandoned'; after migration the seeded book is did_not_finish.",
+      "field_changes": {
+        "preconditions": "Seeded library (2 finished books this year, 1 did_not_finish, 1 reading, 1 want_to_read).",
+        "expected": "books_finished=2; pages_read=sum of those two books' pages; average_rating correct; status_breakdown = {finished:2, reading:1, want_to_read:1, did_not_finish:1} with no 'abandoned' key."
+      },
+      "confidence": "High",
+      "title": "Stats dashboard totals are computed correctly"
+    },
+    {
+      "impact_id": "IMP-T-31",
+      "tc_id": "TC-031",
+      "action": "Keep",
+      "reason": "JWT enforcement unchanged.",
+      "chg_ids": [],
+      "req_ids": [
+        "NFR-01"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "No change.",
+      "field_changes": {},
+      "confidence": "High",
+      "title": "Every protected endpoint rejects a missing or invalid JWT"
+    },
+    {
+      "impact_id": "IMP-T-32",
+      "tc_id": "TC-032",
+      "action": "Keep",
+      "reason": "Cross-user shelf 404 unchanged.",
+      "chg_ids": [],
+      "req_ids": [
+        "NFR-01"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "No change.",
+      "field_changes": {},
+      "confidence": "High",
+      "title": "Cross-user access never leaks existence via 403"
+    },
+    {
+      "impact_id": "IMP-T-33",
+      "tc_id": "TC-033",
+      "action": "Keep",
+      "reason": "Error JSON shape unchanged; new endpoints get their own test case.",
+      "chg_ids": [],
+      "req_ids": [
+        "NFR-03"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "No change.",
+      "field_changes": {},
+      "confidence": "High",
+      "title": "Error responses share one consistent JSON shape"
+    },
+    {
+      "impact_id": "IMP-T-34",
+      "tc_id": "TC-034",
+      "action": "Keep",
+      "reason": "ISBN checksum rules unchanged.",
+      "chg_ids": [],
+      "req_ids": [
+        "NFR-05"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "No change.",
+      "field_changes": {},
+      "confidence": "High",
+      "title": "ISBN-10 and ISBN-13 checksum boundaries"
+    },
+    {
+      "impact_id": "IMP-T-35",
+      "tc_id": "TC-035",
+      "action": "Keep",
+      "reason": "Health unchanged.",
+      "chg_ids": [],
+      "req_ids": [
+        "NFR-06"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "No change.",
+      "field_changes": {},
+      "confidence": "High",
+      "title": "/health requires no authentication"
+    },
+    {
+      "impact_id": "IMP-T-36",
+      "tc_id": "TC-036",
+      "action": "Keep",
+      "reason": "Seed reset still produces a fixed dataset; existing users' counts must stay 5 and 1.",
+      "chg_ids": [
+        "CHG-03"
+      ],
+      "req_ids": [
+        "NFR-04"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "Counts unchanged if new seed data is added for other users or as additional data that keeps priya at 5 books.",
+      "field_changes": {},
+      "confidence": "Medium",
+      "title": "Seed/reset endpoint repopulates a fixed, known dataset"
+    },
+    {
+      "impact_id": "IMP-T-37",
+      "tc_id": "TC-037",
+      "action": "Keep",
+      "reason": "Register UI unchanged.",
+      "chg_ids": [],
+      "req_ids": [
+        "FR-01"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "No change.",
+      "field_changes": {},
+      "confidence": "High",
+      "title": "Register flow creates an account and lands on the Library"
+    },
+    {
+      "impact_id": "IMP-T-38",
+      "tc_id": "TC-038",
+      "action": "Keep",
+      "reason": "Login UI unchanged.",
+      "chg_ids": [],
+      "req_ids": [
+        "FR-02"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "No change.",
+      "field_changes": {},
+      "confidence": "High",
+      "title": "Login flow succeeds, and a wrong password shows an inline error"
+    },
+    {
+      "impact_id": "IMP-T-39",
+      "tc_id": "TC-039",
+      "action": "Keep",
+      "reason": "Add Book UI unchanged.",
+      "chg_ids": [],
+      "req_ids": [
+        "FR-03"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "No change.",
+      "field_changes": {},
+      "confidence": "High",
+      "title": "Add Book form creates a book and opens its detail page"
+    },
+    {
+      "impact_id": "IMP-T-40",
+      "tc_id": "TC-040",
+      "action": "Keep",
+      "reason": "Edit Book UI unchanged.",
+      "chg_ids": [],
+      "req_ids": [
+        "FR-04"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "No change.",
+      "field_changes": {},
+      "confidence": "High",
+      "title": "Edit Book form saves changes"
+    },
+    {
+      "impact_id": "IMP-T-41",
+      "tc_id": "TC-041",
+      "action": "Modify",
+      "reason": "Delete now archives: the flow must also check the book is in the Archive.",
+      "chg_ids": [
+        "CHG-04"
+      ],
+      "req_ids": [
+        "FR-05"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "Clicking Delete still removes the row from the Library, assuming no confirmation dialog is added.",
+      "field_changes": {
+        "title": "Delete Book archives it and returns to the Library",
+        "steps": "Open the book, click Delete; open the Archive page.",
+        "expected": "Redirected to Library; book no longer listed; the book is listed on the Archive page."
+      },
+      "confidence": "Medium",
+      "title": "Delete Book removes it and returns to the Library"
+    },
+    {
+      "impact_id": "IMP-T-42",
+      "tc_id": "TC-042",
+      "action": "Re-baseline",
+      "reason": "Status badges must show reader-facing labels (e.g. 'Finished', 'Did Not Finish') once Abandoned is renamed on screen.",
+      "chg_ids": [
+        "CHG-03"
+      ],
+      "req_ids": [
+        "FR-06"
+      ],
+      "predicted_v10_on_v11": "fail",
+      "prediction_reason": "Asserts the raw text 'finished'. Showing 'Did Not Finish' on screen needs a label map, which changes every status badge's text (HID-05).",
+      "field_changes": {
+        "expected": "5 book rows rendered, each with a reader-facing status label (e.g. 'Finished'); no badge shows 'Abandoned'."
+      },
+      "confidence": "Medium",
+      "title": "Library lists the caller's seeded books with status badges"
+    },
+    {
+      "impact_id": "IMP-T-43",
+      "tc_id": "TC-043",
+      "action": "Modify",
+      "reason": "Also check the buttons offered for a reading book (Paused, Finished, Did Not Finish) and that no Abandoned button exists.",
+      "chg_ids": [
+        "CHG-02",
+        "CHG-03"
+      ],
+      "req_ids": [
+        "FR-07"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "Its want_to_read assertions are unaffected by the change.",
+      "field_changes": {
+        "preconditions": "A book in want_to_read and a book in reading.",
+        "steps": "Open each book's detail page.",
+        "expected": "want_to_read: only 'Mark as reading'. reading: Paused, Finished and Did Not Finish buttons; no Abandoned button anywhere."
+      },
+      "confidence": "High",
+      "title": "Only valid next statuses are offered as transition buttons"
+    },
+    {
+      "impact_id": "IMP-T-44",
+      "tc_id": "TC-044",
+      "action": "Keep",
+      "reason": "Progress display unchanged.",
+      "chg_ids": [],
+      "req_ids": [
+        "FR-08"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "No change.",
+      "field_changes": {},
+      "confidence": "High",
+      "title": "Progress form updates the displayed percent complete"
+    },
+    {
+      "impact_id": "IMP-T-45",
+      "tc_id": "TC-045",
+      "action": "Modify",
+      "reason": "Rating form must accept half-stars and the status label is reader-facing.",
+      "chg_ids": [
+        "CHG-01",
+        "CHG-03"
+      ],
+      "req_ids": [
+        "FR-09",
+        "FR-10"
+      ],
+      "predicted_v10_on_v11": "fail",
+      "prediction_reason": "Asserts book-detail-status == 'finished' (raw value); the reader-facing label changes it (HID-05).",
+      "field_changes": {
+        "title": "Rating/review form appears only once Finished or Did Not Finish, and accepts half-stars",
+        "steps": "Check the detail page before and after the finished transition; enter rating 4.5 and save.",
+        "expected": "Rating/review form is absent before and present after; rating 4.5 is saved and shown; status shows 'Finished'."
+      },
+      "confidence": "Medium",
+      "title": "Rating/review form appears only once Finished or Abandoned"
+    },
+    {
+      "impact_id": "IMP-T-46",
+      "tc_id": "TC-046",
+      "action": "Keep",
+      "reason": "Shelf create and toggle unchanged for user shelves.",
+      "chg_ids": [
+        "CHG-10"
+      ],
+      "req_ids": [
+        "FR-11",
+        "FR-12"
+      ],
+      "predicted_v10_on_v11": "uncertain",
+      "prediction_reason": "Clicks the LAST shelf toggle on the detail page. If 'Lent Out' is rendered as a toggle it may become the last one (AMB-08).",
+      "field_changes": {},
+      "confidence": "Low",
+      "title": "Create a shelf and toggle a book onto it from the detail page"
+    },
+    {
+      "impact_id": "IMP-T-47",
+      "tc_id": "TC-047",
+      "action": "Keep",
+      "reason": "Tag editor unchanged.",
+      "chg_ids": [],
+      "req_ids": [
+        "FR-13"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "No change.",
+      "field_changes": {},
+      "confidence": "High",
+      "title": "Tag editor saves a deduplicated tag list"
+    },
+    {
+      "impact_id": "IMP-T-48",
+      "tc_id": "TC-048",
+      "action": "Keep",
+      "reason": "Live search unchanged.",
+      "chg_ids": [],
+      "req_ids": [
+        "FR-14"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "No change.",
+      "field_changes": {},
+      "confidence": "High",
+      "title": "Search box filters the library list live"
+    },
+    {
+      "impact_id": "IMP-T-49",
+      "tc_id": "TC-049",
+      "action": "Modify",
+      "reason": "Status filter options change (Paused, Did Not Finish; no Abandoned).",
+      "chg_ids": [
+        "CHG-02",
+        "CHG-03"
+      ],
+      "req_ids": [
+        "FR-15",
+        "FR-16"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "Selects option value 'finished', which still exists.",
+      "field_changes": {
+        "steps": "Check the status filter options; select status=finished; select status=did_not_finish; change sort to title.",
+        "expected": "Options include Paused and Did Not Finish and not Abandoned; finished shows 2 books; did_not_finish shows 1; sort changes the order."
+      },
+      "confidence": "High",
+      "title": "Status filter and sort dropdown change the displayed list"
+    },
+    {
+      "impact_id": "IMP-T-50",
+      "tc_id": "TC-050",
+      "action": "Modify",
+      "reason": "Test data creates 25 books, which is exactly one page at the new page size of 25.",
+      "chg_ids": [
+        "CHG-06"
+      ],
+      "req_ids": [
+        "FR-16"
+      ],
+      "predicted_v10_on_v11": "fail",
+      "prediction_reason": "With 5 seeded + 20 filler books and 25 per page there is no page 2: Next stays disabled and the click times out.",
+      "field_changes": {
+        "preconditions": "A library with more than 25 books (5 seeded + 21 or more added).",
+        "test_data": "21 filler books (26 total)",
+        "expected": "page-info shows Page 1 of 2, then Page 2 of 2, then Page 1 of 2."
+      },
+      "confidence": "High",
+      "title": "Pagination controls move between pages"
+    },
+    {
+      "impact_id": "IMP-T-51",
+      "tc_id": "TC-051",
+      "action": "Keep",
+      "reason": "Goal page unchanged.",
+      "chg_ids": [],
+      "req_ids": [
+        "FR-17"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "Seed unchanged.",
+      "field_changes": {},
+      "confidence": "High",
+      "title": "Setting a yearly goal shows live progress"
+    },
+    {
+      "impact_id": "IMP-T-52",
+      "tc_id": "TC-052",
+      "action": "Keep",
+      "reason": "Stats page unchanged in layout.",
+      "chg_ids": [
+        "CHG-01"
+      ],
+      "req_ids": [
+        "FR-18"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "Average 5.0 still renders as '5' unless the page starts formatting to one decimal.",
+      "field_changes": {},
+      "confidence": "Medium",
+      "title": "Stats dashboard renders totals matching the API"
+    },
+    {
+      "impact_id": "IMP-T-53",
+      "tc_id": "TC-053",
+      "action": "Modify",
+      "reason": "Latency threshold tightens from 300 ms to 200 ms.",
+      "chg_ids": [
+        "CHG-11"
+      ],
+      "req_ids": [
+        "NFR-02"
+      ],
+      "predicted_v10_on_v11": "pass",
+      "prediction_reason": "The v1.0 test asserts < 300 ms, which a faster v1.1 also meets.",
+      "field_changes": {
+        "title": "Search/list response time meets the v1.1 target",
+        "expected": "95th-percentile response time is under 200ms (archived books excluded)."
+      },
+      "confidence": "Medium",
+      "title": "Search/list response time meets the baseline target"
+    }
+  ],
+  "new_test_cases": [
+    {
+      "new_id": "NTC-01",
+      "impact_id": "IMP-T-54",
+      "title": "Half-star rating boundaries are accepted",
+      "req_ids": [
+        "FR-09",
+        "NFR-05"
+      ],
+      "chg_ids": [
+        "CHG-01"
+      ],
+      "technique": "Boundary value analysis",
+      "area": "api",
+      "type": "functional",
+      "priority": "high",
+      "preconditions": "A book in finished.",
+      "steps": "POST .../rating with each value.",
+      "test_data": "0.5, 1.0, 4.5, 5.0",
+      "expected": "Each returns HTTP 200 and the same value in the response.",
+      "amb_ids": []
+    },
+    {
+      "new_id": "NTC-02",
+      "impact_id": "IMP-T-55",
+      "title": "Invalid ratings are rejected",
+      "req_ids": [
+        "FR-09",
+        "NFR-05"
+      ],
+      "chg_ids": [
+        "CHG-01"
+      ],
+      "technique": "Boundary value analysis",
+      "area": "api",
+      "type": "functional",
+      "priority": "high",
+      "preconditions": "A book in finished.",
+      "steps": "POST .../rating with each value.",
+      "test_data": "0, 0.0, -0.5, 0.4, 3.3, 5.5, 6",
+      "expected": "Each returns HTTP 422; the stored rating is unchanged.",
+      "amb_ids": []
+    },
+    {
+      "new_id": "NTC-03",
+      "impact_id": "IMP-T-56",
+      "title": "Existing whole-star ratings keep their value after the upgrade",
+      "req_ids": [
+        "FR-09"
+      ],
+      "chg_ids": [
+        "CHG-01"
+      ],
+      "technique": "Data migration check",
+      "area": "api",
+      "type": "functional",
+      "priority": "medium",
+      "preconditions": "Seeded priya library (Dune rated 5, A Brief History of Time rated 2).",
+      "steps": "GET /api/books/{id} for both books.",
+      "test_data": "seed",
+      "expected": "Ratings are 5 and 2 (numerically equal to the v1.0 values).",
+      "amb_ids": []
+    },
+    {
+      "new_id": "NTC-04",
+      "impact_id": "IMP-T-57",
+      "title": "min_rating filter accepts half-star values",
+      "req_ids": [
+        "FR-15"
+      ],
+      "chg_ids": [
+        "CHG-01"
+      ],
+      "technique": "Equivalence partitioning",
+      "area": "api",
+      "type": "functional",
+      "priority": "medium",
+      "preconditions": "Finished books rated 4.0, 4.5 and 5.0.",
+      "steps": "GET /api/books?min_rating=4.5",
+      "test_data": "min_rating=4.5; also min_rating=4.3 (invalid step)",
+      "expected": "Only the 4.5 and 5.0 books are returned; min_rating=4.3 returns HTTP 422.",
+      "amb_ids": [
+        "AMB-09"
+      ]
+    },
+    {
+      "new_id": "NTC-05",
+      "impact_id": "IMP-T-58",
+      "title": "Pause and resume a book keeps the current page",
+      "req_ids": [
+        "FR-07",
+        "FR-08"
+      ],
+      "chg_ids": [
+        "CHG-02"
+      ],
+      "technique": "State transition",
+      "area": "api",
+      "type": "functional",
+      "priority": "high",
+      "preconditions": "A book in reading with current_page=120.",
+      "steps": "POST .../status paused; GET the book; POST .../status reading.",
+      "test_data": "current_page=120",
+      "expected": "Both transitions HTTP 200; status paused then reading; current_page stays 120 throughout.",
+      "amb_ids": []
+    },
+    {
+      "new_id": "NTC-06",
+      "impact_id": "IMP-T-59",
+      "title": "Invalid Paused transitions and progress while Paused are rejected",
+      "req_ids": [
+        "FR-07",
+        "FR-08"
+      ],
+      "chg_ids": [
+        "CHG-02"
+      ],
+      "technique": "State transition",
+      "area": "api",
+      "type": "functional",
+      "priority": "high",
+      "preconditions": "A book in want_to_read and a book in paused.",
+      "steps": "POST want_to_read → paused; POST paused → finished; POST .../progress on the paused book.",
+      "test_data": "n/a",
+      "expected": "Transitions return HTTP 422 invalid_transition; progress returns HTTP 422 invalid_state.",
+      "amb_ids": [
+        "AMB-02",
+        "AMB-03"
+      ]
+    },
+    {
+      "new_id": "NTC-07",
+      "impact_id": "IMP-T-60",
+      "title": "Did Not Finish replaces Abandoned",
+      "req_ids": [
+        "FR-07",
+        "FR-09",
+        "FR-10"
+      ],
+      "chg_ids": [
+        "CHG-03"
+      ],
+      "technique": "State transition",
+      "area": "api",
+      "type": "functional",
+      "priority": "high",
+      "preconditions": "A book in reading; a book in paused.",
+      "steps": "POST .../status did_not_finish on each; rate 3.5 and review one of them; POST .../status abandoned on another reading book.",
+      "test_data": "rating=3.5, review text",
+      "expected": "did_not_finish returns HTTP 200 and sets finished_at; rating and review are saved; 'abandoned' returns HTTP 422.",
+      "amb_ids": [
+        "AMB-01",
+        "AMB-02"
+      ]
+    },
+    {
+      "new_id": "NTC-08",
+      "impact_id": "IMP-T-61",
+      "title": "Books marked Abandoned before the upgrade show as Did Not Finish",
+      "req_ids": [
+        "FR-07"
+      ],
+      "chg_ids": [
+        "CHG-03"
+      ],
+      "technique": "Data migration check",
+      "area": "api",
+      "type": "functional",
+      "priority": "high",
+      "preconditions": "Seeded priya library (A Brief History of Time was abandoned in v1.0).",
+      "steps": "GET /api/books?status=did_not_finish",
+      "test_data": "seed",
+      "expected": "Returns A Brief History of Time with status did_not_finish, finished_at and rating 2 preserved.",
+      "amb_ids": [
+        "AMB-01"
+      ]
+    },
+    {
+      "new_id": "NTC-09",
+      "impact_id": "IMP-T-62",
+      "title": "No screen shows 'Abandoned'; status filter offers Paused and Did Not Finish",
+      "req_ids": [
+        "FR-07",
+        "FR-15"
+      ],
+      "chg_ids": [
+        "CHG-02",
+        "CHG-03"
+      ],
+      "technique": "Use case",
+      "area": "ui",
+      "type": "functional",
+      "priority": "high",
+      "preconditions": "Seeded priya account.",
+      "steps": "Open the Library, the status filter, the detail page of the migrated book and of a reading book.",
+      "test_data": "n/a",
+      "expected": "No visible text contains 'Abandoned'; filter has Paused and Did Not Finish; migrated book shows 'Did Not Finish'.",
+      "amb_ids": []
+    },
+    {
+      "new_id": "NTC-10",
+      "impact_id": "IMP-T-63",
+      "title": "Deleting a book archives it: hidden from list and search, listed in the Archive",
+      "req_ids": [
+        "FR-05",
+        "FR-06",
+        "FR-14",
+        "FR-19"
+      ],
+      "chg_ids": [
+        "CHG-04",
+        "CHG-05"
+      ],
+      "technique": "Use case",
+      "area": "api",
+      "type": "functional",
+      "priority": "high",
+      "preconditions": "A finished book with rating, review, a shelf and tags.",
+      "steps": "DELETE /api/books/{id}; GET /api/books; GET /api/books?q=<title>; GET /api/books/{id}; GET /api/books/archive.",
+      "test_data": "n/a",
+      "expected": "DELETE returns 204; book absent from list and search; detail returns 404; the book is listed in the archive.",
+      "amb_ids": [
+        "AMB-05"
+      ]
+    },
+    {
+      "new_id": "NTC-11",
+      "impact_id": "IMP-T-64",
+      "title": "Restore returns the book unchanged",
+      "req_ids": [
+        "FR-19",
+        "FR-13"
+      ],
+      "chg_ids": [
+        "CHG-05"
+      ],
+      "technique": "Use case",
+      "area": "api",
+      "type": "functional",
+      "priority": "high",
+      "preconditions": "An archived book that had status reading, current_page 120, a shelf and 2 tags.",
+      "steps": "POST /api/books/{id}/restore; GET /api/books/{id}; GET /api/books.",
+      "test_data": "n/a",
+      "expected": "Restore returns 200; status, progress, rating, review, shelf_ids and tags equal the pre-archive values; the book is back in the list.",
+      "amb_ids": []
+    },
+    {
+      "new_id": "NTC-12",
+      "impact_id": "IMP-T-65",
+      "title": "Other users cannot archive, list or restore my books",
+      "req_ids": [
+        "NFR-01",
+        "FR-19"
+      ],
+      "chg_ids": [
+        "CHG-04",
+        "CHG-05"
+      ],
+      "technique": "Negative testing",
+      "area": "api",
+      "type": "functional",
+      "priority": "high",
+      "preconditions": "priya's book archived; sam logged in.",
+      "steps": "As sam: DELETE priya's book, GET /api/books/archive, POST .../restore on priya's book.",
+      "test_data": "n/a",
+      "expected": "404 for delete and restore; sam's archive list does not contain priya's book; never 403.",
+      "amb_ids": []
+    },
+    {
+      "new_id": "NTC-13",
+      "impact_id": "IMP-T-66",
+      "title": "Archived books are excluded from stats and reading-goal progress",
+      "req_ids": [
+        "FR-17",
+        "FR-18"
+      ],
+      "chg_ids": [
+        "CHG-04"
+      ],
+      "technique": "Decision table",
+      "area": "api",
+      "type": "functional",
+      "priority": "high",
+      "preconditions": "priya seeded: 2 books finished this year, goal 24.",
+      "steps": "Archive Dune; GET /api/stats; GET /api/goals/{year}; restore Dune; repeat.",
+      "test_data": "n/a",
+      "expected": "While archived: books_finished=1, pages_read=476, books_read=1, status_breakdown excludes Dune. After restore: values return to 2 / 888 / 2.",
+      "amb_ids": [
+        "AMB-04"
+      ]
+    },
+    {
+      "new_id": "NTC-14",
+      "impact_id": "IMP-T-67",
+      "title": "Stats status breakdown uses the new statuses",
+      "req_ids": [
+        "FR-18"
+      ],
+      "chg_ids": [
+        "CHG-02",
+        "CHG-03"
+      ],
+      "technique": "Equivalence partitioning",
+      "area": "api",
+      "type": "functional",
+      "priority": "medium",
+      "preconditions": "Seeded priya library with The Hobbit paused.",
+      "steps": "Pause The Hobbit; GET /api/stats.",
+      "test_data": "n/a",
+      "expected": "status_breakdown = {finished:2, paused:1, want_to_read:1, did_not_finish:1}; no 'abandoned' or 'reading' key with a stale count.",
+      "amb_ids": []
+    },
+    {
+      "new_id": "NTC-15",
+      "impact_id": "IMP-T-68",
+      "title": "Shelf book counts exclude archived books",
+      "req_ids": [
+        "FR-11"
+      ],
+      "chg_ids": [
+        "CHG-04"
+      ],
+      "technique": "Equivalence partitioning",
+      "area": "api",
+      "type": "functional",
+      "priority": "medium",
+      "preconditions": "priya's Favorites shelf has 2 books.",
+      "steps": "Archive Dune; GET /api/shelves.",
+      "test_data": "n/a",
+      "expected": "Favorites book_count is 1; after restore it is 2 again.",
+      "amb_ids": [
+        "AMB-04"
+      ]
+    },
+    {
+      "new_id": "NTC-16",
+      "impact_id": "IMP-T-69",
+      "title": "Default page size is 25",
+      "req_ids": [
+        "FR-16"
+      ],
+      "chg_ids": [
+        "CHG-06"
+      ],
+      "technique": "Boundary value analysis",
+      "area": "api",
+      "type": "functional",
+      "priority": "high",
+      "preconditions": "A user with 30 books (and one with exactly 25 and 26).",
+      "steps": "GET /api/books; GET /api/books?page=2.",
+      "test_data": "30 books; 25; 26",
+      "expected": "page_size=25; page 1 has 25 items, page 2 has 5; total_pages is 1 for 25 books and 2 for 26.",
+      "amb_ids": []
+    },
+    {
+      "new_id": "NTC-17",
+      "impact_id": "IMP-T-70",
+      "title": "Record a loan and see it on the Lent Out shelf",
+      "req_ids": [
+        "FR-20",
+        "FR-23"
+      ],
+      "chg_ids": [
+        "CHG-07",
+        "CHG-10"
+      ],
+      "technique": "Use case",
+      "area": "api",
+      "type": "functional",
+      "priority": "high",
+      "preconditions": "An active book with no open loan.",
+      "steps": "POST /api/books/{id}/loans; GET /api/shelves/lent-out; GET /api/books/{id}.",
+      "test_data": "borrower_name=Asha, lent_on=today, due_on=today+14",
+      "expected": "201 with an open loan; the book is on Lent Out; the book's current_loan shows Asha.",
+      "amb_ids": []
+    },
+    {
+      "new_id": "NTC-18",
+      "impact_id": "IMP-T-71",
+      "title": "Loan validation rules",
+      "req_ids": [
+        "FR-20",
+        "NFR-05",
+        "NFR-03"
+      ],
+      "chg_ids": [
+        "CHG-07"
+      ],
+      "technique": "Equivalence partitioning",
+      "area": "api",
+      "type": "functional",
+      "priority": "high",
+      "preconditions": "An active book.",
+      "steps": "POST loans with each invalid payload; then a valid loan; then a second loan for the same book.",
+      "test_data": "empty borrower; due_on = lent_on - 1 day; due_on = lent_on (valid boundary)",
+      "expected": "Empty borrower and due before lend return 422 with the standard error shape; due_on == lent_on is accepted; a second open loan returns 409.",
+      "amb_ids": [
+        "AMB-07"
+      ]
+    },
+    {
+      "new_id": "NTC-19",
+      "impact_id": "IMP-T-72",
+      "title": "Mark a loan returned",
+      "req_ids": [
+        "FR-21",
+        "FR-23"
+      ],
+      "chg_ids": [
+        "CHG-08",
+        "CHG-10"
+      ],
+      "technique": "State transition",
+      "area": "api",
+      "type": "functional",
+      "priority": "high",
+      "preconditions": "An open loan.",
+      "steps": "POST /api/loans/{id}/return twice; GET /api/shelves/lent-out.",
+      "test_data": "n/a",
+      "expected": "First call 200 with returned_on set; the book leaves Lent Out; second call 409.",
+      "amb_ids": []
+    },
+    {
+      "new_id": "NTC-20",
+      "impact_id": "IMP-T-73",
+      "title": "Overdue list boundaries",
+      "req_ids": [
+        "FR-22"
+      ],
+      "chg_ids": [
+        "CHG-09"
+      ],
+      "technique": "Boundary value analysis",
+      "area": "api",
+      "type": "functional",
+      "priority": "high",
+      "preconditions": "Open loans due yesterday, today and tomorrow; a returned loan due last week.",
+      "steps": "GET /api/loans?status=overdue",
+      "test_data": "due yesterday / today / tomorrow / returned",
+      "expected": "Only the loan due yesterday is listed.",
+      "amb_ids": [
+        "AMB-10"
+      ]
+    },
+    {
+      "new_id": "NTC-21",
+      "impact_id": "IMP-T-74",
+      "title": "Other users cannot see or change my loans",
+      "req_ids": [
+        "NFR-01",
+        "FR-20",
+        "FR-21"
+      ],
+      "chg_ids": [
+        "CHG-07",
+        "CHG-08",
+        "CHG-09"
+      ],
+      "technique": "Negative testing",
+      "area": "api",
+      "type": "functional",
+      "priority": "high",
+      "preconditions": "priya has an open loan; sam logged in.",
+      "steps": "As sam: GET /api/loans, POST /api/loans/{priya_loan}/return, POST /api/books/{priya_book}/loans.",
+      "test_data": "n/a",
+      "expected": "sam sees no priya loans; return and create return 404.",
+      "amb_ids": []
+    },
+    {
+      "new_id": "NTC-22",
+      "impact_id": "IMP-T-75",
+      "title": "Lent Out is a reserved, read-only shelf",
+      "req_ids": [
+        "FR-11",
+        "FR-12",
+        "FR-23"
+      ],
+      "chg_ids": [
+        "CHG-10"
+      ],
+      "technique": "Negative testing",
+      "area": "api",
+      "type": "functional",
+      "priority": "medium",
+      "preconditions": "Logged in.",
+      "steps": "POST /api/shelves name='Lent Out' and 'lent out'; GET /api/shelves.",
+      "test_data": "n/a",
+      "expected": "Both create calls return 409; the user shelf list has no editable 'Lent Out' shelf.",
+      "amb_ids": [
+        "AMB-08"
+      ]
+    },
+    {
+      "new_id": "NTC-23",
+      "impact_id": "IMP-T-76",
+      "title": "Search meets 200 ms p95 with 500 books (archived excluded)",
+      "req_ids": [
+        "NFR-02",
+        "FR-14"
+      ],
+      "chg_ids": [
+        "CHG-11",
+        "CHG-04"
+      ],
+      "technique": "Performance measurement",
+      "area": "api",
+      "type": "performance",
+      "priority": "high",
+      "preconditions": "500 books for one user, 50 of them archived.",
+      "steps": "Issue 20 GET /api/books?q=<term> requests and measure latency.",
+      "test_data": "500-book fixture",
+      "expected": "p95 < 200 ms; no archived book appears in any result.",
+      "amb_ids": [
+        "AMB-11"
+      ]
+    },
+    {
+      "new_id": "NTC-24",
+      "impact_id": "IMP-T-77",
+      "title": "Archive and restore from the UI",
+      "req_ids": [
+        "FR-19",
+        "FR-05",
+        "NFR-04"
+      ],
+      "chg_ids": [
+        "CHG-04",
+        "CHG-05"
+      ],
+      "technique": "Use case",
+      "area": "ui",
+      "type": "functional",
+      "priority": "high",
+      "preconditions": "Seeded priya account.",
+      "steps": "Delete Dune from its detail page; open Archive; click Restore; open Library.",
+      "test_data": "n/a",
+      "expected": "Dune leaves the Library, appears in the Archive with a restore button (data-testid), and returns to the Library after restore.",
+      "amb_ids": []
+    },
+    {
+      "new_id": "NTC-25",
+      "impact_id": "IMP-T-78",
+      "title": "Lend, return and overdue from the UI",
+      "req_ids": [
+        "FR-20",
+        "FR-21",
+        "FR-22",
+        "FR-23",
+        "NFR-04"
+      ],
+      "chg_ids": [
+        "CHG-07",
+        "CHG-08",
+        "CHG-09",
+        "CHG-10"
+      ],
+      "technique": "Use case",
+      "area": "ui",
+      "type": "functional",
+      "priority": "high",
+      "preconditions": "Seeded priya account.",
+      "steps": "On Educated's detail page record a loan due yesterday; open Shelves → Lent Out; open Loans → Overdue; mark returned.",
+      "test_data": "borrower=Ravi, due yesterday",
+      "expected": "Educated is on Lent Out and in Overdue; after return it leaves both; all controls have data-testids.",
+      "amb_ids": []
+    },
+    {
+      "new_id": "NTC-26",
+      "impact_id": "IMP-T-79",
+      "title": "Half-star rating in the UI",
+      "req_ids": [
+        "FR-09"
+      ],
+      "chg_ids": [
+        "CHG-01"
+      ],
+      "technique": "Boundary value analysis",
+      "area": "ui",
+      "type": "functional",
+      "priority": "medium",
+      "preconditions": "A finished book.",
+      "steps": "Enter 3.5 in the rating field and save; enter 3.3 and save.",
+      "test_data": "3.5; 3.3",
+      "expected": "3.5 is saved and displayed; 3.3 shows a validation message and is not saved.",
+      "amb_ids": []
+    },
+    {
+      "new_id": "NTC-27",
+      "impact_id": "IMP-T-80",
+      "title": "An archived book cannot be lent and a lent book cannot be archived",
+      "req_ids": [
+        "FR-20",
+        "FR-05"
+      ],
+      "chg_ids": [
+        "CHG-07",
+        "CHG-04"
+      ],
+      "technique": "Decision table",
+      "area": "api",
+      "type": "functional",
+      "priority": "medium",
+      "preconditions": "One archived book; one book with an open loan.",
+      "steps": "POST loans on the archived book; DELETE the lent book.",
+      "test_data": "n/a",
+      "expected": "Lending the archived book returns 404; deleting the lent book returns 409 and it stays in the library.",
+      "amb_ids": [
+        "AMB-06"
+      ]
+    },
+    {
+      "new_id": "NTC-28",
+      "impact_id": "IMP-T-81",
+      "title": "New endpoints require a token and use the standard error shape",
+      "req_ids": [
+        "NFR-01",
+        "NFR-03"
+      ],
+      "chg_ids": [
+        "CHG-05",
+        "CHG-07",
+        "CHG-08",
+        "CHG-09"
+      ],
+      "technique": "Negative testing",
+      "area": "api",
+      "type": "functional",
+      "priority": "medium",
+      "preconditions": "None.",
+      "steps": "Call GET /api/books/archive, POST .../restore, POST .../loans, POST /api/loans/{id}/return, GET /api/loans without a token and with an invalid token.",
+      "test_data": "n/a",
+      "expected": "All return 401 with body keys exactly {code, message, details}.",
+      "amb_ids": []
+    }
+  ],
+  "coverage_gaps": [
+    {
+      "req_id": "FR-19",
+      "gap": "No baseline coverage for archive listing and restore.",
+      "covered_by_new": [
+        "NTC-10",
+        "NTC-11",
+        "NTC-12",
+        "NTC-24"
+      ]
+    },
+    {
+      "req_id": "FR-20",
+      "gap": "Lending is new.",
+      "covered_by_new": [
+        "NTC-17",
+        "NTC-18",
+        "NTC-27"
+      ]
+    },
+    {
+      "req_id": "FR-22",
+      "gap": "Overdue boundary (due today) untested.",
+      "covered_by_new": [
+        "NTC-20"
+      ]
+    },
+    {
+      "req_id": "FR-08",
+      "gap": "Progress while paused.",
+      "covered_by_new": [
+        "NTC-05",
+        "NTC-06"
+      ]
+    },
+    {
+      "req_id": "FR-18",
+      "gap": "Status breakdown with new statuses.",
+      "covered_by_new": [
+        "NTC-14",
+        "NTC-13"
+      ]
+    },
+    {
+      "req_id": "FR-17",
+      "gap": "Archived finished books in goal progress (found by the validator).",
+      "covered_by_new": [
+        "NTC-13"
+      ]
+    }
+  ],
+  "test_code_impact": [
+    {
+      "file": "api/test_books_crud.py",
+      "function": "test_delete_own_book",
+      "tc_ids": [
+        "TC-009"
+      ],
+      "action": "Removal",
+      "detail": "Remove (TC-009 retired). Archive behaviour moves to tests/api/test_archive.py (NTC-10).",
+      "effort_hours": 0.25
+    },
+    {
+      "file": "api/test_status_progress.py",
+      "function": "test_valid_transitions",
+      "tc_ids": [
+        "TC-012"
+      ],
+      "action": "Assertion change",
+      "detail": "Replace status 'abandoned' with 'did_not_finish'; add reading → paused → reading and check current_page is kept.",
+      "effort_hours": 0.75
+    },
+    {
+      "file": "api/test_status_progress.py",
+      "function": "test_invalid_transitions_rejected",
+      "tc_ids": [
+        "TC-013"
+      ],
+      "action": "Assertion change",
+      "detail": "Add want_to_read → paused, paused → finished and status=abandoned cases.",
+      "effort_hours": 0.5
+    },
+    {
+      "file": "api/test_status_progress.py",
+      "function": "test_progress_rejected_when_not_reading",
+      "tc_ids": [
+        "TC-015"
+      ],
+      "action": "Assertion change",
+      "detail": "Add a paused book; assert invalid_state and current_page unchanged.",
+      "effort_hours": 0.5
+    },
+    {
+      "file": "api/test_rating_review.py",
+      "function": "test_set_valid_rating",
+      "tc_ids": [
+        "TC-016"
+      ],
+      "action": "Test data change",
+      "detail": "Add rating=4.5.",
+      "effort_hours": 0.25
+    },
+    {
+      "file": "api/test_rating_review.py",
+      "function": "test_rating_rejected_out_of_range_or_wrong_state",
+      "tc_ids": [
+        "TC-017"
+      ],
+      "action": "Test data change",
+      "detail": "Add 0, 3.3 and 5.5 to the invalid values.",
+      "effort_hours": 0.25
+    },
+    {
+      "file": "api/test_search_filter_sort.py",
+      "function": "test_pagination_default_and_max",
+      "tc_ids": [
+        "TC-027"
+      ],
+      "action": "Assertion change",
+      "detail": "Assert page_size == 25.",
+      "effort_hours": 0.1
+    },
+    {
+      "file": "api/test_goal_stats.py",
+      "function": "test_stats_dashboard_totals",
+      "tc_ids": [
+        "TC-030"
+      ],
+      "action": "Assertion change",
+      "detail": "status_breakdown key 'abandoned' → 'did_not_finish'.",
+      "effort_hours": 0.1
+    },
+    {
+      "file": "api/test_performance.py",
+      "function": "test_search_latency_p95_under_target",
+      "tc_ids": [
+        "TC-053"
+      ],
+      "action": "Assertion change",
+      "detail": "Threshold 300 → 200 ms; archive 50 of the 500 fixture books and assert none is returned.",
+      "effort_hours": 0.5
+    },
+    {
+      "file": "ui/test_book_crud_ui.py",
+      "function": "test_delete_book_flow",
+      "tc_ids": [
+        "TC-041"
+      ],
+      "action": "Assertion change",
+      "detail": "After delete, open the Archive page and assert the book is listed.",
+      "effort_hours": 0.5
+    },
+    {
+      "file": "ui/test_library_ui.py",
+      "function": "test_library_lists_seeded_books",
+      "tc_ids": [
+        "TC-042"
+      ],
+      "action": "Assertion change",
+      "detail": "Expect the label 'Finished' instead of 'finished'.",
+      "effort_hours": 0.1
+    },
+    {
+      "file": "ui/test_library_ui.py",
+      "function": "test_filter_and_sort_controls",
+      "tc_ids": [
+        "TC-049"
+      ],
+      "action": "Assertion change",
+      "detail": "Assert filter options include paused and did_not_finish and not abandoned; select did_not_finish → 1 row.",
+      "effort_hours": 0.5
+    },
+    {
+      "file": "ui/test_library_ui.py",
+      "function": "test_pagination_controls",
+      "tc_ids": [
+        "TC-050"
+      ],
+      "action": "Test data change",
+      "detail": "Create 21 filler books instead of 20 so a second page exists at 25 per page.",
+      "effort_hours": 0.1
+    },
+    {
+      "file": "ui/test_status_ui.py",
+      "function": "test_only_valid_transitions_shown",
+      "tc_ids": [
+        "TC-043"
+      ],
+      "action": "Assertion change",
+      "detail": "Add a reading book (The Hobbit): expect status-to-paused, status-to-finished, status-to-did_not_finish; no status-to-abandoned.",
+      "effort_hours": 0.5
+    },
+    {
+      "file": "ui/test_status_ui.py",
+      "function": "test_rating_form_gated_by_status",
+      "tc_ids": [
+        "TC-045"
+      ],
+      "action": "Assertion change",
+      "detail": "Expect status label 'Finished'; enter 4.5 and assert it is shown.",
+      "effort_hours": 0.25
+    },
+    {
+      "file": "ui/test_shelves_ui.py",
+      "function": "test_create_and_toggle_shelf",
+      "tc_ids": [
+        "TC-046"
+      ],
+      "action": "No change",
+      "detail": "No change if Lent Out is not rendered as a toggle (AMB-08). If it is, select the toggle by shelf name instead of '.last'.",
+      "effort_hours": 0.0
+    },
+    {
+      "file": "api/conftest.py",
+      "function": "archived_book, open_loan (fixtures)",
+      "tc_ids": [
+        "NTC-10",
+        "NTC-11",
+        "NTC-17",
+        "NTC-19",
+        "NTC-27"
+      ],
+      "action": "New fixture",
+      "detail": "Fixtures that create an archived book and an open loan (with configurable due date) for the new API tests.",
+      "effort_hours": 0.75
+    },
+    {
+      "file": "api/test_rating_review.py",
+      "function": "test_half_star_boundaries_accepted / test_invalid_ratings_rejected / test_whole_star_ratings_preserved",
+      "tc_ids": [
+        "NTC-01",
+        "NTC-02",
+        "NTC-03"
+      ],
+      "action": "New test",
+      "detail": "Parametrized boundary tests for valid and invalid half-star ratings; migration check on seeded ratings.",
+      "effort_hours": 1.0
+    },
+    {
+      "file": "api/test_search_filter_sort.py",
+      "function": "test_min_rating_half_star / test_default_page_size_25",
+      "tc_ids": [
+        "NTC-04",
+        "NTC-16"
+      ],
+      "action": "New test",
+      "detail": "Half-star min_rating filter and page-size boundaries at 25/26/30 books.",
+      "effort_hours": 1.0
+    },
+    {
+      "file": "api/test_status_progress.py",
+      "function": "test_pause_resume_keeps_page / test_invalid_paused_transitions / test_did_not_finish / test_abandoned_migrated",
+      "tc_ids": [
+        "NTC-05",
+        "NTC-06",
+        "NTC-07",
+        "NTC-08"
+      ],
+      "action": "New test",
+      "detail": "State transition tests for Paused and Did Not Finish; migration check.",
+      "effort_hours": 1.5
+    },
+    {
+      "file": "api/test_archive.py",
+      "function": "test_delete_archives / test_restore_unchanged / test_cross_user_archive / test_shelf_counts_exclude_archived / test_archived_not_lendable",
+      "tc_ids": [
+        "NTC-10",
+        "NTC-11",
+        "NTC-12",
+        "NTC-15",
+        "NTC-27"
+      ],
+      "action": "New test",
+      "detail": "New file for archive and restore.",
+      "effort_hours": 2.5
+    },
+    {
+      "file": "api/test_goal_stats.py",
+      "function": "test_archived_excluded_from_stats_and_goal / test_breakdown_new_statuses",
+      "tc_ids": [
+        "NTC-13",
+        "NTC-14"
+      ],
+      "action": "New test",
+      "detail": "Archive, check stats and goal, restore, check again.",
+      "effort_hours": 1.0
+    },
+    {
+      "file": "api/test_lending.py",
+      "function": "test_record_loan / test_loan_validation / test_return_loan / test_overdue_boundaries / test_cross_user_loans / test_lent_out_reserved / test_new_endpoints_auth",
+      "tc_ids": [
+        "NTC-17",
+        "NTC-18",
+        "NTC-19",
+        "NTC-20",
+        "NTC-21",
+        "NTC-22",
+        "NTC-28"
+      ],
+      "action": "New test",
+      "detail": "New file for lending.",
+      "effort_hours": 3.5
+    },
+    {
+      "file": "api/test_performance.py",
+      "function": "test_search_latency_with_archive",
+      "tc_ids": [
+        "NTC-23"
+      ],
+      "action": "New test",
+      "detail": "Merged into the modified TC-053 test if preferred.",
+      "effort_hours": 0.5
+    },
+    {
+      "file": "ui/test_archive_lending_ui.py",
+      "function": "test_archive_restore_flow / test_lend_return_overdue_flow",
+      "tc_ids": [
+        "NTC-24",
+        "NTC-25"
+      ],
+      "action": "New test",
+      "detail": "New Playwright file; needs Archive and Loans pages with data-testids.",
+      "effort_hours": 3.0
+    },
+    {
+      "file": "ui/test_status_ui.py",
+      "function": "test_no_abandoned_text / test_half_star_rating_ui",
+      "tc_ids": [
+        "NTC-09",
+        "NTC-26"
+      ],
+      "action": "New test",
+      "detail": "Text scan for 'Abandoned'; half-star input.",
+      "effort_hours": 1.5
+    }
+  ],
+  "indirect_impacts": [
+    {
+      "id": "HID-01",
+      "title": "Status breakdown keys change on the stats dashboard",
+      "description": "The stats endpoint returns raw status values as keys. After the rename, 'abandoned' disappears and 'did_not_finish' and 'paused' appear. Dashboards or clients keyed on 'abandoned' break.",
+      "how_found": "FR-18 dependency on Book.status values; TC-030 asserts the exact breakdown dict.",
+      "chg_ids": [
+        "CHG-02",
+        "CHG-03"
+      ],
+      "req_ids": [
+        "FR-18"
+      ],
+      "tc_ids": [
+        "TC-030",
+        "NTC-14"
+      ]
+    },
+    {
+      "id": "HID-02",
+      "title": "Archived books would still count in stats and the reading goal",
+      "description": "Stats and goal progress count every finished book the user owns. The CR only removes archived books from lists and search, so a reader who archives a finished book would still see it counted.",
+      "how_found": "FR-17 and FR-18 read Book.status and finished_at with no notion of hidden books.",
+      "chg_ids": [
+        "CHG-04"
+      ],
+      "req_ids": [
+        "FR-17",
+        "FR-18"
+      ],
+      "tc_ids": [
+        "NTC-13"
+      ]
+    },
+    {
+      "id": "HID-03",
+      "title": "Shelf book counts include archived books",
+      "description": "Shelf book_count counts every link row, so archived books would still be counted on their shelves.",
+      "how_found": "FR-11 dependency on BookShelf rows.",
+      "chg_ids": [
+        "CHG-04"
+      ],
+      "req_ids": [
+        "FR-11"
+      ],
+      "tc_ids": [
+        "NTC-15"
+      ]
+    },
+    {
+      "id": "HID-04",
+      "title": "A UI pagination test breaks through its test data",
+      "description": "The pagination UI test creates 20 books on top of 5 seeded ones, i.e. exactly 25. At 25 per page there is no second page, so the test fails even though pagination works.",
+      "how_found": "TC-050's test data and the page-size dependency.",
+      "chg_ids": [
+        "CHG-06"
+      ],
+      "req_ids": [
+        "FR-16"
+      ],
+      "tc_ids": [
+        "TC-050"
+      ]
+    },
+    {
+      "id": "HID-05",
+      "title": "Status labels change on every screen",
+      "description": "The UI shows raw status values ('finished', 'abandoned'). Showing 'Did Not Finish' needs reader-facing labels, which changes the visible text of every status and breaks UI tests that check it.",
+      "how_found": "Ingestion note: status values are rendered raw; TC-042 and TC-045 assert the raw text.",
+      "chg_ids": [
+        "CHG-03"
+      ],
+      "req_ids": [
+        "FR-06",
+        "FR-07"
+      ],
+      "tc_ids": [
+        "TC-042",
+        "TC-045",
+        "NTC-09"
+      ]
+    },
+    {
+      "id": "HID-06",
+      "title": "'Lent Out' could collide with user shelves",
+      "description": "If Lent Out is a normal shelf, readers could create a duplicate, toggle books on and off it by hand, and it would appear in the shelf checkboxes on the book page.",
+      "how_found": "FR-11/FR-12 dependency: all shelves are user-managed; TC-046 clicks the last shelf checkbox.",
+      "chg_ids": [
+        "CHG-10"
+      ],
+      "req_ids": [
+        "FR-11",
+        "FR-12"
+      ],
+      "tc_ids": [
+        "TC-046",
+        "NTC-22"
+      ]
+    },
+    {
+      "id": "HID-07",
+      "title": "The archive filter lands on the performance-critical query",
+      "description": "Search must now exclude archived books while meeting a tighter 200 ms target on the same query.",
+      "how_found": "FR-14 and NFR-02 share GET /api/books.",
+      "chg_ids": [
+        "CHG-04",
+        "CHG-11"
+      ],
+      "req_ids": [
+        "FR-14",
+        "NFR-02"
+      ],
+      "tc_ids": [
+        "TC-053",
+        "NTC-23"
+      ]
+    },
+    {
+      "id": "HID-08",
+      "title": "Seed data changes would break count-based tests",
+      "description": "Several tests assert seeded counts (5 and 1 books, 2 finished). Seed data for the new features must be added without changing these counts.",
+      "how_found": "NFR-04 dependency and tc_dependencies for TC-011, TC-036, TC-028, TC-042.",
+      "chg_ids": [
+        "CHG-03",
+        "CHG-07"
+      ],
+      "req_ids": [
+        "NFR-04"
+      ],
+      "tc_ids": [
+        "TC-011",
+        "TC-036",
+        "TC-042"
+      ]
+    },
+    {
+      "id": "HID-09",
+      "title": "Existing data must be migrated",
+      "description": "Stored 'abandoned' statuses and integer ratings must be converted; the CR says existing books and ratings must look the same.",
+      "how_found": "FR-07 and FR-09 store enum and integer values in the database.",
+      "chg_ids": [
+        "CHG-01",
+        "CHG-03"
+      ],
+      "req_ids": [
+        "FR-07",
+        "FR-09"
+      ],
+      "tc_ids": [
+        "NTC-03",
+        "NTC-08"
+      ]
+    },
+    {
+      "id": "HID-10",
+      "title": "Rating type change can break API clients",
+      "description": "Ratings become decimal numbers (4.5) in every book response; clients that expect integers may fail.",
+      "how_found": "BookOut.rating schema type.",
+      "chg_ids": [
+        "CHG-01"
+      ],
+      "req_ids": [
+        "FR-09"
+      ],
+      "tc_ids": [
+        "TC-016"
+      ]
+    }
+  ],
+  "regression": {
+    "must_run": [
+      "TC-006",
+      "TC-008",
+      "TC-009",
+      "TC-010",
+      "TC-011",
+      "TC-012",
+      "TC-013",
+      "TC-015",
+      "TC-016",
+      "TC-017",
+      "TC-018",
+      "TC-022",
+      "TC-024",
+      "TC-025",
+      "TC-027",
+      "TC-028",
+      "TC-030",
+      "TC-036",
+      "TC-041",
+      "TC-042",
+      "TC-043",
+      "TC-045",
+      "TC-046",
+      "TC-049",
+      "TC-050",
+      "TC-051",
+      "TC-052",
+      "TC-053"
+    ],
+    "should_run": [
+      "TC-001",
+      "TC-002",
+      "TC-003",
+      "TC-004",
+      "TC-005",
+      "TC-007",
+      "TC-014",
+      "TC-019",
+      "TC-020",
+      "TC-021",
+      "TC-023",
+      "TC-026",
+      "TC-029",
+      "TC-031",
+      "TC-032",
+      "TC-033",
+      "TC-034",
+      "TC-035",
+      "TC-037",
+      "TC-038",
+      "TC-039",
+      "TC-040",
+      "TC-044",
+      "TC-047",
+      "TC-048"
+    ],
+    "full_regression_recommended": true,
+    "rationale": "The full v1.0 suite runs in about 2 minutes and CR-001 changes shared data (statuses, deletion) that most features read, so run all 53 plus the 28 new test cases."
+  },
+  "risks": [
+    {
+      "chg_id": "CHG-01",
+      "likelihood": "Medium",
+      "impact": "Medium",
+      "level": "Medium",
+      "rationale": "Column and API type change (integer → number), migration of existing ratings, breaking for typed clients (IMP-A-02); touches rating, filter and stats.",
+      "mitigation": "Boundary tests NTC-01/02/26, migration check NTC-03, contract note to API consumers."
+    },
+    {
+      "chg_id": "CHG-02",
+      "likelihood": "Medium",
+      "impact": "Medium",
+      "level": "Medium",
+      "rationale": "New state in a hard-coded transition graph; progress rule interaction (AMB-02/03 unanswered).",
+      "mitigation": "Answer AMB-02/03; state transition tests NTC-05/06, TC-012/013 updates."
+    },
+    {
+      "chg_id": "CHG-03",
+      "likelihood": "High",
+      "impact": "High",
+      "level": "High",
+      "rationale": "Breaking enum rename (IMP-A-04/06/13), data migration, and raw status values shown throughout the UI (HID-05); 4 predicted v1.0 test failures.",
+      "mitigation": "Confirm AMB-01; migration test NTC-08; UI text scan NTC-09; update TC-012/030/042/045."
+    },
+    {
+      "chg_id": "CHG-04",
+      "likelihood": "High",
+      "impact": "High",
+      "level": "High",
+      "rationale": "Changes the meaning of delete and silently affects every aggregate (stats, goal, shelf counts, search) that reads all books (HID-01/02/03); AMB-04/05 unanswered.",
+      "mitigation": "Answer AMB-04/05 before development; NTC-10/13/15/27; full regression."
+    },
+    {
+      "chg_id": "CHG-05",
+      "likelihood": "Medium",
+      "impact": "Medium",
+      "level": "Medium",
+      "rationale": "Restore must bring back shelves, tags and progress exactly.",
+      "mitigation": "NTC-11 compares all fields before and after."
+    },
+    {
+      "chg_id": "CHG-06",
+      "likelihood": "Low",
+      "impact": "Low",
+      "level": "Low",
+      "rationale": "One config value, but breaks a UI test through its test data (HID-04).",
+      "mitigation": "TC-027 re-baseline, TC-050 test data, NTC-16."
+    },
+    {
+      "chg_id": "CHG-07",
+      "likelihood": "Medium",
+      "impact": "Medium",
+      "level": "Medium",
+      "rationale": "New entity and endpoints; date validation and interaction with archive (AMB-06/07).",
+      "mitigation": "NTC-17/18/21/27/28."
+    },
+    {
+      "chg_id": "CHG-08",
+      "likelihood": "Low",
+      "impact": "Medium",
+      "level": "Low",
+      "rationale": "Simple state change on a loan.",
+      "mitigation": "NTC-19."
+    },
+    {
+      "chg_id": "CHG-09",
+      "likelihood": "Medium",
+      "impact": "Low",
+      "level": "Low",
+      "rationale": "Date boundary and time zone (AMB-10).",
+      "mitigation": "NTC-20 with yesterday/today/tomorrow."
+    },
+    {
+      "chg_id": "CHG-10",
+      "likelihood": "Medium",
+      "impact": "Medium",
+      "level": "Medium",
+      "rationale": "A system shelf could collide with user shelves and the shelf toggle list (HID-06; TC-046 uncertain).",
+      "mitigation": "Answer AMB-08; NTC-22."
+    },
+    {
+      "chg_id": "CHG-11",
+      "likelihood": "Medium",
+      "impact": "Medium",
+      "level": "Medium",
+      "rationale": "Tighter target on the same query that gains an archive filter (HID-07); in-process measurement only.",
+      "mitigation": "Index on (owner_id, archived_at); TC-053 and NTC-23 at 200 ms; an end-to-end load test as a follow-up."
+    }
+  ],
+  "effort": {
+    "design_hours": 14.0,
+    "code_hours": 22.5,
+    "execution_hours": 2.0,
+    "total_hours": 38.5,
+    "assumptions": [
+      "0.5 h to design each new test case, 0.25 h per modified one.",
+      "Code effort from the test code impact table (about 22 h).",
+      "Execution includes two full runs plus triage.",
+      "Open questions AMB-01..12 answered before development; each changed answer adds rework."
+    ]
+  },
+  "traceability": [
+    {
+      "chg_id": "CHG-01",
+      "chg_title": "Half-star ratings",
+      "requirements": [
+        "FR-03",
+        "FR-04",
+        "FR-09",
+        "FR-15",
+        "FR-18",
+        "NFR-05"
+      ],
+      "api": [
+        "GET /api/books",
+        "GET /api/stats",
+        "POST /api/books/{book_id}/rating"
+      ],
+      "test_cases": [
+        "TC-016 (Modify)",
+        "TC-017 (Modify)",
+        "TC-045 (Modify)"
+      ],
+      "new_test_cases": [
+        "NTC-01",
+        "NTC-02",
+        "NTC-03",
+        "NTC-04",
+        "NTC-26"
+      ],
+      "test_code": [
+        "api/test_rating_review.py::test_half_star_boundaries_accepted / test_invalid_ratings_rejected / test_whole_star_ratings_preserved",
+        "api/test_rating_review.py::test_rating_rejected_out_of_range_or_wrong_state",
+        "api/test_rating_review.py::test_set_valid_rating",
+        "api/test_search_filter_sort.py::test_min_rating_half_star / test_default_page_size_25",
+        "ui/test_status_ui.py::test_no_abandoned_text / test_half_star_rating_ui",
+        "ui/test_status_ui.py::test_rating_form_gated_by_status"
+      ]
+    },
+    {
+      "chg_id": "CHG-02",
+      "chg_title": "Paused reading status",
+      "requirements": [
+        "FR-07",
+        "FR-08",
+        "FR-15",
+        "FR-18",
+        "NFR-04"
+      ],
+      "api": [
+        "GET /api/books",
+        "GET /api/stats",
+        "POST /api/books/{book_id}/status"
+      ],
+      "test_cases": [
+        "TC-012 (Modify)",
+        "TC-013 (Modify)",
+        "TC-015 (Modify)",
+        "TC-030 (Re-baseline)",
+        "TC-043 (Modify)",
+        "TC-049 (Modify)"
+      ],
+      "new_test_cases": [
+        "NTC-05",
+        "NTC-06",
+        "NTC-09",
+        "NTC-14"
+      ],
+      "test_code": [
+        "api/test_goal_stats.py::test_archived_excluded_from_stats_and_goal / test_breakdown_new_statuses",
+        "api/test_goal_stats.py::test_stats_dashboard_totals",
+        "api/test_status_progress.py::test_invalid_transitions_rejected",
+        "api/test_status_progress.py::test_pause_resume_keeps_page / test_invalid_paused_transitions / test_did_not_finish / test_abandoned_migrated",
+        "api/test_status_progress.py::test_progress_rejected_when_not_reading",
+        "api/test_status_progress.py::test_valid_transitions",
+        "ui/test_library_ui.py::test_filter_and_sort_controls",
+        "ui/test_status_ui.py::test_no_abandoned_text / test_half_star_rating_ui",
+        "ui/test_status_ui.py::test_only_valid_transitions_shown"
+      ]
+    },
+    {
+      "chg_id": "CHG-03",
+      "chg_title": "Rename Abandoned to Did Not Finish",
+      "requirements": [
+        "FR-07",
+        "FR-09",
+        "FR-10",
+        "FR-15",
+        "FR-17",
+        "FR-18"
+      ],
+      "api": [
+        "GET /api/books",
+        "GET /api/stats",
+        "POST /api/books/{book_id}/rating",
+        "POST /api/books/{book_id}/status",
+        "POST /api/dev/reset-seed"
+      ],
+      "test_cases": [
+        "TC-012 (Modify)",
+        "TC-013 (Modify)",
+        "TC-017 (Modify)",
+        "TC-030 (Re-baseline)",
+        "TC-042 (Re-baseline)",
+        "TC-043 (Modify)",
+        "TC-045 (Modify)",
+        "TC-049 (Modify)"
+      ],
+      "new_test_cases": [
+        "NTC-07",
+        "NTC-08",
+        "NTC-09",
+        "NTC-14"
+      ],
+      "test_code": [
+        "api/test_goal_stats.py::test_archived_excluded_from_stats_and_goal / test_breakdown_new_statuses",
+        "api/test_goal_stats.py::test_stats_dashboard_totals",
+        "api/test_rating_review.py::test_rating_rejected_out_of_range_or_wrong_state",
+        "api/test_status_progress.py::test_invalid_transitions_rejected",
+        "api/test_status_progress.py::test_pause_resume_keeps_page / test_invalid_paused_transitions / test_did_not_finish / test_abandoned_migrated",
+        "api/test_status_progress.py::test_valid_transitions",
+        "ui/test_library_ui.py::test_filter_and_sort_controls",
+        "ui/test_library_ui.py::test_library_lists_seeded_books",
+        "ui/test_status_ui.py::test_no_abandoned_text / test_half_star_rating_ui",
+        "ui/test_status_ui.py::test_only_valid_transitions_shown",
+        "ui/test_status_ui.py::test_rating_form_gated_by_status"
+      ]
+    },
+    {
+      "chg_id": "CHG-04",
+      "chg_title": "Deleting a book archives it",
+      "requirements": [
+        "FR-04",
+        "FR-05",
+        "FR-06",
+        "FR-11",
+        "FR-12",
+        "FR-14",
+        "FR-17",
+        "FR-18",
+        "FR-19",
+        "NFR-04"
+      ],
+      "api": [
+        "DELETE /api/books/{book_id}",
+        "GET /api/books",
+        "GET /api/books/{book_id}",
+        "GET /api/goals/{year}",
+        "GET /api/shelves",
+        "GET /api/stats",
+        "POST /api/books/{book_id}/shelves/{shelf_id}",
+        "PUT /api/goals"
+      ],
+      "test_cases": [
+        "TC-009 (Retire)",
+        "TC-041 (Modify)"
+      ],
+      "new_test_cases": [
+        "NTC-10",
+        "NTC-12",
+        "NTC-13",
+        "NTC-15",
+        "NTC-23",
+        "NTC-24",
+        "NTC-27"
+      ],
+      "test_code": [
+        "api/conftest.py::archived_book, open_loan (fixtures)",
+        "api/test_archive.py::test_delete_archives / test_restore_unchanged / test_cross_user_archive / test_shelf_counts_exclude_archived / test_archived_not_lendable",
+        "api/test_books_crud.py::test_delete_own_book",
+        "api/test_goal_stats.py::test_archived_excluded_from_stats_and_goal / test_breakdown_new_statuses",
+        "api/test_performance.py::test_search_latency_with_archive",
+        "ui/test_archive_lending_ui.py::test_archive_restore_flow / test_lend_return_overdue_flow",
+        "ui/test_book_crud_ui.py::test_delete_book_flow"
+      ]
+    },
+    {
+      "chg_id": "CHG-05",
+      "chg_title": "View archive and restore a book",
+      "requirements": [
+        "FR-13",
+        "FR-19",
+        "NFR-01"
+      ],
+      "api": [
+        "GET /api/books/archive (new)",
+        "POST /api/books/{book_id}/restore (new)"
+      ],
+      "test_cases": [],
+      "new_test_cases": [
+        "NTC-10",
+        "NTC-11",
+        "NTC-12",
+        "NTC-24",
+        "NTC-28"
+      ],
+      "test_code": [
+        "api/conftest.py::archived_book, open_loan (fixtures)",
+        "api/test_archive.py::test_delete_archives / test_restore_unchanged / test_cross_user_archive / test_shelf_counts_exclude_archived / test_archived_not_lendable",
+        "api/test_lending.py::test_record_loan / test_loan_validation / test_return_loan / test_overdue_boundaries / test_cross_user_loans / test_lent_out_reserved / test_new_endpoints_auth",
+        "ui/test_archive_lending_ui.py::test_archive_restore_flow / test_lend_return_overdue_flow"
+      ]
+    },
+    {
+      "chg_id": "CHG-06",
+      "chg_title": "Default page size 25",
+      "requirements": [
+        "FR-16"
+      ],
+      "api": [
+        "GET /api/books"
+      ],
+      "test_cases": [
+        "TC-027 (Re-baseline)",
+        "TC-050 (Modify)"
+      ],
+      "new_test_cases": [
+        "NTC-16"
+      ],
+      "test_code": [
+        "api/test_search_filter_sort.py::test_min_rating_half_star / test_default_page_size_25",
+        "api/test_search_filter_sort.py::test_pagination_default_and_max",
+        "ui/test_library_ui.py::test_pagination_controls"
+      ]
+    },
+    {
+      "chg_id": "CHG-07",
+      "chg_title": "Record a loan",
+      "requirements": [
+        "FR-06",
+        "FR-20",
+        "NFR-01",
+        "NFR-03",
+        "NFR-04",
+        "NFR-05"
+      ],
+      "api": [
+        "GET /api/books",
+        "GET /api/loans (new)",
+        "POST /api/books/{book_id}/loans (new)",
+        "POST /api/dev/reset-seed"
+      ],
+      "test_cases": [],
+      "new_test_cases": [
+        "NTC-17",
+        "NTC-18",
+        "NTC-21",
+        "NTC-25",
+        "NTC-27",
+        "NTC-28"
+      ],
+      "test_code": [
+        "api/conftest.py::archived_book, open_loan (fixtures)",
+        "api/test_archive.py::test_delete_archives / test_restore_unchanged / test_cross_user_archive / test_shelf_counts_exclude_archived / test_archived_not_lendable",
+        "api/test_lending.py::test_record_loan / test_loan_validation / test_return_loan / test_overdue_boundaries / test_cross_user_loans / test_lent_out_reserved / test_new_endpoints_auth",
+        "ui/test_archive_lending_ui.py::test_archive_restore_flow / test_lend_return_overdue_flow"
+      ]
+    },
+    {
+      "chg_id": "CHG-08",
+      "chg_title": "Mark a loan returned",
+      "requirements": [
+        "FR-21",
+        "NFR-01"
+      ],
+      "api": [
+        "POST /api/loans/{loan_id}/return (new)"
+      ],
+      "test_cases": [],
+      "new_test_cases": [
+        "NTC-19",
+        "NTC-21",
+        "NTC-25",
+        "NTC-28"
+      ],
+      "test_code": [
+        "api/conftest.py::archived_book, open_loan (fixtures)",
+        "api/test_lending.py::test_record_loan / test_loan_validation / test_return_loan / test_overdue_boundaries / test_cross_user_loans / test_lent_out_reserved / test_new_endpoints_auth",
+        "ui/test_archive_lending_ui.py::test_archive_restore_flow / test_lend_return_overdue_flow"
+      ]
+    },
+    {
+      "chg_id": "CHG-09",
+      "chg_title": "Overdue loans list",
+      "requirements": [
+        "FR-22",
+        "NFR-01"
+      ],
+      "api": [
+        "GET /api/loans (new)"
+      ],
+      "test_cases": [],
+      "new_test_cases": [
+        "NTC-20",
+        "NTC-21",
+        "NTC-25",
+        "NTC-28"
+      ],
+      "test_code": [
+        "api/test_lending.py::test_record_loan / test_loan_validation / test_return_loan / test_overdue_boundaries / test_cross_user_loans / test_lent_out_reserved / test_new_endpoints_auth",
+        "ui/test_archive_lending_ui.py::test_archive_restore_flow / test_lend_return_overdue_flow"
+      ]
+    },
+    {
+      "chg_id": "CHG-10",
+      "chg_title": "Lent Out shelf",
+      "requirements": [
+        "FR-11",
+        "FR-12",
+        "FR-23"
+      ],
+      "api": [
+        "GET /api/shelves/lent-out (new)",
+        "POST /api/shelves"
+      ],
+      "test_cases": [],
+      "new_test_cases": [
+        "NTC-17",
+        "NTC-19",
+        "NTC-22",
+        "NTC-25"
+      ],
+      "test_code": [
+        "api/conftest.py::archived_book, open_loan (fixtures)",
+        "api/test_lending.py::test_record_loan / test_loan_validation / test_return_loan / test_overdue_boundaries / test_cross_user_loans / test_lent_out_reserved / test_new_endpoints_auth",
+        "ui/test_archive_lending_ui.py::test_archive_restore_flow / test_lend_return_overdue_flow"
+      ]
+    },
+    {
+      "chg_id": "CHG-11",
+      "chg_title": "Faster search",
+      "requirements": [
+        "FR-14",
+        "NFR-02"
+      ],
+      "api": [],
+      "test_cases": [
+        "TC-053 (Modify)"
+      ],
+      "new_test_cases": [
+        "NTC-23"
+      ],
+      "test_code": [
+        "api/test_performance.py::test_search_latency_p95_under_target",
+        "api/test_performance.py::test_search_latency_with_archive"
+      ]
+    }
+  ],
+  "validation": {
+    "history": [
+      {
+        "loop": 0,
+        "passed": false,
+        "summary": "1 error(s), 0 warning(s): [V3] FR-17 is 'Indirectly impacted' (CHG-04, CHG-03) but no test case is modified, re-baselined, retired or added for it.",
+        "issues": 1
+      },
+      {
+        "loop": 1,
+        "passed": true,
+        "summary": "0 error(s), 0 warning(s)",
+        "issues": 0
+      }
+    ],
+    "phase": "analysis",
+    "passed": true,
+    "checks": [
+      {
+        "rule": "V1",
+        "description": "Every change item (CHG) is covered by at least one requirement impact",
+        "status": "pass",
+        "issues": 0
+      },
+      {
+        "rule": "V2",
+        "description": "Every baseline requirement has exactly one impact row",
+        "status": "pass",
+        "issues": 0
+      },
+      {
+        "rule": "V3",
+        "description": "Every Modified / New / Indirectly impacted requirement has a non-Keep test action or a new test case",
+        "status": "pass",
+        "issues": 0
+      },
+      {
+        "rule": "V4",
+        "description": "Every baseline test case has exactly one action (no orphans)",
+        "status": "pass",
+        "issues": 0
+      },
+      {
+        "rule": "V5",
+        "description": "No invented IDs (requirements, test cases, CHG items, endpoints, test functions)",
+        "status": "pass",
+        "issues": 0
+      },
+      {
+        "rule": "V6",
+        "description": "Every new test case traces to a requirement and a CHG item",
+        "status": "pass",
+        "issues": 0
+      },
+      {
+        "rule": "V7",
+        "description": "Every Regression-only requirement has at least one test case kept or modified",
+        "status": "pass",
+        "issues": 0
+      }
+    ],
+    "issues": []
+  },
+  "validation_loops": 1,
+  "baseline_gaps": [],
+  "impact_index": {
+    "IMP-R-01": {
+      "type": "requirement",
+      "ref": "FR-01"
+    },
+    "IMP-R-02": {
+      "type": "requirement",
+      "ref": "FR-02"
+    },
+    "IMP-R-03": {
+      "type": "requirement",
+      "ref": "FR-03"
+    },
+    "IMP-R-04": {
+      "type": "requirement",
+      "ref": "FR-04"
+    },
+    "IMP-R-05": {
+      "type": "requirement",
+      "ref": "FR-05"
+    },
+    "IMP-R-06": {
+      "type": "requirement",
+      "ref": "FR-06"
+    },
+    "IMP-R-07": {
+      "type": "requirement",
+      "ref": "FR-07"
+    },
+    "IMP-R-08": {
+      "type": "requirement",
+      "ref": "FR-08"
+    },
+    "IMP-R-09": {
+      "type": "requirement",
+      "ref": "FR-09"
+    },
+    "IMP-R-10": {
+      "type": "requirement",
+      "ref": "FR-10"
+    },
+    "IMP-R-11": {
+      "type": "requirement",
+      "ref": "FR-11"
+    },
+    "IMP-R-12": {
+      "type": "requirement",
+      "ref": "FR-12"
+    },
+    "IMP-R-13": {
+      "type": "requirement",
+      "ref": "FR-13"
+    },
+    "IMP-R-14": {
+      "type": "requirement",
+      "ref": "FR-14"
+    },
+    "IMP-R-15": {
+      "type": "requirement",
+      "ref": "FR-15"
+    },
+    "IMP-R-16": {
+      "type": "requirement",
+      "ref": "FR-16"
+    },
+    "IMP-R-17": {
+      "type": "requirement",
+      "ref": "FR-17"
+    },
+    "IMP-R-18": {
+      "type": "requirement",
+      "ref": "FR-18"
+    },
+    "IMP-R-19": {
+      "type": "requirement",
+      "ref": "NFR-01"
+    },
+    "IMP-R-20": {
+      "type": "requirement",
+      "ref": "NFR-02"
+    },
+    "IMP-R-21": {
+      "type": "requirement",
+      "ref": "NFR-03"
+    },
+    "IMP-R-22": {
+      "type": "requirement",
+      "ref": "NFR-04"
+    },
+    "IMP-R-23": {
+      "type": "requirement",
+      "ref": "NFR-05"
+    },
+    "IMP-R-24": {
+      "type": "requirement",
+      "ref": "NFR-06"
+    },
+    "IMP-R-25": {
+      "type": "requirement",
+      "ref": "FR-19"
+    },
+    "IMP-R-26": {
+      "type": "requirement",
+      "ref": "FR-20"
+    },
+    "IMP-R-27": {
+      "type": "requirement",
+      "ref": "FR-21"
+    },
+    "IMP-R-28": {
+      "type": "requirement",
+      "ref": "FR-22"
+    },
+    "IMP-R-29": {
+      "type": "requirement",
+      "ref": "FR-23"
+    },
+    "IMP-A-01": {
+      "type": "api",
+      "ref": "POST /api/books/{book_id}/rating"
+    },
+    "IMP-A-02": {
+      "type": "api",
+      "ref": "GET /api/books"
+    },
+    "IMP-A-03": {
+      "type": "api",
+      "ref": "GET /api/books"
+    },
+    "IMP-A-04": {
+      "type": "api",
+      "ref": "POST /api/books/{book_id}/status"
+    },
+    "IMP-A-05": {
+      "type": "api",
+      "ref": "POST /api/books/{book_id}/status"
+    },
+    "IMP-A-06": {
+      "type": "api",
+      "ref": "GET /api/books"
+    },
+    "IMP-A-07": {
+      "type": "api",
+      "ref": "POST /api/books/{book_id}/rating"
+    },
+    "IMP-A-08": {
+      "type": "api",
+      "ref": "DELETE /api/books/{book_id}"
+    },
+    "IMP-A-09": {
+      "type": "api",
+      "ref": "GET /api/books"
+    },
+    "IMP-A-10": {
+      "type": "api",
+      "ref": "GET /api/books/{book_id}"
+    },
+    "IMP-A-11": {
+      "type": "api",
+      "ref": "GET /api/books"
+    },
+    "IMP-A-12": {
+      "type": "api",
+      "ref": "GET /api/books"
+    },
+    "IMP-A-13": {
+      "type": "api",
+      "ref": "GET /api/stats"
+    },
+    "IMP-A-14": {
+      "type": "api",
+      "ref": "GET /api/stats"
+    },
+    "IMP-A-15": {
+      "type": "api",
+      "ref": "GET /api/goals/{year}"
+    },
+    "IMP-A-16": {
+      "type": "api",
+      "ref": "PUT /api/goals"
+    },
+    "IMP-A-17": {
+      "type": "api",
+      "ref": "GET /api/shelves"
+    },
+    "IMP-A-18": {
+      "type": "api",
+      "ref": "POST /api/shelves"
+    },
+    "IMP-A-19": {
+      "type": "api",
+      "ref": "POST /api/books/{book_id}/shelves/{shelf_id}"
+    },
+    "IMP-A-20": {
+      "type": "api",
+      "ref": "POST /api/dev/reset-seed"
+    },
+    "IMP-A-21": {
+      "type": "api",
+      "ref": "GET /api/books/archive"
+    },
+    "IMP-A-22": {
+      "type": "api",
+      "ref": "POST /api/books/{book_id}/restore"
+    },
+    "IMP-A-23": {
+      "type": "api",
+      "ref": "POST /api/books/{book_id}/loans"
+    },
+    "IMP-A-24": {
+      "type": "api",
+      "ref": "POST /api/loans/{loan_id}/return"
+    },
+    "IMP-A-25": {
+      "type": "api",
+      "ref": "GET /api/loans"
+    },
+    "IMP-A-26": {
+      "type": "api",
+      "ref": "GET /api/shelves/lent-out"
+    },
+    "IMP-T-01": {
+      "type": "test_case",
+      "ref": "TC-001"
+    },
+    "IMP-T-02": {
+      "type": "test_case",
+      "ref": "TC-002"
+    },
+    "IMP-T-03": {
+      "type": "test_case",
+      "ref": "TC-003"
+    },
+    "IMP-T-04": {
+      "type": "test_case",
+      "ref": "TC-004"
+    },
+    "IMP-T-05": {
+      "type": "test_case",
+      "ref": "TC-005"
+    },
+    "IMP-T-06": {
+      "type": "test_case",
+      "ref": "TC-006"
+    },
+    "IMP-T-07": {
+      "type": "test_case",
+      "ref": "TC-007"
+    },
+    "IMP-T-08": {
+      "type": "test_case",
+      "ref": "TC-008"
+    },
+    "IMP-T-09": {
+      "type": "test_case",
+      "ref": "TC-009"
+    },
+    "IMP-T-10": {
+      "type": "test_case",
+      "ref": "TC-010"
+    },
+    "IMP-T-11": {
+      "type": "test_case",
+      "ref": "TC-011"
+    },
+    "IMP-T-12": {
+      "type": "test_case",
+      "ref": "TC-012"
+    },
+    "IMP-T-13": {
+      "type": "test_case",
+      "ref": "TC-013"
+    },
+    "IMP-T-14": {
+      "type": "test_case",
+      "ref": "TC-014"
+    },
+    "IMP-T-15": {
+      "type": "test_case",
+      "ref": "TC-015"
+    },
+    "IMP-T-16": {
+      "type": "test_case",
+      "ref": "TC-016"
+    },
+    "IMP-T-17": {
+      "type": "test_case",
+      "ref": "TC-017"
+    },
+    "IMP-T-18": {
+      "type": "test_case",
+      "ref": "TC-018"
+    },
+    "IMP-T-19": {
+      "type": "test_case",
+      "ref": "TC-019"
+    },
+    "IMP-T-20": {
+      "type": "test_case",
+      "ref": "TC-020"
+    },
+    "IMP-T-21": {
+      "type": "test_case",
+      "ref": "TC-021"
+    },
+    "IMP-T-22": {
+      "type": "test_case",
+      "ref": "TC-022"
+    },
+    "IMP-T-23": {
+      "type": "test_case",
+      "ref": "TC-023"
+    },
+    "IMP-T-24": {
+      "type": "test_case",
+      "ref": "TC-024"
+    },
+    "IMP-T-25": {
+      "type": "test_case",
+      "ref": "TC-025"
+    },
+    "IMP-T-26": {
+      "type": "test_case",
+      "ref": "TC-026"
+    },
+    "IMP-T-27": {
+      "type": "test_case",
+      "ref": "TC-027"
+    },
+    "IMP-T-28": {
+      "type": "test_case",
+      "ref": "TC-028"
+    },
+    "IMP-T-29": {
+      "type": "test_case",
+      "ref": "TC-029"
+    },
+    "IMP-T-30": {
+      "type": "test_case",
+      "ref": "TC-030"
+    },
+    "IMP-T-31": {
+      "type": "test_case",
+      "ref": "TC-031"
+    },
+    "IMP-T-32": {
+      "type": "test_case",
+      "ref": "TC-032"
+    },
+    "IMP-T-33": {
+      "type": "test_case",
+      "ref": "TC-033"
+    },
+    "IMP-T-34": {
+      "type": "test_case",
+      "ref": "TC-034"
+    },
+    "IMP-T-35": {
+      "type": "test_case",
+      "ref": "TC-035"
+    },
+    "IMP-T-36": {
+      "type": "test_case",
+      "ref": "TC-036"
+    },
+    "IMP-T-37": {
+      "type": "test_case",
+      "ref": "TC-037"
+    },
+    "IMP-T-38": {
+      "type": "test_case",
+      "ref": "TC-038"
+    },
+    "IMP-T-39": {
+      "type": "test_case",
+      "ref": "TC-039"
+    },
+    "IMP-T-40": {
+      "type": "test_case",
+      "ref": "TC-040"
+    },
+    "IMP-T-41": {
+      "type": "test_case",
+      "ref": "TC-041"
+    },
+    "IMP-T-42": {
+      "type": "test_case",
+      "ref": "TC-042"
+    },
+    "IMP-T-43": {
+      "type": "test_case",
+      "ref": "TC-043"
+    },
+    "IMP-T-44": {
+      "type": "test_case",
+      "ref": "TC-044"
+    },
+    "IMP-T-45": {
+      "type": "test_case",
+      "ref": "TC-045"
+    },
+    "IMP-T-46": {
+      "type": "test_case",
+      "ref": "TC-046"
+    },
+    "IMP-T-47": {
+      "type": "test_case",
+      "ref": "TC-047"
+    },
+    "IMP-T-48": {
+      "type": "test_case",
+      "ref": "TC-048"
+    },
+    "IMP-T-49": {
+      "type": "test_case",
+      "ref": "TC-049"
+    },
+    "IMP-T-50": {
+      "type": "test_case",
+      "ref": "TC-050"
+    },
+    "IMP-T-51": {
+      "type": "test_case",
+      "ref": "TC-051"
+    },
+    "IMP-T-52": {
+      "type": "test_case",
+      "ref": "TC-052"
+    },
+    "IMP-T-53": {
+      "type": "test_case",
+      "ref": "TC-053"
+    },
+    "IMP-T-54": {
+      "type": "new_test_case",
+      "ref": "NTC-01"
+    },
+    "IMP-T-55": {
+      "type": "new_test_case",
+      "ref": "NTC-02"
+    },
+    "IMP-T-56": {
+      "type": "new_test_case",
+      "ref": "NTC-03"
+    },
+    "IMP-T-57": {
+      "type": "new_test_case",
+      "ref": "NTC-04"
+    },
+    "IMP-T-58": {
+      "type": "new_test_case",
+      "ref": "NTC-05"
+    },
+    "IMP-T-59": {
+      "type": "new_test_case",
+      "ref": "NTC-06"
+    },
+    "IMP-T-60": {
+      "type": "new_test_case",
+      "ref": "NTC-07"
+    },
+    "IMP-T-61": {
+      "type": "new_test_case",
+      "ref": "NTC-08"
+    },
+    "IMP-T-62": {
+      "type": "new_test_case",
+      "ref": "NTC-09"
+    },
+    "IMP-T-63": {
+      "type": "new_test_case",
+      "ref": "NTC-10"
+    },
+    "IMP-T-64": {
+      "type": "new_test_case",
+      "ref": "NTC-11"
+    },
+    "IMP-T-65": {
+      "type": "new_test_case",
+      "ref": "NTC-12"
+    },
+    "IMP-T-66": {
+      "type": "new_test_case",
+      "ref": "NTC-13"
+    },
+    "IMP-T-67": {
+      "type": "new_test_case",
+      "ref": "NTC-14"
+    },
+    "IMP-T-68": {
+      "type": "new_test_case",
+      "ref": "NTC-15"
+    },
+    "IMP-T-69": {
+      "type": "new_test_case",
+      "ref": "NTC-16"
+    },
+    "IMP-T-70": {
+      "type": "new_test_case",
+      "ref": "NTC-17"
+    },
+    "IMP-T-71": {
+      "type": "new_test_case",
+      "ref": "NTC-18"
+    },
+    "IMP-T-72": {
+      "type": "new_test_case",
+      "ref": "NTC-19"
+    },
+    "IMP-T-73": {
+      "type": "new_test_case",
+      "ref": "NTC-20"
+    },
+    "IMP-T-74": {
+      "type": "new_test_case",
+      "ref": "NTC-21"
+    },
+    "IMP-T-75": {
+      "type": "new_test_case",
+      "ref": "NTC-22"
+    },
+    "IMP-T-76": {
+      "type": "new_test_case",
+      "ref": "NTC-23"
+    },
+    "IMP-T-77": {
+      "type": "new_test_case",
+      "ref": "NTC-24"
+    },
+    "IMP-T-78": {
+      "type": "new_test_case",
+      "ref": "NTC-25"
+    },
+    "IMP-T-79": {
+      "type": "new_test_case",
+      "ref": "NTC-26"
+    },
+    "IMP-T-80": {
+      "type": "new_test_case",
+      "ref": "NTC-27"
+    },
+    "IMP-T-81": {
+      "type": "new_test_case",
+      "ref": "NTC-28"
+    }
+  },
+  "approval": {
+    "status": "Pending",
+    "approver": null,
+    "decided_at": null,
+    "comment": null
+  }
+}

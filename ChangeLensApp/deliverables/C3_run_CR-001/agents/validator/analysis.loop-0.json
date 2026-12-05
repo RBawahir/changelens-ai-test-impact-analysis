@@ -1,0 +1,60 @@
+{
+  "phase": "analysis",
+  "passed": false,
+  "checks": [
+    {
+      "rule": "V1",
+      "description": "Every change item (CHG) is covered by at least one requirement impact",
+      "status": "pass",
+      "issues": 0
+    },
+    {
+      "rule": "V2",
+      "description": "Every baseline requirement has exactly one impact row",
+      "status": "pass",
+      "issues": 0
+    },
+    {
+      "rule": "V3",
+      "description": "Every Modified / New / Indirectly impacted requirement has a non-Keep test action or a new test case",
+      "status": "fail",
+      "issues": 1
+    },
+    {
+      "rule": "V4",
+      "description": "Every baseline test case has exactly one action (no orphans)",
+      "status": "pass",
+      "issues": 0
+    },
+    {
+      "rule": "V5",
+      "description": "No invented IDs (requirements, test cases, CHG items, endpoints, test functions)",
+      "status": "pass",
+      "issues": 0
+    },
+    {
+      "rule": "V6",
+      "description": "Every new test case traces to a requirement and a CHG item",
+      "status": "pass",
+      "issues": 0
+    },
+    {
+      "rule": "V7",
+      "description": "Every Regression-only requirement has at least one test case kept or modified",
+      "status": "pass",
+      "issues": 0
+    }
+  ],
+  "issues": [
+    {
+      "rule": "V3",
+      "severity": "error",
+      "agent": "test_case_impact",
+      "ids": [
+        "FR-17"
+      ],
+      "detail": "FR-17 is 'Indirectly impacted' (CHG-04, CHG-03) but no test case is modified, re-baselined, retired or added for it."
+    }
+  ],
+  "loop": 0
+}

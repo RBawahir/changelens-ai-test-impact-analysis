@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ReportNarrative",
+  "type": "object",
+  "properties": {
+    "executive_summary": {
+      "type": "string"
+    },
+    "key_messages": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "indirect_impacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^HID-\\d+$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "how_found": {
+            "type": "string"
+          },
+          "chg_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^CHG-\\d+$"
+            }
+          },
+          "req_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(FR|NFR)-\\d+$"
+            }
+          },
+          "tc_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "how_found",
+          "chg_ids",
+          "req_ids",
+          "tc_ids"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "recommendation": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "executive_summary",
+    "key_messages",
+    "indirect_impacts",
+    "recommendation"
+  ],
+  "additionalProperties": false
+}

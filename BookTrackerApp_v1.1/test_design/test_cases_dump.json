@@ -1,0 +1,936 @@
+{
+  "test_cases": [
+    {
+      "id": "TC-001",
+      "fr": [
+        "FR-01"
+      ],
+      "area": "api",
+      "kind": "functional",
+      "priority": "high",
+      "title": "Register with valid email and password",
+      "preconditions": "No account exists for the email.",
+      "steps": "POST /api/auth/register with a unique email and a password meeting policy.",
+      "test_data": "email=newreader@example.com, password=goodPass1",
+      "expected": "HTTP 201; response includes a valid JWT access_token.",
+      "test_ref": "tests/api/test_auth.py::test_register_valid"
+    },
+    {
+      "id": "TC-002",
+      "fr": [
+        "FR-01"
+      ],
+      "area": "api",
+      "kind": "functional",
+      "priority": "high",
+      "title": "Register rejects a password that fails the policy",
+      "preconditions": "None.",
+      "steps": "POST /api/auth/register with password='short'.",
+      "test_data": "password=short (7 chars, no digit)",
+      "expected": "HTTP 422, code=weak_password.",
+      "test_ref": "tests/api/test_auth.py::test_register_weak_password"
+    },
+    {
+      "id": "TC-003",
+      "fr": [
+        "FR-01"
+      ],
+      "area": "api",
+      "kind": "functional",
+      "priority": "high",
+      "title": "Register rejects a duplicate email",
+      "preconditions": "An account already exists for the email.",
+      "steps": "POST /api/auth/register again with the same email.",
+      "test_data": "email already registered",
+      "expected": "HTTP 409, code=email_taken.",
+      "test_ref": "tests/api/test_auth.py::test_register_duplicate_email"
+    },
+    {
+      "id": "TC-004",
+      "fr": [
+        "FR-02"
+      ],
+      "area": "api",
+      "kind": "functional",
+      "priority": "high",
+      "title": "Login with correct credentials",
+      "preconditions": "A registered account exists.",
+      "steps": "POST /api/auth/login with the correct email/password.",
+      "test_data": "priya@example.com / readMore26 (seeded)",
+      "expected": "HTTP 200; response includes a valid JWT access_token.",
+      "test_ref": "tests/api/test_auth.py::test_login_valid"
+    },
+    {
+      "id": "TC-005",
+      "fr": [
+        "FR-02"
+      ],
+      "area": "api",
+      "kind": "functional",
+      "priority": "high",
+      "title": "Login rejects incorrect password",
+      "preconditions": "A registered account exists.",
+      "steps": "POST /api/auth/login with the correct email, wrong password.",
+      "test_data": "priya@example.com / wrong-password",
+      "expected": "HTTP 401, code=invalid_credentials.",
+      "test_ref": "tests/api/test_auth.py::test_login_invalid_password"
+    },
+    {
+      "id": "TC-006",
+      "fr": [
+        "FR-03"
+      ],
+      "area": "api",
+      "kind": "functional",
+      "priority": "high",
+      "title": "Add a book with a valid ISBN-10 and a valid ISBN-13",
+      "preconditions": "Logged in.",
+      "steps": "POST /api/books twice, once with a checksum-valid ISBN-10, once ISBN-13.",
+      "test_data": "ISBN-10: 0132350882 (Clean Code); ISBN-13: 9780441013593 (Dune)",
+      "expected": "Both return HTTP 201 with status=want_to_read.",
+      "test_ref": "tests/api/test_books_crud.py::test_add_book_valid_isbn"
+    },
+    {
+      "id": "TC-007",
+      "fr": [
+        "FR-03"
+      ],
+      "area": "api",
+      "kind": "functional",
+      "priority": "high",
+      "title": "Add a book rejects an ISBN that fails checksum",
+      "preconditions": "Logged in.",
+      "steps": "POST /api/books with an ISBN whose checksum digit is wrong.",
+      "test_data": "isbn=1234567890",
+      "expected": "HTTP 422, code=invalid_isbn.",
+      "test_ref": "tests/api/test_books_crud.py::test_add_book_invalid_isbn"
+    },
+    {
+      "id": "TC-008",
+      "fr": [
+        "FR-04"
+      ],
+      "area": "api",
+      "kind": "functional",
+      "priority": "medium",
+      "title": "Edit a book's fields",
+      "preconditions": "A book owned by the caller exists.",
+      "steps": "PATCH /api/books/{id} with updated title/genre.",
+      "test_data": "title='Dune (Deluxe Edition)'",
+      "expected": "HTTP 200; updated fields reflected in the response.",
+      "test_ref": "tests/api/test_books_crud.py::test_edit_book"
+    },
+    {
+      "id": "TC-009",
+      "fr": [
+        "FR-05"
+      ],
+      "area": "api",
+      "kind": "functional",
+      "priority": "high",
+      "title": "Delete an owned book",
+      "preconditions": "A book owned by the caller exists.",
+      "steps": "DELETE /api/books/{id}.",
+      "test_data": "n/a",
+      "expected": "HTTP 204; subsequent GET of the same id returns 404.",
+      "test_ref": "tests/api/test_books_crud.py::test_delete_own_book"
+    },
+    {
+      "id": "TC-010",
+      "fr": [
+        "FR-05",
+        "NFR-01"
+      ],
+      "area": "api",
+      "kind": "functional",
+      "priority": "high",
+      "title": "Deleting or accessing another user's book returns 404, not 403",
+      "preconditions": "Two users exist, each with at least one book.",
+      "steps": "User B attempts GET and DELETE on a book owned by User A.",
+      "test_data": "cross-user book id",
+      "expected": "HTTP 404 (never 403) for both GET and DELETE.",
+      "test_ref": "tests/api/test_books_crud.py::test_cross_user_access_404"
+    },
+    {
+      "id": "TC-011",
+      "fr": [
+        "FR-06"
+      ],
+      "area": "api",
+      "kind": "functional",
+      "priority": "high",
+      "title": "List and detail endpoints return only the caller's own books",
+      "preconditions": "Two users each have books.",
+      "steps": "GET /api/books and GET /api/books/{id} as each user.",
+      "test_data": "seeded priya (5 books) vs sam (1 book)",
+      "expected": "Each user's list/detail reflects only their own books.",
+      "test_ref": "tests/api/test_books_crud.py::test_list_and_detail_scoped_to_owner"
+    },
+    {
+      "id": "TC-012",
+      "fr": [
+        "FR-07"
+      ],
+      "area": "api",
+      "kind": "functional",
+      "priority": "high",
+      "title": "Valid status transitions succeed and set derived fields",
+      "preconditions": "A new book in want_to_read.",
+      "steps": "POST .../status reading, then .../status finished (and, on a second book, .../status abandoned).",
+      "test_data": "n/a",
+      "expected": "reading sets current_page=0; finished/abandoned sets finished_at (UTC now).",
+      "test_ref": "tests/api/test_status_progress.py::test_valid_transitions"
+    },
+    {
+      "id": "TC-013",
+      "fr": [
+        "FR-07"
+      ],
+      "area": "api",
+      "kind": "functional",
+      "priority": "high",
+      "title": "Invalid status transitions are rejected",
+      "preconditions": "A book in want_to_read, and a separate book in finished.",
+      "steps": "POST .../status finished directly from want_to_read; POST .../status reading from finished.",
+      "test_data": "n/a",
+      "expected": "Both rejected: HTTP 422, code=invalid_transition.",
+      "test_ref": "tests/api/test_status_progress.py::test_invalid_transitions_rejected"
+    },
+    {
+      "id": "TC-014",
+      "fr": [
+        "FR-08"
+      ],
+      "area": "api",
+      "kind": "functional",
+      "priority": "high",
+      "title": "Progress update while Reading computes percent_complete",
+      "preconditions": "A book in reading with pages=412.",
+      "steps": "POST .../progress current_page=206.",
+      "test_data": "current_page=206, pages=412",
+      "expected": "HTTP 200; percent_complete=50.",
+      "test_ref": "tests/api/test_status_progress.py::test_progress_update_computes_percent"
+    },
+    {
+      "id": "TC-015",
+      "fr": [
+        "FR-08"
+      ],
+      "area": "api",
+      "kind": "functional",
+      "priority": "medium",
+      "title": "Progress update is rejected outside Reading status",
+      "preconditions": "A book in want_to_read.",
+      "steps": "POST .../progress current_page=10.",
+      "test_data": "n/a",
+      "expected": "HTTP 422, code=invalid_state.",
+      "test_ref": "tests/api/test_status_progress.py::test_progress_rejected_when_not_reading"
+    },
+    {
+      "id": "TC-016",
+      "fr": [
+        "FR-09"
+      ],
+      "area": "api",
+      "kind": "functional",
+      "priority": "high",
+      "title": "Set a valid rating while Finished",
+      "preconditions": "A book in finished.",
+      "steps": "POST .../rating rating=5.",
+      "test_data": "rating=5",
+      "expected": "HTTP 200; rating=5 in response.",
+      "test_ref": "tests/api/test_rating_review.py::test_set_valid_rating"
+    },
+    {
+      "id": "TC-017",
+      "fr": [
+        "FR-09"
+      ],
+      "area": "api",
+      "kind": "functional",
+      "priority": "high",
+      "title": "Rating is rejected out of range and rejected outside terminal status",
+      "preconditions": "One book finished, one book want_to_read.",
+      "steps": "POST .../rating rating=7 on the finished book; POST .../rating rating=4 on the want_to_read book.",
+      "test_data": "rating=7; rating=4",
+      "expected": "Both HTTP 422 (schema range check / code=invalid_state).",
+      "test_ref": "tests/api/test_rating_review.py::test_rating_rejected_out_of_range_or_wrong_state"
+    },
+    {
+      "id": "TC-018",
+      "fr": [
+        "FR-10"
+      ],
+      "area": "api",
+      "kind": "functional",
+      "priority": "medium",
+      "title": "Review text is stored and returned verbatim",
+      "preconditions": "A book in finished.",
+      "steps": "POST .../rating review='Loved the pacing.'",
+      "test_data": "review text with punctuation",
+      "expected": "HTTP 200; review field matches exactly.",
+      "test_ref": "tests/api/test_rating_review.py::test_review_stored_verbatim"
+    },
+    {
+      "id": "TC-019",
+      "fr": [
+        "FR-11"
+      ],
+      "area": "api",
+      "kind": "functional",
+      "priority": "medium",
+      "title": "Create a shelf",
+      "preconditions": "Logged in.",
+      "steps": "POST /api/shelves name='Favorites'.",
+      "test_data": "name=Favorites",
+      "expected": "HTTP 201; book_count=0.",
+      "test_ref": "tests/api/test_shelves_tags.py::test_create_shelf"
+    },
+    {
+      "id": "TC-020",
+      "fr": [
+        "FR-11"
+      ],
+      "area": "api",
+      "kind": "functional",
+      "priority": "medium",
+      "title": "Duplicate shelf name is rejected case-insensitively",
+      "preconditions": "A shelf named 'Favorites' exists.",
+      "steps": "POST /api/shelves name='favorites'.",
+      "test_data": "name=favorites (different case)",
+      "expected": "HTTP 409, code=duplicate_shelf.",
+      "test_ref": "tests/api/test_shelves_tags.py::test_duplicate_shelf_case_insensitive"
+    },
+    {
+      "id": "TC-021",
+      "fr": [
+        "FR-11"
+      ],
+      "area": "api",
+      "kind": "functional",
+      "priority": "low",
+      "title": "Deleting a shelf does not delete its books",
+      "preconditions": "A shelf with one book on it.",
+      "steps": "DELETE /api/shelves/{id}, then GET the book.",
+      "test_data": "n/a",
+      "expected": "Shelf gone (list no longer includes it); book still exists via GET /api/books/{id}.",
+      "test_ref": "tests/api/test_shelves_tags.py::test_delete_shelf_keeps_books"
+    },
+    {
+      "id": "TC-022",
+      "fr": [
+        "FR-12"
+      ],
+      "area": "api",
+      "kind": "functional",
+      "priority": "medium",
+      "title": "Add and remove a book from a shelf, add is idempotent",
+      "preconditions": "A shelf and a book both owned by the caller.",
+      "steps": "POST .../shelves/{shelf_id} twice, then DELETE .../shelves/{shelf_id}.",
+      "test_data": "n/a",
+      "expected": "Both POSTs succeed with shelf_id listed once; DELETE removes it.",
+      "test_ref": "tests/api/test_shelves_tags.py::test_add_remove_shelf_idempotent"
+    },
+    {
+      "id": "TC-023",
+      "fr": [
+        "FR-13"
+      ],
+      "area": "api",
+      "kind": "functional",
+      "priority": "medium",
+      "title": "Tags dedup case-insensitively and enforce the max-10 limit",
+      "preconditions": "Logged in, book exists.",
+      "steps": "PUT .../tags with ['sci-fi','Sci-Fi','classic'], then PUT with 11 distinct tags.",
+      "test_data": "duplicate-case tags; 11-tag list",
+      "expected": "First call returns 2 tags; second call HTTP 422, code=too_many_tags.",
+      "test_ref": "tests/api/test_shelves_tags.py::test_tags_dedup_and_max_limit"
+    },
+    {
+      "id": "TC-024",
+      "fr": [
+        "FR-14"
+      ],
+      "area": "api",
+      "kind": "functional",
+      "priority": "high",
+      "title": "Search matches title, author, or ISBN",
+      "preconditions": "Seeded library (5 books for priya).",
+      "steps": "GET /api/books?q=dune; GET /api/books?q=herbert; GET /api/books?q=9780441013593.",
+      "test_data": "q=dune / herbert / isbn",
+      "expected": "All three return the same single book (Dune).",
+      "test_ref": "tests/api/test_search_filter_sort.py::test_search_matches_title_author_isbn"
+    },
+    {
+      "id": "TC-025",
+      "fr": [
+        "FR-15"
+      ],
+      "area": "api",
+      "kind": "functional",
+      "priority": "high",
+      "title": "Combined filters apply with logical AND",
+      "preconditions": "Seeded library with mixed statuses/genres/ratings.",
+      "steps": "GET /api/books?status=finished&min_rating=5&genre=Science Fiction.",
+      "test_data": "status=finished, min_rating=5, genre=Science Fiction",
+      "expected": "Only books matching all three filters are returned.",
+      "test_ref": "tests/api/test_search_filter_sort.py::test_combined_filters_are_anded"
+    },
+    {
+      "id": "TC-026",
+      "fr": [
+        "FR-16"
+      ],
+      "area": "api",
+      "kind": "functional",
+      "priority": "medium",
+      "title": "Sort by rating, title, and date_finished each order correctly",
+      "preconditions": "Seeded library with varied ratings/titles/finished dates.",
+      "steps": "GET /api/books?sort=rating; ?sort=title; ?sort=date_finished.",
+      "test_data": "n/a",
+      "expected": "Each response's items are correctly ordered by the requested field.",
+      "test_ref": "tests/api/test_search_filter_sort.py::test_sort_options"
+    },
+    {
+      "id": "TC-027",
+      "fr": [
+        "FR-16"
+      ],
+      "area": "api",
+      "kind": "functional",
+      "priority": "high",
+      "title": "Pagination defaults to page_size=20 and enforces the max of 100",
+      "preconditions": "Logged in.",
+      "steps": "GET /api/books (no params); GET /api/books?page_size=101.",
+      "test_data": "page_size=101",
+      "expected": "First call's page_size field is 20; second call is HTTP 422.",
+      "test_ref": "tests/api/test_search_filter_sort.py::test_pagination_default_and_max"
+    },
+    {
+      "id": "TC-028",
+      "fr": [
+        "FR-17"
+      ],
+      "area": "api",
+      "kind": "functional",
+      "priority": "high",
+      "title": "Set a yearly goal (upsert) and see correct progress",
+      "preconditions": "At least one book finished in the target year.",
+      "steps": "PUT /api/goals year=2026 target_books=10, then GET /api/goals/2026.",
+      "test_data": "year=2026, target_books=10",
+      "expected": "goal_set=true; books_read equals the count finished that year; percent_complete computed.",
+      "test_ref": "tests/api/test_goal_stats.py::test_set_goal_and_progress"
+    },
+    {
+      "id": "TC-029",
+      "fr": [
+        "FR-17"
+      ],
+      "area": "api",
+      "kind": "functional",
+      "priority": "low",
+      "title": "No goal set for a year returns goal_set=false, not an error",
+      "preconditions": "No goal exists for the queried year.",
+      "steps": "GET /api/goals/2099.",
+      "test_data": "year=2099",
+      "expected": "HTTP 200; goal_set=false.",
+      "test_ref": "tests/api/test_goal_stats.py::test_goal_not_set_is_not_an_error"
+    },
+    {
+      "id": "TC-030",
+      "fr": [
+        "FR-18"
+      ],
+      "area": "api",
+      "kind": "functional",
+      "priority": "high",
+      "title": "Stats dashboard totals are computed correctly",
+      "preconditions": "Seeded library (2 finished books this year, 1 abandoned, 1 reading, 1 want_to_read).",
+      "steps": "GET /api/stats?year=<current>.",
+      "test_data": "n/a",
+      "expected": "books_finished=2; pages_read=sum of those two books' pages; average_rating correct; status_breakdown has all 4 keys with correct counts.",
+      "test_ref": "tests/api/test_goal_stats.py::test_stats_dashboard_totals"
+    },
+    {
+      "id": "TC-031",
+      "fr": [
+        "NFR-01"
+      ],
+      "area": "api",
+      "kind": "nonfunctional",
+      "priority": "high",
+      "title": "Every protected endpoint rejects a missing or invalid JWT",
+      "preconditions": "None.",
+      "steps": "Call GET /api/books with no Authorization header, then with a malformed token.",
+      "test_data": "no header; Authorization: Bearer garbage",
+      "expected": "Both HTTP 401.",
+      "test_ref": "tests/api/test_security_errors.py::test_missing_or_invalid_jwt_rejected"
+    },
+    {
+      "id": "TC-032",
+      "fr": [
+        "NFR-01"
+      ],
+      "area": "api",
+      "kind": "nonfunctional",
+      "priority": "high",
+      "title": "Cross-user access never leaks existence via 403",
+      "preconditions": "Two users, each with resources.",
+      "steps": "User B requests User A's shelf, goal, and book.",
+      "test_data": "n/a",
+      "expected": "All three return HTTP 404, never 403.",
+      "test_ref": "tests/api/test_security_errors.py::test_cross_user_never_403"
+    },
+    {
+      "id": "TC-033",
+      "fr": [
+        "NFR-03"
+      ],
+      "area": "api",
+      "kind": "nonfunctional",
+      "priority": "medium",
+      "title": "Error responses share one consistent JSON shape",
+      "preconditions": "None.",
+      "steps": "Trigger a 401, a 404, a 409, and a 422.",
+      "test_data": "n/a",
+      "expected": "Every response body has exactly the keys code, message, details.",
+      "test_ref": "tests/api/test_security_errors.py::test_error_json_shape_consistent"
+    },
+    {
+      "id": "TC-034",
+      "fr": [
+        "NFR-05"
+      ],
+      "area": "api",
+      "kind": "nonfunctional",
+      "priority": "medium",
+      "title": "ISBN-10 and ISBN-13 checksum boundaries",
+      "preconditions": "None.",
+      "steps": "Add books with a valid ISBN-10 check digit 'X', an ISBN-10 with a wrong check digit, and an ISBN-13 with a wrong check digit.",
+      "test_data": "0-8044-2957-X (valid, X check digit); 0132350883 (invalid); 9780441013590 (invalid)",
+      "expected": "The valid one returns 201; both invalid ones return 422.",
+      "test_ref": "tests/api/test_security_errors.py::test_isbn_checksum_boundaries"
+    },
+    {
+      "id": "TC-035",
+      "fr": [
+        "NFR-06"
+      ],
+      "area": "api",
+      "kind": "nonfunctional",
+      "priority": "high",
+      "title": "/health requires no authentication",
+      "preconditions": "None.",
+      "steps": "GET /health with no Authorization header.",
+      "test_data": "n/a",
+      "expected": "HTTP 200, body {\"status\": \"ok\"}.",
+      "test_ref": "tests/api/test_security_errors.py::test_health_requires_no_auth"
+    },
+    {
+      "id": "TC-036",
+      "fr": [
+        "NFR-04"
+      ],
+      "area": "api",
+      "kind": "nonfunctional",
+      "priority": "high",
+      "title": "Seed/reset endpoint repopulates a fixed, known dataset",
+      "preconditions": "Database has arbitrary prior state.",
+      "steps": "POST /api/dev/reset-seed, then log in as each seeded user.",
+      "test_data": "priya@example.com/readMore26, sam@example.com/casualRead1",
+      "expected": "Both seeded accounts exist with their documented fixed book counts (5 and 1).",
+      "test_ref": "tests/api/test_security_errors.py::test_seed_reset_produces_fixed_dataset"
+    },
+    {
+      "id": "TC-053",
+      "fr": [
+        "NFR-02"
+      ],
+      "area": "api",
+      "kind": "nonfunctional",
+      "priority": "medium",
+      "title": "Search/list response time meets the baseline target",
+      "preconditions": "A library of ~500 books seeded for one user.",
+      "steps": "Issue 20 GET /api/books?q=<term> requests and measure latency.",
+      "test_data": "500-book fixture library",
+      "expected": "95th-percentile response time is under 300ms.",
+      "test_ref": "tests/api/test_performance.py::test_search_latency_p95_under_target"
+    },
+    {
+      "id": "TC-037",
+      "fr": [
+        "FR-01"
+      ],
+      "area": "ui",
+      "kind": "functional",
+      "priority": "high",
+      "title": "Register flow creates an account and lands on the Library",
+      "preconditions": "Backend reachable; email not yet registered.",
+      "steps": "Open /register, fill email+password, submit.",
+      "test_data": "a fresh unique email",
+      "expected": "Redirected to the Library page.",
+      "test_ref": "tests/ui/test_auth_ui.py::test_register_flow"
+    },
+    {
+      "id": "TC-038",
+      "fr": [
+        "FR-02"
+      ],
+      "area": "ui",
+      "kind": "functional",
+      "priority": "high",
+      "title": "Login flow succeeds, and a wrong password shows an inline error",
+      "preconditions": "Seeded account exists.",
+      "steps": "Open /login; submit wrong password first (expect inline error); then submit correct credentials.",
+      "test_data": "priya@example.com / readMore26",
+      "expected": "Wrong attempt shows #login-error; correct attempt reaches the Library.",
+      "test_ref": "tests/ui/test_auth_ui.py::test_login_flow_and_error"
+    },
+    {
+      "id": "TC-039",
+      "fr": [
+        "FR-03"
+      ],
+      "area": "ui",
+      "kind": "functional",
+      "priority": "high",
+      "title": "Add Book form creates a book and opens its detail page",
+      "preconditions": "Logged in.",
+      "steps": "Nav > Add Book, fill required fields with a valid ISBN, submit.",
+      "test_data": "title, author, isbn=9780132350884",
+      "expected": "Navigated to the new book's detail page showing the title.",
+      "test_ref": "tests/ui/test_book_crud_ui.py::test_add_book_flow"
+    },
+    {
+      "id": "TC-040",
+      "fr": [
+        "FR-04"
+      ],
+      "area": "ui",
+      "kind": "functional",
+      "priority": "medium",
+      "title": "Edit Book form saves changes",
+      "preconditions": "A book exists.",
+      "steps": "Open the book, click Edit, change the title, save.",
+      "test_data": "new title",
+      "expected": "Detail page shows the updated title.",
+      "test_ref": "tests/ui/test_book_crud_ui.py::test_edit_book_flow"
+    },
+    {
+      "id": "TC-041",
+      "fr": [
+        "FR-05"
+      ],
+      "area": "ui",
+      "kind": "functional",
+      "priority": "medium",
+      "title": "Delete Book removes it and returns to the Library",
+      "preconditions": "A book exists.",
+      "steps": "Open the book, click Delete.",
+      "test_data": "n/a",
+      "expected": "Redirected to Library; book no longer listed.",
+      "test_ref": "tests/ui/test_book_crud_ui.py::test_delete_book_flow"
+    },
+    {
+      "id": "TC-042",
+      "fr": [
+        "FR-06"
+      ],
+      "area": "ui",
+      "kind": "functional",
+      "priority": "high",
+      "title": "Library lists the caller's seeded books with status badges",
+      "preconditions": "Seeded priya account.",
+      "steps": "Log in as priya, view the Library.",
+      "test_data": "n/a",
+      "expected": "5 book rows rendered, each with a status badge.",
+      "test_ref": "tests/ui/test_library_ui.py::test_library_lists_seeded_books"
+    },
+    {
+      "id": "TC-043",
+      "fr": [
+        "FR-07"
+      ],
+      "area": "ui",
+      "kind": "functional",
+      "priority": "high",
+      "title": "Only valid next statuses are offered as transition buttons",
+      "preconditions": "A book in want_to_read.",
+      "steps": "Open the book detail page.",
+      "test_data": "n/a",
+      "expected": "Only 'Mark as reading' is shown (not finished/abandoned).",
+      "test_ref": "tests/ui/test_status_ui.py::test_only_valid_transitions_shown"
+    },
+    {
+      "id": "TC-044",
+      "fr": [
+        "FR-08"
+      ],
+      "area": "ui",
+      "kind": "functional",
+      "priority": "medium",
+      "title": "Progress form updates the displayed percent complete",
+      "preconditions": "A book in reading with known page count.",
+      "steps": "Enter a current page value, save progress.",
+      "test_data": "current_page value for ~50%",
+      "expected": "Displayed percent-complete badge shows ~50%.",
+      "test_ref": "tests/ui/test_status_ui.py::test_progress_updates_percent_display"
+    },
+    {
+      "id": "TC-045",
+      "fr": [
+        "FR-09",
+        "FR-10"
+      ],
+      "area": "ui",
+      "kind": "functional",
+      "priority": "medium",
+      "title": "Rating/review form appears only once Finished or Abandoned",
+      "preconditions": "A book in want_to_read and the same book later marked finished.",
+      "steps": "Check the detail page before and after the finished transition.",
+      "test_data": "n/a",
+      "expected": "Rating/review form is absent before, present after.",
+      "test_ref": "tests/ui/test_status_ui.py::test_rating_form_gated_by_status"
+    },
+    {
+      "id": "TC-046",
+      "fr": [
+        "FR-11",
+        "FR-12"
+      ],
+      "area": "ui",
+      "kind": "functional",
+      "priority": "medium",
+      "title": "Create a shelf and toggle a book onto it from the detail page",
+      "preconditions": "Logged in.",
+      "steps": "Shelves page: create a shelf. Book detail page: check the shelf's checkbox.",
+      "test_data": "shelf name",
+      "expected": "Checkbox reflects the assignment; Shelves page book_count increments.",
+      "test_ref": "tests/ui/test_shelves_ui.py::test_create_and_toggle_shelf"
+    },
+    {
+      "id": "TC-047",
+      "fr": [
+        "FR-13"
+      ],
+      "area": "ui",
+      "kind": "functional",
+      "priority": "low",
+      "title": "Tag editor saves a deduplicated tag list",
+      "preconditions": "A book exists.",
+      "steps": "Enter 'sci-fi, Sci-Fi, classic' into the tags field, save.",
+      "test_data": "duplicate-case tags",
+      "expected": "Saved tag list has 2 entries.",
+      "test_ref": "tests/ui/test_shelves_ui.py::test_tag_editor_dedups"
+    },
+    {
+      "id": "TC-048",
+      "fr": [
+        "FR-14"
+      ],
+      "area": "ui",
+      "kind": "functional",
+      "priority": "medium",
+      "title": "Search box filters the library list live",
+      "preconditions": "Seeded priya account.",
+      "steps": "Type a title substring into the search box.",
+      "test_data": "q=Dune",
+      "expected": "Only the matching book row remains visible.",
+      "test_ref": "tests/ui/test_library_ui.py::test_search_filters_live"
+    },
+    {
+      "id": "TC-049",
+      "fr": [
+        "FR-15",
+        "FR-16"
+      ],
+      "area": "ui",
+      "kind": "functional",
+      "priority": "low",
+      "title": "Status filter and sort dropdown change the displayed list",
+      "preconditions": "Seeded priya account.",
+      "steps": "Select status=finished in the filter dropdown; change sort to title.",
+      "test_data": "n/a",
+      "expected": "List updates to only finished books; order changes per the sort choice.",
+      "test_ref": "tests/ui/test_library_ui.py::test_filter_and_sort_controls"
+    },
+    {
+      "id": "TC-050",
+      "fr": [
+        "FR-16"
+      ],
+      "area": "ui",
+      "kind": "functional",
+      "priority": "low",
+      "title": "Pagination controls move between pages",
+      "preconditions": "A library with more than one page of books (page_size reduced for the test or >20 seeded).",
+      "steps": "Click Next, verify page-info updates; click Prev to return.",
+      "test_data": "n/a",
+      "expected": "page-info text reflects the current page number both times.",
+      "test_ref": "tests/ui/test_library_ui.py::test_pagination_controls"
+    },
+    {
+      "id": "TC-051",
+      "fr": [
+        "FR-17"
+      ],
+      "area": "ui",
+      "kind": "functional",
+      "priority": "medium",
+      "title": "Setting a yearly goal shows live progress",
+      "preconditions": "Logged in with at least one book finished this year.",
+      "steps": "Goal page: enter a target, save.",
+      "test_data": "target_books=10",
+      "expected": "Progress section shows books_read/target/percent, matching the API.",
+      "test_ref": "tests/ui/test_goal_stats_ui.py::test_set_goal_shows_progress"
+    },
+    {
+      "id": "TC-052",
+      "fr": [
+        "FR-18"
+      ],
+      "area": "ui",
+      "kind": "functional",
+      "priority": "medium",
+      "title": "Stats dashboard renders totals matching the API",
+      "preconditions": "Seeded priya account.",
+      "steps": "Open the Stats page for the current year.",
+      "test_data": "n/a",
+      "expected": "Displayed books-finished/pages-read/avg-rating match GET /api/stats.",
+      "test_ref": "tests/ui/test_goal_stats_ui.py::test_stats_dashboard_renders"
+    }
+  ],
+  "all_ids": [
+    "FR-01",
+    "FR-02",
+    "FR-03",
+    "FR-04",
+    "FR-05",
+    "FR-06",
+    "FR-07",
+    "FR-08",
+    "FR-09",
+    "FR-10",
+    "FR-11",
+    "FR-12",
+    "FR-13",
+    "FR-14",
+    "FR-15",
+    "FR-16",
+    "FR-17",
+    "FR-18",
+    "NFR-01",
+    "NFR-02",
+    "NFR-03",
+    "NFR-04",
+    "NFR-05",
+    "NFR-06"
+  ],
+  "matrix": {
+    "FR-01": [
+      "TC-001",
+      "TC-002",
+      "TC-003",
+      "TC-037"
+    ],
+    "FR-02": [
+      "TC-004",
+      "TC-005",
+      "TC-038"
+    ],
+    "FR-03": [
+      "TC-006",
+      "TC-007",
+      "TC-039"
+    ],
+    "FR-04": [
+      "TC-008",
+      "TC-040"
+    ],
+    "FR-05": [
+      "TC-009",
+      "TC-010",
+      "TC-041"
+    ],
+    "FR-06": [
+      "TC-011",
+      "TC-042"
+    ],
+    "FR-07": [
+      "TC-012",
+      "TC-013",
+      "TC-043"
+    ],
+    "FR-08": [
+      "TC-014",
+      "TC-015",
+      "TC-044"
+    ],
+    "FR-09": [
+      "TC-016",
+      "TC-017",
+      "TC-045"
+    ],
+    "FR-10": [
+      "TC-018",
+      "TC-045"
+    ],
+    "FR-11": [
+      "TC-019",
+      "TC-020",
+      "TC-021",
+      "TC-046"
+    ],
+    "FR-12": [
+      "TC-022",
+      "TC-046"
+    ],
+    "FR-13": [
+      "TC-023",
+      "TC-047"
+    ],
+    "FR-14": [
+      "TC-024",
+      "TC-048"
+    ],
+    "FR-15": [
+      "TC-025",
+      "TC-049"
+    ],
+    "FR-16": [
+      "TC-026",
+      "TC-027",
+      "TC-049",
+      "TC-050"
+    ],
+    "FR-17": [
+      "TC-028",
+      "TC-029",
+      "TC-051"
+    ],
+    "FR-18": [
+      "TC-030",
+      "TC-052"
+    ],
+    "NFR-01": [
+      "TC-010",
+      "TC-031",
+      "TC-032"
+    ],
+    "NFR-02": [
+      "TC-053"
+    ],
+    "NFR-03": [
+      "TC-033"
+    ],
+    "NFR-04": [
+      "TC-036"
+    ],
+    "NFR-05": [
+      "TC-034"
+    ],
+    "NFR-06": [
+      "TC-035"
+    ]
+  }
+}

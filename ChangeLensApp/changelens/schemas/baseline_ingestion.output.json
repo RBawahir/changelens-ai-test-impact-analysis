@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BaselineInference",
+  "type": "object",
+  "properties": {
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "req_id": {
+            "type": "string",
+            "pattern": "^(FR|NFR)-\\d+$"
+          },
+          "reads": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "writes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "states": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "endpoints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rationale": {
+            "type": "string"
+          },
+          "inferred": {
+            "type": "boolean"
+          },
+          "confidence": {
+            "enum": [
+              "High",
+              "Medium",
+              "Low"
+            ]
+          }
+        },
+        "required": [
+          "req_id",
+          "reads",
+          "writes",
+          "states",
+          "endpoints",
+          "rationale",
+          "inferred",
+          "confidence"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "tc_dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "tc_id": {
+            "type": "string",
+            "pattern": "^TC-\\d+$"
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "tc_id",
+          "depends_on",
+          "note"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "dependencies",
+    "tc_dependencies",
+    "notes"
+  ],
+  "additionalProperties": false
+}

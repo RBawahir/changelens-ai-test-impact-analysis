@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RiskRegression",
+  "type": "object",
+  "properties": {
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "chg_id": {
+            "type": "string",
+            "pattern": "^CHG-\\d+$"
+          },
+          "likelihood": {
+            "enum": [
+              "High",
+              "Medium",
+              "Low"
+            ]
+          },
+          "impact": {
+            "enum": [
+              "High",
+              "Medium",
+              "Low"
+            ]
+          },
+          "level": {
+            "enum": [
+              "High",
+              "Medium",
+              "Low"
+            ]
+          },
+          "rationale": {
+            "type": "string"
+          },
+          "mitigation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "chg_id",
+          "likelihood",
+          "impact",
+          "level",
+          "rationale",
+          "mitigation"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "regression": {
+      "type": "object",
+      "properties": {
+        "must_run": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^TC-\\d+$"
+          }
+        },
+        "should_run": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^TC-\\d+$"
+          }
+        },
+        "full_regression_recommended": {
+          "type": "boolean"
+        },
+        "rationale": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "must_run",
+        "should_run",
+        "full_regression_recommended",
+        "rationale"
+      ],
+      "additionalProperties": false
+    },
+    "effort": {
+      "type": "object",
+      "properties": {
+        "design_hours": {
+          "type": "number"
+        },
+        "code_hours": {
+          "type": "number"
+        },
+        "execution_hours": {
+          "type": "number"
+        },
+        "total_hours": {
+          "type": "number"
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "design_hours",
+        "code_hours",
+        "execution_hours",
+        "total_hours",
+        "assumptions"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "risks",
+    "regression",
+    "effort"
+  ],
+  "additionalProperties": false
+}

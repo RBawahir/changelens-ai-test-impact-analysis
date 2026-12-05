@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ChangeItems",
+  "type": "object",
+  "properties": {
+    "cr_id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^CHG-\\d+$"
+          },
+          "type": {
+            "enum": [
+              "Modify",
+              "Add",
+              "Remove",
+              "Rename",
+              "NFR change"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "source_excerpt": {
+            "type": "string"
+          },
+          "acceptance_criteria": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "priority": {
+            "enum": [
+              "Must have",
+              "Should have",
+              "Could have"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "title",
+          "description",
+          "source_excerpt",
+          "acceptance_criteria",
+          "priority"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "ambiguities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^AMB-\\d+$"
+          },
+          "chg_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^CHG-\\d+$"
+            }
+          },
+          "question": {
+            "type": "string"
+          },
+          "why_it_matters": {
+            "type": "string"
+          },
+          "default_assumption": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "chg_ids",
+          "question",
+          "why_it_matters",
+          "default_assumption"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "cr_id",
+    "title",
+    "summary",
+    "items",
+    "ambiguities"
+  ],
+  "additionalProperties": false
+}

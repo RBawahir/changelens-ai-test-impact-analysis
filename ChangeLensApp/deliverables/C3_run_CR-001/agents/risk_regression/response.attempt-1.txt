@@ -1,0 +1,165 @@
+{
+ "risks": [
+  {
+   "chg_id": "CHG-01",
+   "likelihood": "Medium",
+   "impact": "Medium",
+   "level": "Medium",
+   "rationale": "Column and API type change (integer → number), migration of existing ratings, breaking for typed clients (IMP-A-02); touches rating, filter and stats.",
+   "mitigation": "Boundary tests NTC-01/02/26, migration check NTC-03, contract note to API consumers."
+  },
+  {
+   "chg_id": "CHG-02",
+   "likelihood": "Medium",
+   "impact": "Medium",
+   "level": "Medium",
+   "rationale": "New state in a hard-coded transition graph; progress rule interaction (AMB-02/03 unanswered).",
+   "mitigation": "Answer AMB-02/03; state transition tests NTC-05/06, TC-012/013 updates."
+  },
+  {
+   "chg_id": "CHG-03",
+   "likelihood": "High",
+   "impact": "High",
+   "level": "High",
+   "rationale": "Breaking enum rename (IMP-A-04/06/13), data migration, and raw status values shown throughout the UI (HID-05); 4 predicted v1.0 test failures.",
+   "mitigation": "Confirm AMB-01; migration test NTC-08; UI text scan NTC-09; update TC-012/030/042/045."
+  },
+  {
+   "chg_id": "CHG-04",
+   "likelihood": "High",
+   "impact": "High",
+   "level": "High",
+   "rationale": "Changes the meaning of delete and silently affects every aggregate (stats, goal, shelf counts, search) that reads all books (HID-01/02/03); AMB-04/05 unanswered.",
+   "mitigation": "Answer AMB-04/05 before development; NTC-10/13/15/27; full regression."
+  },
+  {
+   "chg_id": "CHG-05",
+   "likelihood": "Medium",
+   "impact": "Medium",
+   "level": "Medium",
+   "rationale": "Restore must bring back shelves, tags and progress exactly.",
+   "mitigation": "NTC-11 compares all fields before and after."
+  },
+  {
+   "chg_id": "CHG-06",
+   "likelihood": "Low",
+   "impact": "Low",
+   "level": "Low",
+   "rationale": "One config value, but breaks a UI test through its test data (HID-04).",
+   "mitigation": "TC-027 re-baseline, TC-050 test data, NTC-16."
+  },
+  {
+   "chg_id": "CHG-07",
+   "likelihood": "Medium",
+   "impact": "Medium",
+   "level": "Medium",
+   "rationale": "New entity and endpoints; date validation and interaction with archive (AMB-06/07).",
+   "mitigation": "NTC-17/18/21/27/28."
+  },
+  {
+   "chg_id": "CHG-08",
+   "likelihood": "Low",
+   "impact": "Medium",
+   "level": "Low",
+   "rationale": "Simple state change on a loan.",
+   "mitigation": "NTC-19."
+  },
+  {
+   "chg_id": "CHG-09",
+   "likelihood": "Medium",
+   "impact": "Low",
+   "level": "Low",
+   "rationale": "Date boundary and time zone (AMB-10).",
+   "mitigation": "NTC-20 with yesterday/today/tomorrow."
+  },
+  {
+   "chg_id": "CHG-10",
+   "likelihood": "Medium",
+   "impact": "Medium",
+   "level": "Medium",
+   "rationale": "A system shelf could collide with user shelves and the shelf toggle list (HID-06; TC-046 uncertain).",
+   "mitigation": "Answer AMB-08; NTC-22."
+  },
+  {
+   "chg_id": "CHG-11",
+   "likelihood": "Medium",
+   "impact": "Medium",
+   "level": "Medium",
+   "rationale": "Tighter target on the same query that gains an archive filter (HID-07); in-process measurement only.",
+   "mitigation": "Index on (owner_id, archived_at); TC-053 and NTC-23 at 200 ms; an end-to-end load test as a follow-up."
+  }
+ ],
+ "regression": {
+  "must_run": [
+   "TC-006",
+   "TC-008",
+   "TC-009",
+   "TC-010",
+   "TC-011",
+   "TC-012",
+   "TC-013",
+   "TC-015",
+   "TC-016",
+   "TC-017",
+   "TC-018",
+   "TC-022",
+   "TC-024",
+   "TC-025",
+   "TC-027",
+   "TC-028",
+   "TC-030",
+   "TC-036",
+   "TC-041",
+   "TC-042",
+   "TC-043",
+   "TC-045",
+   "TC-046",
+   "TC-049",
+   "TC-050",
+   "TC-051",
+   "TC-052",
+   "TC-053"
+  ],
+  "should_run": [
+   "TC-001",
+   "TC-002",
+   "TC-003",
+   "TC-004",
+   "TC-005",
+   "TC-007",
+   "TC-014",
+   "TC-019",
+   "TC-020",
+   "TC-021",
+   "TC-023",
+   "TC-026",
+   "TC-029",
+   "TC-031",
+   "TC-032",
+   "TC-033",
+   "TC-034",
+   "TC-035",
+   "TC-037",
+   "TC-038",
+   "TC-039",
+   "TC-040",
+   "TC-044",
+   "TC-047",
+   "TC-048"
+  ],
+  "full_regression_recommended": true,
+  "rationale": "The full v1.0 suite runs in about 2 minutes and CR-001 changes shared data (statuses, deletion) that most features read, so run all 53 plus the 28 new test cases."
+ },
+ "effort": {
+  "design_hours": 14.0,
+  "code_hours": 22.5,
+  "execution_hours": 2.0,
+  "total_hours": 38.5,
+  "assumptions": [
+   "0.5 h to design each new test case, 0.25 h per modified one.",
+   "Code effort from the test code impact table (about 22 h).",
+   "Execution includes two full runs plus triage.",
+   "Open questions AMB-01..12 answered before development; each changed answer adds rework."
+  ]
+ }
+}

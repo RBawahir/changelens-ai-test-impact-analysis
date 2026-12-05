@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RequirementImpact",
+  "type": "object",
+  "properties": {
+    "impacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "impact_id": {
+            "type": "string",
+            "pattern": "^IMP-R-\\d+$"
+          },
+          "req_id": {
+            "type": "string",
+            "pattern": "^(FR|NFR)-\\d+$"
+          },
+          "v10_text": {
+            "type": "string"
+          },
+          "change_type": {
+            "enum": [
+              "Modified",
+              "Deprecated",
+              "New",
+              "Indirectly impacted",
+              "Regression-only",
+              "Not impacted"
+            ]
+          },
+          "chg_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^CHG-\\d+$"
+            }
+          },
+          "v11_text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rationale": {
+            "type": "string"
+          },
+          "confidence": {
+            "enum": [
+              "High",
+              "Medium",
+              "Low"
+            ]
+          },
+          "inferred": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "impact_id",
+          "req_id",
+          "v10_text",
+          "change_type",
+          "chg_ids",
+          "v11_text",
+          "rationale",
+          "confidence",
+          "inferred"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "proposed_requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "impact_id": {
+            "type": "string",
+            "pattern": "^IMP-R-\\d+$"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^(FR|NFR)-\\d+$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "acceptance_criteria": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "chg_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^CHG-\\d+$"
+            }
+          },
+          "status": {
+            "const": "proposed"
+          }
+        },
+        "required": [
+          "impact_id",
+          "id",
+          "title",
+          "text",
+          "acceptance_criteria",
+          "chg_ids",
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "impacts",
+    "proposed_requirements"
+  ],
+  "additionalProperties": false
+}

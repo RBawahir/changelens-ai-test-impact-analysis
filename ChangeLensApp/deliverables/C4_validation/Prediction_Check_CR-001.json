@@ -1,0 +1,576 @@
+{
+  "run_id": "20261205-033903-33fc3c",
+  "checked_at": "2026-12-05T04:22:33+00:00",
+  "repo": "/home/claude/work/BookTrackerApp",
+  "baseline_ref": "v1.0",
+  "changed_ref": "v1.1",
+  "commits": {
+    "v1.0": "468c8c4",
+    "v1.1": "879d001"
+  },
+  "pytest_command": "-m pytest tests/api tests/ui -q -p no:cacheprovider --junitxml=/tmp/cl_check_yq7m95am/junit.xml",
+  "pytest_exit_code": 1,
+  "pytest_summary": "6 failed, 47 passed in 99.01s (0:01:39)",
+  "duration_s": 100.1,
+  "tests_overlaid_from_baseline": "(tests identical at both refs)",
+  "linked_dependency_dirs": [
+    "app/frontend/node_modules"
+  ],
+  "demo_mode": true,
+  "metrics": {
+    "tests_scored": 53,
+    "actual_failures": 6,
+    "predicted_fail_or_uncertain": 8,
+    "TP": 6,
+    "FP": 2,
+    "FN": 0,
+    "TN": 45,
+    "precision": 0.75,
+    "recall": 1.0,
+    "f1": 0.857,
+    "strict_precision_fail_only": 1.0,
+    "strict_recall_fail_only": 1.0,
+    "uncertain_total": 2,
+    "uncertain_failed": 0,
+    "not_run": 0
+  },
+  "rows": [
+    {
+      "tc_id": "TC-001",
+      "title": "Register with valid email and password",
+      "test_ref": "api/test_auth.py::test_register_valid",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "No changed data or endpoint.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-002",
+      "title": "Register rejects a password that fails the policy",
+      "test_ref": "api/test_auth.py::test_register_weak_password",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "No changed data or endpoint.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-003",
+      "title": "Register rejects a duplicate email",
+      "test_ref": "api/test_auth.py::test_register_duplicate_email",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "No changed data or endpoint.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-004",
+      "title": "Login with correct credentials",
+      "test_ref": "api/test_auth.py::test_login_valid",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "Seeded credentials unchanged.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-005",
+      "title": "Login rejects incorrect password",
+      "test_ref": "api/test_auth.py::test_login_invalid_password",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "No change.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-006",
+      "title": "Add a book with a valid ISBN-10 and a valid ISBN-13",
+      "test_ref": "api/test_books_crud.py::test_add_book_valid_isbn",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "Asserts 201 and status want_to_read, both unchanged.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-007",
+      "title": "Add a book rejects an ISBN that fails checksum",
+      "test_ref": "api/test_books_crud.py::test_add_book_invalid_isbn",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "No change.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-008",
+      "title": "Edit a book's fields",
+      "test_ref": "api/test_books_crud.py::test_edit_book",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "Edits an active book only.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-009",
+      "title": "Delete an owned book",
+      "test_ref": "api/test_books_crud.py::test_delete_own_book",
+      "action": "Retire",
+      "predicted": "uncertain",
+      "actual": "pass",
+      "prediction_reason": "Passes only if an archived book's detail returns 404 and delete still returns 204 (AMB-05 default). If detail returns the archived book, it fails.",
+      "outcome": "FP"
+    },
+    {
+      "tc_id": "TC-010",
+      "title": "Deleting or accessing another user's book returns 404, not 403",
+      "test_ref": "api/test_books_crud.py::test_cross_user_access_404",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "Asserts 404 for GET and DELETE on another user's book; unchanged.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-011",
+      "title": "List and detail endpoints return only the caller's own books",
+      "test_ref": "api/test_books_crud.py::test_list_and_detail_scoped_to_owner",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "Seed has no archived books; counts unchanged unless the seed is changed.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-012",
+      "title": "Valid status transitions succeed and set derived fields",
+      "test_ref": "api/test_status_progress.py::test_valid_transitions",
+      "action": "Modify",
+      "predicted": "fail",
+      "actual": "fail",
+      "prediction_reason": "Posts status=abandoned; v1.1 rejects the old value with 422 (AMB-01 default), so the 200 assertion fails.",
+      "outcome": "TP"
+    },
+    {
+      "tc_id": "TC-013",
+      "title": "Invalid status transitions are rejected",
+      "test_ref": "api/test_status_progress.py::test_invalid_transitions_rejected",
+      "action": "Modify",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "Its two existing invalid transitions stay invalid in v1.1.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-014",
+      "title": "Progress update while Reading computes percent_complete",
+      "test_ref": "api/test_status_progress.py::test_progress_update_computes_percent",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "No change.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-015",
+      "title": "Progress update is rejected outside Reading status",
+      "test_ref": "api/test_status_progress.py::test_progress_rejected_when_not_reading",
+      "action": "Modify",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "Its existing want_to_read case still returns invalid_state.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-016",
+      "title": "Set a valid rating while Finished",
+      "test_ref": "api/test_rating_review.py::test_set_valid_rating",
+      "action": "Modify",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "Rating 5 is still valid; 5 == 5.0 when the API returns a number.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-017",
+      "title": "Rating is rejected out of range and rejected outside terminal status",
+      "test_ref": "api/test_rating_review.py::test_rating_rejected_out_of_range_or_wrong_state",
+      "action": "Modify",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "7 is still out of range and want_to_read is still not terminal.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-018",
+      "title": "Review text is stored and returned verbatim",
+      "test_ref": "api/test_rating_review.py::test_review_stored_verbatim",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "Uses finished only.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-019",
+      "title": "Create a shelf",
+      "test_ref": "api/test_shelves_tags.py::test_create_shelf",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "No change.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-020",
+      "title": "Duplicate shelf name is rejected case-insensitively",
+      "test_ref": "api/test_shelves_tags.py::test_duplicate_shelf_case_insensitive",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "No change for 'favorites'.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-021",
+      "title": "Deleting a shelf does not delete its books",
+      "test_ref": "api/test_shelves_tags.py::test_delete_shelf_keeps_books",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "No change.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-022",
+      "title": "Add and remove a book from a shelf, add is idempotent",
+      "test_ref": "api/test_shelves_tags.py::test_add_remove_shelf_idempotent",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "Active book and user shelf.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-023",
+      "title": "Tags dedup case-insensitively and enforce the max-10 limit",
+      "test_ref": "api/test_shelves_tags.py::test_tags_dedup_and_max_limit",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "No change.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-024",
+      "title": "Search matches title, author, or ISBN",
+      "test_ref": "api/test_search_filter_sort.py::test_search_matches_title_author_isbn",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "Seed has no archived books.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-025",
+      "title": "Combined filters apply with logical AND",
+      "test_ref": "api/test_search_filter_sort.py::test_combined_filters_are_anded",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "min_rating=5 is still valid; both seeded books rated 5.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-026",
+      "title": "Sort by rating, title, and date_finished each order correctly",
+      "test_ref": "api/test_search_filter_sort.py::test_sort_options",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "No change.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-027",
+      "title": "Pagination defaults to page_size=20 and enforces the max of 100",
+      "test_ref": "api/test_search_filter_sort.py::test_pagination_default_and_max",
+      "action": "Re-baseline",
+      "predicted": "fail",
+      "actual": "fail",
+      "prediction_reason": "Asserts page_size == 20 on a request without page_size; v1.1 returns 25.",
+      "outcome": "TP"
+    },
+    {
+      "tc_id": "TC-028",
+      "title": "Set a yearly goal (upsert) and see correct progress",
+      "test_ref": "api/test_goal_stats.py::test_set_goal_and_progress",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "Seed has 2 finished books this year and none archived.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-029",
+      "title": "No goal set for a year returns goal_set=false, not an error",
+      "test_ref": "api/test_goal_stats.py::test_goal_not_set_is_not_an_error",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "No change.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-030",
+      "title": "Stats dashboard totals are computed correctly",
+      "test_ref": "api/test_goal_stats.py::test_stats_dashboard_totals",
+      "action": "Re-baseline",
+      "predicted": "fail",
+      "actual": "fail",
+      "prediction_reason": "Asserts the exact dict with key 'abandoned'; after migration the seeded book is did_not_finish.",
+      "outcome": "TP"
+    },
+    {
+      "tc_id": "TC-031",
+      "title": "Every protected endpoint rejects a missing or invalid JWT",
+      "test_ref": "api/test_security_errors.py::test_missing_or_invalid_jwt_rejected",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "No change.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-032",
+      "title": "Cross-user access never leaks existence via 403",
+      "test_ref": "api/test_security_errors.py::test_cross_user_never_403",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "No change.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-033",
+      "title": "Error responses share one consistent JSON shape",
+      "test_ref": "api/test_security_errors.py::test_error_json_shape_consistent",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "No change.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-034",
+      "title": "ISBN-10 and ISBN-13 checksum boundaries",
+      "test_ref": "api/test_security_errors.py::test_isbn_checksum_boundaries",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "No change.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-035",
+      "title": "/health requires no authentication",
+      "test_ref": "api/test_security_errors.py::test_health_requires_no_auth",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "No change.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-036",
+      "title": "Seed/reset endpoint repopulates a fixed, known dataset",
+      "test_ref": "api/test_security_errors.py::test_seed_reset_produces_fixed_dataset",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "Counts unchanged if new seed data is added for other users or as additional data that keeps priya at 5 books.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-037",
+      "title": "Register flow creates an account and lands on the Library",
+      "test_ref": "ui/test_auth_ui.py::test_register_flow",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "No change.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-038",
+      "title": "Login flow succeeds, and a wrong password shows an inline error",
+      "test_ref": "ui/test_auth_ui.py::test_login_flow_and_error",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "No change.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-039",
+      "title": "Add Book form creates a book and opens its detail page",
+      "test_ref": "ui/test_book_crud_ui.py::test_add_book_flow",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "No change.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-040",
+      "title": "Edit Book form saves changes",
+      "test_ref": "ui/test_book_crud_ui.py::test_edit_book_flow",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "No change.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-041",
+      "title": "Delete Book removes it and returns to the Library",
+      "test_ref": "ui/test_book_crud_ui.py::test_delete_book_flow",
+      "action": "Modify",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "Clicking Delete still removes the row from the Library, assuming no confirmation dialog is added.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-042",
+      "title": "Library lists the caller's seeded books with status badges",
+      "test_ref": "ui/test_library_ui.py::test_library_lists_seeded_books",
+      "action": "Re-baseline",
+      "predicted": "fail",
+      "actual": "fail",
+      "prediction_reason": "Asserts the raw text 'finished'. Showing 'Did Not Finish' on screen needs a label map, which changes every status badge's text (HID-05).",
+      "outcome": "TP"
+    },
+    {
+      "tc_id": "TC-043",
+      "title": "Only valid next statuses are offered as transition buttons",
+      "test_ref": "ui/test_status_ui.py::test_only_valid_transitions_shown",
+      "action": "Modify",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "Its want_to_read assertions are unaffected by the change.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-044",
+      "title": "Progress form updates the displayed percent complete",
+      "test_ref": "ui/test_status_ui.py::test_progress_updates_percent_display",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "No change.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-045",
+      "title": "Rating/review form appears only once Finished or Abandoned",
+      "test_ref": "ui/test_status_ui.py::test_rating_form_gated_by_status",
+      "action": "Modify",
+      "predicted": "fail",
+      "actual": "fail",
+      "prediction_reason": "Asserts book-detail-status == 'finished' (raw value); the reader-facing label changes it (HID-05).",
+      "outcome": "TP"
+    },
+    {
+      "tc_id": "TC-046",
+      "title": "Create a shelf and toggle a book onto it from the detail page",
+      "test_ref": "ui/test_shelves_ui.py::test_create_and_toggle_shelf",
+      "action": "Keep",
+      "predicted": "uncertain",
+      "actual": "pass",
+      "prediction_reason": "Clicks the LAST shelf toggle on the detail page. If 'Lent Out' is rendered as a toggle it may become the last one (AMB-08).",
+      "outcome": "FP"
+    },
+    {
+      "tc_id": "TC-047",
+      "title": "Tag editor saves a deduplicated tag list",
+      "test_ref": "ui/test_shelves_ui.py::test_tag_editor_dedups",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "No change.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-048",
+      "title": "Search box filters the library list live",
+      "test_ref": "ui/test_library_ui.py::test_search_filters_live",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "No change.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-049",
+      "title": "Status filter and sort dropdown change the displayed list",
+      "test_ref": "ui/test_library_ui.py::test_filter_and_sort_controls",
+      "action": "Modify",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "Selects option value 'finished', which still exists.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-050",
+      "title": "Pagination controls move between pages",
+      "test_ref": "ui/test_library_ui.py::test_pagination_controls",
+      "action": "Modify",
+      "predicted": "fail",
+      "actual": "fail",
+      "prediction_reason": "With 5 seeded + 20 filler books and 25 per page there is no page 2: Next stays disabled and the click times out.",
+      "outcome": "TP"
+    },
+    {
+      "tc_id": "TC-051",
+      "title": "Setting a yearly goal shows live progress",
+      "test_ref": "ui/test_goal_stats_ui.py::test_set_goal_shows_progress",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "Seed unchanged.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-052",
+      "title": "Stats dashboard renders totals matching the API",
+      "test_ref": "ui/test_goal_stats_ui.py::test_stats_dashboard_renders",
+      "action": "Keep",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "Average 5.0 still renders as '5' unless the page starts formatting to one decimal.",
+      "outcome": "TN"
+    },
+    {
+      "tc_id": "TC-053",
+      "title": "Search/list response time meets the baseline target",
+      "test_ref": "api/test_performance.py::test_search_latency_p95_under_target",
+      "action": "Modify",
+      "predicted": "pass",
+      "actual": "pass",
+      "prediction_reason": "The v1.0 test asserts < 300 ms, which a faster v1.1 also meets.",
+      "outcome": "TN"
+    }
+  ],
+  "misses": {
+    "false_negatives": [],
+    "false_positives": [
+      "TC-009",
+      "TC-046"
+    ]
+  }
+}

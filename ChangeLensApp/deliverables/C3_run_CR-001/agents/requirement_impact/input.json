@@ -1,0 +1,812 @@
+{
+  "requirements": [
+    {
+      "id": "FR-01",
+      "title": "User registration",
+      "text": "Given a visitor on the registration screen, When they submit a unique email and a password meeting the policy (min. 8 characters, at least one letter and one number), Then a new account is created, the password is stored only as a salted hash, and the response includes a valid JWT access token. Given an email already registered, When registration is attempted again with that email, Then the request is rejected with HTTP 409."
+    },
+    {
+      "id": "FR-02",
+      "title": "User login",
+      "text": "Given a registered user, When they submit the correct email and password, Then they receive a valid JWT access token and HTTP 200. Given an incorrect email or password, When login is attempted, Then the request is rejected with HTTP 401, and the error message does not reveal which field was wrong."
+    },
+    {
+      "id": "FR-03",
+      "title": "Add a book",
+      "text": "Given a logged-in user, When they submit a new book with title, author, and a valid ISBN-10 or ISBN-13 (checksum-validated), Then the book is created with status `want_to_read` and HTTP 201 is returned. Given an invalid ISBN checksum, When the book is submitted, Then the request is rejected with HTTP 422 and a field-level error. Genre, pages, published year, and cover URL are optional at creation."
+    },
+    {
+      "id": "FR-04",
+      "title": "Edit a book",
+      "text": "Given a logged-in user and a book they own, When they submit updated fields, Then the book is updated and the new values are returned; ISBN and rating validation rules apply identically to edits."
+    },
+    {
+      "id": "FR-05",
+      "title": "Delete a book",
+      "text": "Given a logged-in user and a book they own, When they request deletion, Then the book and its shelf/tag associations are permanently removed and HTTP 204 is returned. Given a book belonging to another user, When deletion is attempted, Then the request is rejected with HTTP 404 (not 403), so as not to confirm the book's existence to a non-owner."
+    },
+    {
+      "id": "FR-06",
+      "title": "View library and book detail",
+      "text": "Given a logged-in user, When they request their book list or a single book by ID, Then only books they own are returned, including computed fields (current shelves, current tags)."
+    },
+    {
+      "id": "FR-07",
+      "title": "Reading status transitions",
+      "text": "The valid states are `want_to_read`, `reading`, `finished`, `abandoned`. Valid transitions: `want_to_read → reading`, `reading → finished`, `reading → abandoned`. All other transitions (e.g. `finished → reading`, `want_to_read → finished`) are rejected with HTTP 422. Given a book moves into `reading`, When no prior progress exists, Then `current_page` initializes to 0. Given a book moves into `finished` or `abandoned`, When the transition occurs, Then `finished_at` is set to the current UTC timestamp."
+    },
+    {
+      "id": "FR-08",
+      "title": "Reading progress",
+      "text": "Given a book in `reading` status, When the user sets `current_page`, Then `percent_complete` is recomputed as `current_page / total_pages` (capped at 100%, rounded to the nearest whole percent); if `total_pages` is unknown, `percent_complete` is omitted. Given a book not in `reading` status, When a progress update is attempted, Then it is rejected with HTTP 422."
+    },
+    {
+      "id": "FR-09",
+      "title": "Rating",
+      "text": "Given a book in `finished` or `abandoned` status, When the user sets a rating, Then it must be an integer 1-5; any other value is rejected with HTTP 422. Given a book not yet in a terminal status, When a rating is attempted, Then it is rejected with HTTP 422."
+    },
+    {
+      "id": "FR-10",
+      "title": "Review",
+      "text": "Given a book in `finished` or `abandoned` status, When the user submits review text (0-2000 characters), Then it is stored and returned verbatim with the book."
+    },
+    {
+      "id": "FR-11",
+      "title": "Shelf management",
+      "text": "Given a logged-in user, When they create a shelf with a non-empty name (max 50 characters), Then it is created scoped to that user; shelf names are unique per user, case-insensitive (a duplicate returns HTTP 409). Given a logged-in user, When they delete a shelf, Then the shelf and its book associations are removed, but the books themselves are not deleted."
+    },
+    {
+      "id": "FR-12",
+      "title": "Assign book to shelf",
+      "text": "Given a logged-in user, a book they own, and a shelf they own, When they add the book to the shelf, Then the association is created (idempotent); a book may be on any number of shelves. Given a book currently on a shelf, When removed, Then the association is deleted and both the book and shelf continue to exist."
+    },
+    {
+      "id": "FR-13",
+      "title": "Tagging",
+      "text": "Given a logged-in user and a book they own, When they add one or more free-text tags (max 30 characters each, max 10 tags per book), Then the tags are stored and returned with the book; tag comparison is case-insensitive (adding \"Sci-fi\" when \"sci-fi\" exists on the same book has no additional effect)."
+    },
+    {
+      "id": "FR-14",
+      "title": "Search",
+      "text": "Given a `q` query parameter, When supplied, Then books whose title, author, or ISBN contains the (case-insensitive) search term are returned."
+    },
+    {
+      "id": "FR-15",
+      "title": "Filtering",
+      "text": "Given any combination of `status`, `genre`, `shelf_id`, and `min_rating` query parameters, When supplied, Then results are restricted to books matching all supplied filters simultaneously (logical AND)."
+    },
+    {
+      "id": "FR-16",
+      "title": "Sorting and pagination",
+      "text": "Given a `sort` parameter (`title`, `author`, `date_added`, `date_finished`, or `rating`) and `page`/`page_size` parameters (defaults: `page=1`, `page_size=20`, max 100), When supplied, Then the correctly sorted and paginated slice is returned along with `total_count`, `page`, `page_size`, and `total_pages`; a `page_size` above 100 is rejected with HTTP 422."
+    },
+    {
+      "id": "FR-17",
+      "title": "Yearly reading goal",
+      "text": "Given a logged-in user, When they set a goal for a calendar year (`year`, `target_books`, a positive integer ≤ 1000), Then the goal is created or, if one exists for that year, updated (one goal per user per year). Given a user has a goal for year Y, When progress is requested, Then the server computes `books_read` = count of that user's books with status `finished` and `finished_at` within calendar year Y (UTC), and returns `books_read`, `target_books`, and `percent_complete` (capped at 100%). Given no goal exists for the requested year, When progress is requested, Then the response indicates no goal is set (not an error)."
+    },
+    {
+      "id": "FR-18",
+      "title": "Stats dashboard",
+      "text": "Given a logged-in user, When they request dashboard stats for a year (default: current year), Then the response includes: count of books finished that year, total pages read that year, average rating across books finished that year, and a count of books by status."
+    },
+    {
+      "id": "NFR-01",
+      "title": "Security",
+      "text": "Passwords are stored only as salted hashes (bcrypt or equivalent), never in plaintext or reversibly encrypted. JWT access tokens expire after 60 minutes. Any endpoint other than registration, login, and `/health` rejects a request with a missing, invalid, or expired JWT with HTTP 401. Cross-user access to another user's resource returns HTTP 404, never HTTP 403 (does not confirm existence). The seed/reset endpoint (FR-supporting, see NFR-04) is disabled whenever `ENV=production`."
+    },
+    {
+      "id": "NFR-02",
+      "title": "Performance",
+      "text": "The book-list/search endpoint responds within 300ms at the 95th percentile for a library of up to 500 books, measured under the baseline load-test configuration documented in the test plan."
+    },
+    {
+      "id": "NFR-03",
+      "title": "Reliability / error handling",
+      "text": "Every error response across every endpoint uses the consistent JSON shape `{\"code\": \"...\", \"message\": \"...\", \"details\": {...}}`, with `details` omitted or empty when there is nothing further to report."
+    },
+    {
+      "id": "NFR-04",
+      "title": "Testability",
+      "text": "A `POST /api/dev/reset-seed` endpoint wipes and repopulates the database with a fixed, documented seed dataset (fixed users with known credentials, a fixed set of books/shelves/goals) so automated tests always start from an identical, known state. Disabled per NFR-01 in production. Every interactive element in the UI carries a stable `data-testid` attribute."
+    },
+    {
+      "id": "NFR-05",
+      "title": "Data integrity",
+      "text": "ISBN-10 and ISBN-13 values are checksum-validated, not merely format-validated. Rating is strictly an integer in the closed range 1-5; any other value (including decimals) is rejected. `page_size` above 100 and `target_books` above 1000 are rejected with HTTP 422."
+    },
+    {
+      "id": "NFR-06",
+      "title": "Availability",
+      "text": "`GET /health` requires no authentication and returns HTTP 200 within 100ms whenever the application is running, reporting at minimum `{\"status\": \"ok\"}`."
+    }
+  ],
+  "dependencies": [
+    {
+      "req_id": "FR-01",
+      "reads": [
+        "User.email"
+      ],
+      "writes": [
+        "User.email",
+        "User.password_hash"
+      ],
+      "states": [],
+      "endpoints": [
+        "POST /api/auth/register"
+      ],
+      "rationale": "Creates the account and issues a JWT.",
+      "inferred": false,
+      "confidence": "High"
+    },
+    {
+      "req_id": "FR-02",
+      "reads": [
+        "User.email",
+        "User.password_hash"
+      ],
+      "writes": [],
+      "states": [],
+      "endpoints": [
+        "POST /api/auth/login"
+      ],
+      "rationale": "Checks credentials and issues a JWT.",
+      "inferred": false,
+      "confidence": "High"
+    },
+    {
+      "req_id": "FR-03",
+      "reads": [],
+      "writes": [
+        "Book.*",
+        "Book.status=want_to_read"
+      ],
+      "states": [
+        "want_to_read"
+      ],
+      "endpoints": [
+        "POST /api/books"
+      ],
+      "rationale": "New books start in want_to_read.",
+      "inferred": false,
+      "confidence": "High"
+    },
+    {
+      "req_id": "FR-04",
+      "reads": [
+        "Book.*"
+      ],
+      "writes": [
+        "Book.title",
+        "Book.author",
+        "Book.isbn",
+        "Book.genre",
+        "Book.pages",
+        "Book.published_year",
+        "Book.cover_url"
+      ],
+      "states": [],
+      "endpoints": [
+        "PATCH /api/books/{book_id}"
+      ],
+      "rationale": "Edits descriptive fields; the PRD says rating rules apply to edits but the PATCH body has no rating field.",
+      "inferred": true,
+      "confidence": "Medium"
+    },
+    {
+      "req_id": "FR-05",
+      "reads": [
+        "Book.owner_id"
+      ],
+      "writes": [
+        "Book (row deleted)",
+        "BookShelf (rows deleted)",
+        "Tag (rows deleted)"
+      ],
+      "states": [],
+      "endpoints": [
+        "DELETE /api/books/{book_id}"
+      ],
+      "rationale": "Hard delete cascades to shelf links and tags; GET afterwards returns 404.",
+      "inferred": false,
+      "confidence": "High"
+    },
+    {
+      "req_id": "FR-06",
+      "reads": [
+        "Book.*",
+        "BookShelf.shelf_id",
+        "Tag.label"
+      ],
+      "writes": [],
+      "states": [],
+      "endpoints": [
+        "GET /api/books",
+        "GET /api/books/{book_id}"
+      ],
+      "rationale": "Lists every row owned by the user; there is no notion of hidden or archived rows.",
+      "inferred": true,
+      "confidence": "High"
+    },
+    {
+      "req_id": "FR-07",
+      "reads": [
+        "Book.status",
+        "Book.current_page"
+      ],
+      "writes": [
+        "Book.status",
+        "Book.current_page",
+        "Book.finished_at"
+      ],
+      "states": [
+        "want_to_read",
+        "reading",
+        "finished",
+        "abandoned"
+      ],
+      "endpoints": [
+        "POST /api/books/{book_id}/status"
+      ],
+      "rationale": "Transition graph is hard-coded; finished and abandoned are terminal and set finished_at.",
+      "inferred": false,
+      "confidence": "High"
+    },
+    {
+      "req_id": "FR-08",
+      "reads": [
+        "Book.status",
+        "Book.pages"
+      ],
+      "writes": [
+        "Book.current_page",
+        "Book.percent_complete"
+      ],
+      "states": [
+        "reading"
+      ],
+      "endpoints": [
+        "POST /api/books/{book_id}/progress"
+      ],
+      "rationale": "Progress is accepted only in reading.",
+      "inferred": false,
+      "confidence": "High"
+    },
+    {
+      "req_id": "FR-09",
+      "reads": [
+        "Book.status"
+      ],
+      "writes": [
+        "Book.rating"
+      ],
+      "states": [
+        "finished",
+        "abandoned"
+      ],
+      "endpoints": [
+        "POST /api/books/{book_id}/rating"
+      ],
+      "rationale": "Rating is an integer 1-5 stored in an Integer column; allowed only in terminal states.",
+      "inferred": false,
+      "confidence": "High"
+    },
+    {
+      "req_id": "FR-10",
+      "reads": [
+        "Book.status"
+      ],
+      "writes": [
+        "Book.review"
+      ],
+      "states": [
+        "finished",
+        "abandoned"
+      ],
+      "endpoints": [
+        "POST /api/books/{book_id}/rating"
+      ],
+      "rationale": "Review shares the rating endpoint and its terminal-state rule.",
+      "inferred": false,
+      "confidence": "High"
+    },
+    {
+      "req_id": "FR-11",
+      "reads": [
+        "Shelf.name",
+        "BookShelf"
+      ],
+      "writes": [
+        "Shelf"
+      ],
+      "states": [],
+      "endpoints": [
+        "POST /api/shelves",
+        "GET /api/shelves",
+        "DELETE /api/shelves/{shelf_id}"
+      ],
+      "rationale": "Shelf list shows book_count = count of BookShelf rows, including any book regardless of state.",
+      "inferred": true,
+      "confidence": "High"
+    },
+    {
+      "req_id": "FR-12",
+      "reads": [
+        "Book.owner_id",
+        "Shelf.owner_id"
+      ],
+      "writes": [
+        "BookShelf"
+      ],
+      "states": [],
+      "endpoints": [
+        "POST /api/books/{book_id}/shelves/{shelf_id}",
+        "DELETE /api/books/{book_id}/shelves/{shelf_id}"
+      ],
+      "rationale": "All shelves are user-managed; there is no system shelf.",
+      "inferred": true,
+      "confidence": "High"
+    },
+    {
+      "req_id": "FR-13",
+      "reads": [
+        "Tag.label"
+      ],
+      "writes": [
+        "Tag"
+      ],
+      "states": [],
+      "endpoints": [
+        "PUT /api/books/{book_id}/tags"
+      ],
+      "rationale": "Tags are rows linked to the book and cascade on delete.",
+      "inferred": false,
+      "confidence": "High"
+    },
+    {
+      "req_id": "FR-14",
+      "reads": [
+        "Book.title",
+        "Book.author",
+        "Book.isbn"
+      ],
+      "writes": [],
+      "states": [],
+      "endpoints": [
+        "GET /api/books"
+      ],
+      "rationale": "ILIKE search over all of the user's books; latency is bounded by NFR-02.",
+      "inferred": true,
+      "confidence": "High"
+    },
+    {
+      "req_id": "FR-15",
+      "reads": [
+        "Book.status",
+        "Book.genre",
+        "BookShelf.shelf_id",
+        "Book.rating"
+      ],
+      "writes": [],
+      "states": [
+        "want_to_read",
+        "reading",
+        "finished",
+        "abandoned"
+      ],
+      "endpoints": [
+        "GET /api/books"
+      ],
+      "rationale": "status filter is validated against the ReadingStatus enum; min_rating is an integer 1-5.",
+      "inferred": true,
+      "confidence": "High"
+    },
+    {
+      "req_id": "FR-16",
+      "reads": [
+        "Book.*"
+      ],
+      "writes": [],
+      "states": [],
+      "endpoints": [
+        "GET /api/books"
+      ],
+      "rationale": "page_size default 20 and max 100 come from config; the Library UI also hard-codes page_size 20.",
+      "inferred": true,
+      "confidence": "High"
+    },
+    {
+      "req_id": "FR-17",
+      "reads": [
+        "Book.status",
+        "Book.finished_at",
+        "ReadingGoal.target_books"
+      ],
+      "writes": [
+        "ReadingGoal"
+      ],
+      "states": [
+        "finished"
+      ],
+      "endpoints": [
+        "PUT /api/goals",
+        "GET /api/goals/{year}"
+      ],
+      "rationale": "books_read counts every owned book with status finished and finished_at in the year; nothing excludes hidden books.",
+      "inferred": true,
+      "confidence": "High"
+    },
+    {
+      "req_id": "FR-18",
+      "reads": [
+        "Book.status",
+        "Book.finished_at",
+        "Book.pages",
+        "Book.rating"
+      ],
+      "writes": [],
+      "states": [
+        "want_to_read",
+        "reading",
+        "finished",
+        "abandoned"
+      ],
+      "endpoints": [
+        "GET /api/stats"
+      ],
+      "rationale": "Stats loop over all owned books; status_breakdown keys are the raw enum values present.",
+      "inferred": true,
+      "confidence": "High"
+    },
+    {
+      "req_id": "NFR-01",
+      "reads": [
+        "User",
+        "Book.owner_id",
+        "Shelf.owner_id"
+      ],
+      "writes": [],
+      "states": [],
+      "endpoints": [
+        "(all authenticated endpoints)"
+      ],
+      "rationale": "Every endpoint must enforce JWT and owner-scoped 404; applies to any new endpoint.",
+      "inferred": true,
+      "confidence": "High"
+    },
+    {
+      "req_id": "NFR-02",
+      "reads": [
+        "Book.title",
+        "Book.author",
+        "Book.isbn"
+      ],
+      "writes": [],
+      "states": [],
+      "endpoints": [
+        "GET /api/books"
+      ],
+      "rationale": "300 ms p95 at 500 books, measured in-process.",
+      "inferred": false,
+      "confidence": "High"
+    },
+    {
+      "req_id": "NFR-03",
+      "reads": [],
+      "writes": [],
+      "states": [],
+      "endpoints": [
+        "(all endpoints)"
+      ],
+      "rationale": "Error shape {code, message, details}; applies to any new endpoint.",
+      "inferred": true,
+      "confidence": "High"
+    },
+    {
+      "req_id": "NFR-04",
+      "reads": [
+        "(seed dataset)"
+      ],
+      "writes": [
+        "(all tables)"
+      ],
+      "states": [],
+      "endpoints": [
+        "POST /api/dev/reset-seed"
+      ],
+      "rationale": "Fixed seed: priya has 5 books (one per status incl. abandoned, 2 finished this year, ratings 5,5,2), sam has 1.",
+      "inferred": false,
+      "confidence": "High"
+    },
+    {
+      "req_id": "NFR-05",
+      "reads": [
+        "Book.isbn",
+        "Book.rating"
+      ],
+      "writes": [],
+      "states": [],
+      "endpoints": [
+        "POST /api/books",
+        "POST /api/books/{book_id}/rating",
+        "GET /api/books",
+        "PUT /api/goals"
+      ],
+      "rationale": "Rating strictly integer 1-5; decimals rejected.",
+      "inferred": false,
+      "confidence": "High"
+    },
+    {
+      "req_id": "NFR-06",
+      "reads": [],
+      "writes": [],
+      "states": [],
+      "endpoints": [
+        "GET /health"
+      ],
+      "rationale": "Unauthenticated liveness.",
+      "inferred": false,
+      "confidence": "High"
+    }
+  ],
+  "change_items": {
+    "cr_id": "CR-001",
+    "title": "Reading Flexibility and Book Lending",
+    "summary": "CR-001 asks for release 1.1 of Books Tracker to add half-star ratings, a Paused reading status, rename Abandoned to Did Not Finish, turn deletion into a restorable archive, show 25 books per page, add book lending (record a loan, mark it returned, list overdue loans, a 'Lent Out' shelf) and make search faster (0.2 s p95 at 500 books). It is split into 11 atomic change items. The CR does not say how these changes affect counts, totals, filters or existing data; those questions are listed below.",
+    "items": [
+      {
+        "id": "CHG-01",
+        "type": "Modify",
+        "title": "Half-star ratings",
+        "description": "Ratings move from whole stars 1-5 to half-star steps from 0.5 to 5.0. Existing ratings keep their value.",
+        "source_excerpt": "Readers can rate a book from half a star up to five stars, in half-star steps (0.5, 1.0, 1.5 … 5.0). Ratings that readers have already given keep their current value.",
+        "acceptance_criteria": [
+          "A finished book can be rated 3.5 and shows 3.5 afterwards.",
+          "0.5 and 5.0 are accepted.",
+          "3.3, 0 and values above 5 are refused with a clear message.",
+          "A rating of 4 given before the release still shows 4."
+        ],
+        "priority": "Must have"
+      },
+      {
+        "id": "CHG-02",
+        "type": "Add",
+        "title": "Paused reading status",
+        "description": "New status Paused. A book being read can be paused and later resumed; the current page is kept.",
+        "source_excerpt": "Add a new reading status called Paused. A reader who is reading a book can pause it, and can later pick it up again and carry on reading.",
+        "acceptance_criteria": [
+          "Reading -> Paused and Paused -> Reading are allowed.",
+          "current_page is unchanged while paused.",
+          "The library can be filtered to Paused books."
+        ],
+        "priority": "Must have"
+      },
+      {
+        "id": "CHG-03",
+        "type": "Rename",
+        "title": "Rename Abandoned to Did Not Finish",
+        "description": "The Abandoned status is renamed Did Not Finish everywhere readers see it; existing Abandoned books show as Did Not Finish. Behaviour (rating/review allowed) is unchanged.",
+        "source_excerpt": "Rename the Abandoned status to Did Not Finish everywhere readers see it. Books that readers have already marked as Abandoned should simply show as Did Not Finish.",
+        "acceptance_criteria": [
+          "No screen, filter or message shows 'Abandoned'.",
+          "A book Abandoned before the release shows as Did Not Finish.",
+          "A Did Not Finish book can be rated and reviewed.",
+          "The library can be filtered to Did Not Finish books."
+        ],
+        "priority": "Must have"
+      },
+      {
+        "id": "CHG-04",
+        "type": "Modify",
+        "title": "Deleting a book archives it",
+        "description": "Delete no longer removes the book permanently; it moves the book to an Archive. Archived books are excluded from the library list and search.",
+        "source_excerpt": "When a reader deletes a book, it is not removed for good. It moves to an Archive. Archived books no longer appear in the reader's library list or in search results.",
+        "acceptance_criteria": [
+          "After delete, the book is not in the library list or search.",
+          "Another reader still cannot archive the book."
+        ],
+        "priority": "Must have"
+      },
+      {
+        "id": "CHG-05",
+        "type": "Add",
+        "title": "View archive and restore a book",
+        "description": "Readers can list their archived books and restore one; it returns with rating, review, shelves, tags and progress intact.",
+        "source_excerpt": "The reader can see their archived books and restore any of them. A restored book comes back exactly as it was, with its rating, review, shelves, tags and reading progress.",
+        "acceptance_criteria": [
+          "The archived book is listed in the Archive.",
+          "Restore brings it back to the library unchanged.",
+          "Another reader cannot see or restore it."
+        ],
+        "priority": "Must have"
+      },
+      {
+        "id": "CHG-06",
+        "type": "Modify",
+        "title": "Default page size 25",
+        "description": "The library list shows 25 books per page by default instead of 20; readers can still choose another page size up to the existing maximum.",
+        "source_excerpt": "The library list shows 25 books per page by default, instead of 20. Readers who choose a different page size today can still do so.",
+        "acceptance_criteria": [
+          "30 books with no page size chosen: 25 on page 1, 5 on page 2.",
+          "An explicit page size up to the maximum still works."
+        ],
+        "priority": "Should have"
+      },
+      {
+        "id": "CHG-07",
+        "type": "Add",
+        "title": "Record a loan",
+        "description": "A reader records that a book was lent to a friend: borrower name, lend date, due date.",
+        "source_excerpt": "A reader can record that they have lent a book to a friend, with the friend's name, the date it was lent and the date it is due back.",
+        "acceptance_criteria": [
+          "A loan with name, lend date and due date is saved.",
+          "Name is required.",
+          "Due date cannot be before lend date.",
+          "Another reader cannot see or change the loan."
+        ],
+        "priority": "Should have"
+      },
+      {
+        "id": "CHG-08",
+        "type": "Add",
+        "title": "Mark a loan returned",
+        "description": "A reader marks a lent book as returned; it leaves the Lent Out shelf.",
+        "source_excerpt": "The reader can mark a lent book as returned.",
+        "acceptance_criteria": [
+          "After marking returned, the book leaves the Lent Out shelf.",
+          "A returned loan never appears as overdue."
+        ],
+        "priority": "Should have"
+      },
+      {
+        "id": "CHG-09",
+        "type": "Add",
+        "title": "Overdue loans list",
+        "description": "A reader sees loans whose due date has passed and that are not returned.",
+        "source_excerpt": "The reader can see a list of their overdue loans: books that are past their due date and have not been returned.",
+        "acceptance_criteria": [
+          "A past-due, unreturned loan is listed.",
+          "A returned loan is never listed."
+        ],
+        "priority": "Should have"
+      },
+      {
+        "id": "CHG-10",
+        "type": "Add",
+        "title": "Lent Out shelf",
+        "description": "Books currently lent out appear on a 'Lent Out' shelf.",
+        "source_excerpt": "Books that are currently lent out appear on a \"Lent Out\" shelf, so readers can see at a glance what is away from home.",
+        "acceptance_criteria": [
+          "A lent book appears on Lent Out.",
+          "A returned book leaves Lent Out."
+        ],
+        "priority": "Should have"
+      },
+      {
+        "id": "CHG-11",
+        "type": "NFR change",
+        "title": "Faster search",
+        "description": "Search p95 latency target tightens from 0.3 s to 0.2 s for a 500-book library.",
+        "source_excerpt": "For a library of 500 books, search results should come back within 0.2 seconds for 95% of searches, down from today's 0.3 seconds.",
+        "acceptance_criteria": [
+          "With 500 books, 95% of searches return within 0.2 s."
+        ],
+        "priority": "Should have"
+      }
+    ],
+    "ambiguities": [
+      {
+        "id": "AMB-01",
+        "chg_ids": [
+          "CHG-03"
+        ],
+        "question": "Is 'Abandoned' renamed only on screen, or also in the API and stored data?",
+        "why_it_matters": "Renaming the stored/API value is a breaking API change and needs a data migration; a label-only rename keeps the API stable but leaves 'abandoned' visible to API users.",
+        "default_assumption": "The value is renamed to did_not_finish in the API and data, existing rows are migrated, and 'abandoned' is no longer accepted."
+      },
+      {
+        "id": "AMB-02",
+        "chg_ids": [
+          "CHG-02",
+          "CHG-03"
+        ],
+        "question": "Which transitions are allowed from Paused? Can a paused book go straight to Did Not Finish or Finished?",
+        "why_it_matters": "Defines the state-transition test set and what the UI offers on a paused book.",
+        "default_assumption": "Paused -> Reading and Paused -> Did Not Finish are allowed; Paused -> Finished is not (resume first). Only Reading -> Paused enters Paused."
+      },
+      {
+        "id": "AMB-03",
+        "chg_ids": [
+          "CHG-02"
+        ],
+        "question": "Can reading progress be updated while a book is Paused?",
+        "why_it_matters": "Changes the progress rule, which today allows updates only in Reading.",
+        "default_assumption": "No. Progress updates are rejected while Paused; the current page is kept."
+      },
+      {
+        "id": "AMB-04",
+        "chg_ids": [
+          "CHG-04"
+        ],
+        "question": "Do archived books still count in the stats dashboard, reading-goal progress and shelf book counts?",
+        "why_it_matters": "The CR only says archived books leave lists and search. Stats, goal progress and shelf counts read every book today, so archiving a finished book would otherwise still count.",
+        "default_assumption": "Archived books are excluded from stats, goal progress and shelf counts until restored."
+      },
+      {
+        "id": "AMB-05",
+        "chg_ids": [
+          "CHG-04",
+          "CHG-05"
+        ],
+        "question": "Can an archived book still be opened, edited, re-statused or rated by its direct link?",
+        "why_it_matters": "Decides whether the book detail endpoint returns the archived book or 404, and whether edits are allowed.",
+        "default_assumption": "No. An archived book is only reachable through the Archive; normal detail returns 404 until it is restored."
+      },
+      {
+        "id": "AMB-06",
+        "chg_ids": [
+          "CHG-04",
+          "CHG-07"
+        ],
+        "question": "Can an archived book be lent out, and can a lent book be archived?",
+        "why_it_matters": "Interaction between two new features; affects validation rules and the Lent Out shelf.",
+        "default_assumption": "An archived book cannot be lent. A book with an open loan cannot be archived until it is returned."
+      },
+      {
+        "id": "AMB-07",
+        "chg_ids": [
+          "CHG-07"
+        ],
+        "question": "Can one book have more than one open loan at a time?",
+        "why_it_matters": "Physical books can only be in one place; affects validation and the overdue list.",
+        "default_assumption": "At most one open loan per book; a second loan is rejected until the first is returned."
+      },
+      {
+        "id": "AMB-08",
+        "chg_ids": [
+          "CHG-10"
+        ],
+        "question": "Is 'Lent Out' a real shelf readers can edit, or an automatic view? What if a reader already has a shelf called 'Lent Out'?",
+        "why_it_matters": "A real shelf would appear in shelf lists and toggles and collide with user shelf names; an automatic view does not.",
+        "default_assumption": "Lent Out is an automatic, read-only shelf derived from open loans. It cannot be added to or removed from by hand, and the name is reserved for new user shelves."
+      },
+      {
+        "id": "AMB-09",
+        "chg_ids": [
+          "CHG-01"
+        ],
+        "question": "Do the minimum-rating filter and the stats average follow half-star values?",
+        "why_it_matters": "The filter accepts integers 1-5 today; the stats average is rounded to 2 decimals.",
+        "default_assumption": "The filter accepts half-star values 0.5-5.0; the average keeps 2-decimal rounding."
+      },
+      {
+        "id": "AMB-10",
+        "chg_ids": [
+          "CHG-09"
+        ],
+        "question": "Is a loan due today overdue? Which time zone defines 'today'?",
+        "why_it_matters": "Boundary of the overdue rule.",
+        "default_assumption": "Overdue means due date is before today (UTC); a loan due today is not overdue."
+      },
+      {
+        "id": "AMB-11",
+        "chg_ids": [
+          "CHG-11"
+        ],
+        "question": "How is the 0.2 s search target measured?",
+        "why_it_matters": "The baseline measures in-process latency, not end-to-end; the method decides whether the target is met.",
+        "default_assumption": "Same method and dataset as the baseline performance test (500 books, in-process, p95 of 20 searches)."
+      },
+      {
+        "id": "AMB-12",
+        "chg_ids": [
+          "CHG-06"
+        ],
+        "question": "Does the 25-per-page default apply to the library screen as well as the API?",
+        "why_it_matters": "The library screen currently asks for 20 per page explicitly, so an API-only change would not be visible to readers.",
+        "default_assumption": "Yes; both the API default and the library screen use 25."
+      }
+    ]
+  },
+  "next_fr_number": 19
+}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}v{{ doc.baseline_version }} vs v{{ doc.version }} · {{ run.run_id }}{% endblock %}
+{% block content %}
+<p><a href="/runs/{{ run.run_id }}">← Back to run</a></p>
+<h1>Test Case Document v{{ doc.baseline_version }} vs v{{ doc.version }}</h1>
+<p class="muted">{{ doc.summary.total }} test cases: {{ doc.summary.kept }} unchanged, {{ doc.summary.modified }} modified, {{ doc.summary.rebaselined }} re-baselined, {{ doc.summary.retired }} retired (kept, not deleted), {{ doc.summary.new }} new. Based on approved report {{ doc.approved_report.report_id }} (approved by {{ doc.approved_report.approver }}).</p>
+<div class="row" style="margin-bottom:10px"><a class="btn {{ '' if filter=='changed' else 'secondary' }}" href="?filter=changed" data-testid="filter-changed">Changed only</a><a class="btn {{ '' if filter=='all' else 'secondary' }}" href="?filter=all" data-testid="filter-all">All test cases</a>
+<span class="small muted">Yellow = changed field, green = new, grey = retired. Inline: <del>removed</del> <ins>added</ins>.</span></div>
+<table class="cmp" data-testid="compare-table"><tr><th style="width:150px">Test case</th><th>v{{ doc.baseline_version }}</th><th>v{{ doc.version }}</th></tr>
+{% for t in rows %}
+<tr class="{{ 'a-New' if t.origin=='new' else ('a-Retire' if t.status!='Active' else '') }}"><td><b>{{ t.id }}</b><br><span class="small">{{ t.action }}{% if t.status!='Active' %} — {{ t.status }}{% endif %}</span><br><span class="small muted">{{ t.change_ref }} {{ t.chg_ids|join(', ') }}</span></td>
+<td>{% if t.v10 %}{% for f in t.fields %}<div><b class="small">{{ f.name }}:</b> {{ f.old }}</div>{% endfor %}{% else %}<span class="muted">(new in v{{ doc.version }})</span>{% endif %}</td>
+<td>{% for f in t.fields %}<div class="{{ 'changed' if f.changed and t.origin!='new' else '' }}"><b class="small">{{ f.name }}:</b> {{ f.diff|safe }}</div>{% endfor %}{% if t.status!='Active' %}<div><b class="small">retired reason:</b> {{ t.retired_reason }}</div>{% endif %}</td></tr>
+{% endfor %}</table>
+{% endblock %}

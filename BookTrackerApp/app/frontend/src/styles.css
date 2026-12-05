@@ -1,0 +1,83 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  background: #f7f5f0;
+  color: #222;
+}
+.navbar {
+  display: flex;
+  gap: 1rem;
+  padding: 0.75rem 1.5rem;
+  background: #2b3a55;
+}
+.navbar a, .navbar button {
+  color: #fff;
+  text-decoration: none;
+  background: none;
+  border: none;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.page {
+  max-width: 760px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+form label {
+  display: block;
+  margin-top: 0.75rem;
+  font-weight: 600;
+}
+form input, form select, form textarea {
+  display: block;
+  width: 100%;
+  padding: 0.4rem;
+  margin-top: 0.25rem;
+  box-sizing: border-box;
+}
+.inline-form {
+  margin-top: 1rem;
+  padding: 0.75rem;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
+.error {
+  color: #b00020;
+}
+.toolbar {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+.book-list {
+  list-style: none;
+  padding: 0;
+}
+.book-list li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #ddd;
+}
+.badge {
+  background: #e4e9f2;
+  padding: 0.1rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+}
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+.pagination {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+.saved {
+  color: #2e7d32;
+  font-weight: 600;
+  margin-left: 8px;
+}

@@ -1,0 +1,259 @@
+{
+  "cr_id": "CR-001",
+  "title": "Reading Flexibility and Book Lending",
+  "summary": "CR-001 asks for release 1.1 of Books Tracker to add half-star ratings, a Paused reading status, rename Abandoned to Did Not Finish, turn deletion into a restorable archive, show 25 books per page, add book lending (record a loan, mark it returned, list overdue loans, a 'Lent Out' shelf) and make search faster (0.2 s p95 at 500 books). It is split into 11 atomic change items. The CR does not say how these changes affect counts, totals, filters or existing data; those questions are listed below.",
+  "items": [
+    {
+      "id": "CHG-01",
+      "type": "Modify",
+      "title": "Half-star ratings",
+      "description": "Ratings move from whole stars 1-5 to half-star steps from 0.5 to 5.0. Existing ratings keep their value.",
+      "source_excerpt": "Readers can rate a book from half a star up to five stars, in half-star steps (0.5, 1.0, 1.5 … 5.0). Ratings that readers have already given keep their current value.",
+      "acceptance_criteria": [
+        "A finished book can be rated 3.5 and shows 3.5 afterwards.",
+        "0.5 and 5.0 are accepted.",
+        "3.3, 0 and values above 5 are refused with a clear message.",
+        "A rating of 4 given before the release still shows 4."
+      ],
+      "priority": "Must have"
+    },
+    {
+      "id": "CHG-02",
+      "type": "Add",
+      "title": "Paused reading status",
+      "description": "New status Paused. A book being read can be paused and later resumed; the current page is kept.",
+      "source_excerpt": "Add a new reading status called Paused. A reader who is reading a book can pause it, and can later pick it up again and carry on reading.",
+      "acceptance_criteria": [
+        "Reading -> Paused and Paused -> Reading are allowed.",
+        "current_page is unchanged while paused.",
+        "The library can be filtered to Paused books."
+      ],
+      "priority": "Must have"
+    },
+    {
+      "id": "CHG-03",
+      "type": "Rename",
+      "title": "Rename Abandoned to Did Not Finish",
+      "description": "The Abandoned status is renamed Did Not Finish everywhere readers see it; existing Abandoned books show as Did Not Finish. Behaviour (rating/review allowed) is unchanged.",
+      "source_excerpt": "Rename the Abandoned status to Did Not Finish everywhere readers see it. Books that readers have already marked as Abandoned should simply show as Did Not Finish.",
+      "acceptance_criteria": [
+        "No screen, filter or message shows 'Abandoned'.",
+        "A book Abandoned before the release shows as Did Not Finish.",
+        "A Did Not Finish book can be rated and reviewed.",
+        "The library can be filtered to Did Not Finish books."
+      ],
+      "priority": "Must have"
+    },
+    {
+      "id": "CHG-04",
+      "type": "Modify",
+      "title": "Deleting a book archives it",
+      "description": "Delete no longer removes the book permanently; it moves the book to an Archive. Archived books are excluded from the library list and search.",
+      "source_excerpt": "When a reader deletes a book, it is not removed for good. It moves to an Archive. Archived books no longer appear in the reader's library list or in search results.",
+      "acceptance_criteria": [
+        "After delete, the book is not in the library list or search.",
+        "Another reader still cannot archive the book."
+      ],
+      "priority": "Must have"
+    },
+    {
+      "id": "CHG-05",
+      "type": "Add",
+      "title": "View archive and restore a book",
+      "description": "Readers can list their archived books and restore one; it returns with rating, review, shelves, tags and progress intact.",
+      "source_excerpt": "The reader can see their archived books and restore any of them. A restored book comes back exactly as it was, with its rating, review, shelves, tags and reading progress.",
+      "acceptance_criteria": [
+        "The archived book is listed in the Archive.",
+        "Restore brings it back to the library unchanged.",
+        "Another reader cannot see or restore it."
+      ],
+      "priority": "Must have"
+    },
+    {
+      "id": "CHG-06",
+      "type": "Modify",
+      "title": "Default page size 25",
+      "description": "The library list shows 25 books per page by default instead of 20; readers can still choose another page size up to the existing maximum.",
+      "source_excerpt": "The library list shows 25 books per page by default, instead of 20. Readers who choose a different page size today can still do so.",
+      "acceptance_criteria": [
+        "30 books with no page size chosen: 25 on page 1, 5 on page 2.",
+        "An explicit page size up to the maximum still works."
+      ],
+      "priority": "Should have"
+    },
+    {
+      "id": "CHG-07",
+      "type": "Add",
+      "title": "Record a loan",
+      "description": "A reader records that a book was lent to a friend: borrower name, lend date, due date.",
+      "source_excerpt": "A reader can record that they have lent a book to a friend, with the friend's name, the date it was lent and the date it is due back.",
+      "acceptance_criteria": [
+        "A loan with name, lend date and due date is saved.",
+        "Name is required.",
+        "Due date cannot be before lend date.",
+        "Another reader cannot see or change the loan."
+      ],
+      "priority": "Should have"
+    },
+    {
+      "id": "CHG-08",
+      "type": "Add",
+      "title": "Mark a loan returned",
+      "description": "A reader marks a lent book as returned; it leaves the Lent Out shelf.",
+      "source_excerpt": "The reader can mark a lent book as returned.",
+      "acceptance_criteria": [
+        "After marking returned, the book leaves the Lent Out shelf.",
+        "A returned loan never appears as overdue."
+      ],
+      "priority": "Should have"
+    },
+    {
+      "id": "CHG-09",
+      "type": "Add",
+      "title": "Overdue loans list",
+      "description": "A reader sees loans whose due date has passed and that are not returned.",
+      "source_excerpt": "The reader can see a list of their overdue loans: books that are past their due date and have not been returned.",
+      "acceptance_criteria": [
+        "A past-due, unreturned loan is listed.",
+        "A returned loan is never listed."
+      ],
+      "priority": "Should have"
+    },
+    {
+      "id": "CHG-10",
+      "type": "Add",
+      "title": "Lent Out shelf",
+      "description": "Books currently lent out appear on a 'Lent Out' shelf.",
+      "source_excerpt": "Books that are currently lent out appear on a \"Lent Out\" shelf, so readers can see at a glance what is away from home.",
+      "acceptance_criteria": [
+        "A lent book appears on Lent Out.",
+        "A returned book leaves Lent Out."
+      ],
+      "priority": "Should have"
+    },
+    {
+      "id": "CHG-11",
+      "type": "NFR change",
+      "title": "Faster search",
+      "description": "Search p95 latency target tightens from 0.3 s to 0.2 s for a 500-book library.",
+      "source_excerpt": "For a library of 500 books, search results should come back within 0.2 seconds for 95% of searches, down from today's 0.3 seconds.",
+      "acceptance_criteria": [
+        "With 500 books, 95% of searches return within 0.2 s."
+      ],
+      "priority": "Should have"
+    }
+  ],
+  "ambiguities": [
+    {
+      "id": "AMB-01",
+      "chg_ids": [
+        "CHG-03"
+      ],
+      "question": "Is 'Abandoned' renamed only on screen, or also in the API and stored data?",
+      "why_it_matters": "Renaming the stored/API value is a breaking API change and needs a data migration; a label-only rename keeps the API stable but leaves 'abandoned' visible to API users.",
+      "default_assumption": "The value is renamed to did_not_finish in the API and data, existing rows are migrated, and 'abandoned' is no longer accepted."
+    },
+    {
+      "id": "AMB-02",
+      "chg_ids": [
+        "CHG-02",
+        "CHG-03"
+      ],
+      "question": "Which transitions are allowed from Paused? Can a paused book go straight to Did Not Finish or Finished?",
+      "why_it_matters": "Defines the state-transition test set and what the UI offers on a paused book.",
+      "default_assumption": "Paused -> Reading and Paused -> Did Not Finish are allowed; Paused -> Finished is not (resume first). Only Reading -> Paused enters Paused."
+    },
+    {
+      "id": "AMB-03",
+      "chg_ids": [
+        "CHG-02"
+      ],
+      "question": "Can reading progress be updated while a book is Paused?",
+      "why_it_matters": "Changes the progress rule, which today allows updates only in Reading.",
+      "default_assumption": "No. Progress updates are rejected while Paused; the current page is kept."
+    },
+    {
+      "id": "AMB-04",
+      "chg_ids": [
+        "CHG-04"
+      ],
+      "question": "Do archived books still count in the stats dashboard, reading-goal progress and shelf book counts?",
+      "why_it_matters": "The CR only says archived books leave lists and search. Stats, goal progress and shelf counts read every book today, so archiving a finished book would otherwise still count.",
+      "default_assumption": "Archived books are excluded from stats, goal progress and shelf counts until restored."
+    },
+    {
+      "id": "AMB-05",
+      "chg_ids": [
+        "CHG-04",
+        "CHG-05"
+      ],
+      "question": "Can an archived book still be opened, edited, re-statused or rated by its direct link?",
+      "why_it_matters": "Decides whether the book detail endpoint returns the archived book or 404, and whether edits are allowed.",
+      "default_assumption": "No. An archived book is only reachable through the Archive; normal detail returns 404 until it is restored."
+    },
+    {
+      "id": "AMB-06",
+      "chg_ids": [
+        "CHG-04",
+        "CHG-07"
+      ],
+      "question": "Can an archived book be lent out, and can a lent book be archived?",
+      "why_it_matters": "Interaction between two new features; affects validation rules and the Lent Out shelf.",
+      "default_assumption": "An archived book cannot be lent. A book with an open loan cannot be archived until it is returned."
+    },
+    {
+      "id": "AMB-07",
+      "chg_ids": [
+        "CHG-07"
+      ],
+      "question": "Can one book have more than one open loan at a time?",
+      "why_it_matters": "Physical books can only be in one place; affects validation and the overdue list.",
+      "default_assumption": "At most one open loan per book; a second loan is rejected until the first is returned."
+    },
+    {
+      "id": "AMB-08",
+      "chg_ids": [
+        "CHG-10"
+      ],
+      "question": "Is 'Lent Out' a real shelf readers can edit, or an automatic view? What if a reader already has a shelf called 'Lent Out'?",
+      "why_it_matters": "A real shelf would appear in shelf lists and toggles and collide with user shelf names; an automatic view does not.",
+      "default_assumption": "Lent Out is an automatic, read-only shelf derived from open loans. It cannot be added to or removed from by hand, and the name is reserved for new user shelves."
+    },
+    {
+      "id": "AMB-09",
+      "chg_ids": [
+        "CHG-01"
+      ],
+      "question": "Do the minimum-rating filter and the stats average follow half-star values?",
+      "why_it_matters": "The filter accepts integers 1-5 today; the stats average is rounded to 2 decimals.",
+      "default_assumption": "The filter accepts half-star values 0.5-5.0; the average keeps 2-decimal rounding."
+    },
+    {
+      "id": "AMB-10",
+      "chg_ids": [
+        "CHG-09"
+      ],
+      "question": "Is a loan due today overdue? Which time zone defines 'today'?",
+      "why_it_matters": "Boundary of the overdue rule.",
+      "default_assumption": "Overdue means due date is before today (UTC); a loan due today is not overdue."
+    },
+    {
+      "id": "AMB-11",
+      "chg_ids": [
+        "CHG-11"
+      ],
+      "question": "How is the 0.2 s search target measured?",
+      "why_it_matters": "The baseline measures in-process latency, not end-to-end; the method decides whether the target is met.",
+      "default_assumption": "Same method and dataset as the baseline performance test (500 books, in-process, p95 of 20 searches)."
+    },
+    {
+      "id": "AMB-12",
+      "chg_ids": [
+        "CHG-06"
+      ],
+      "question": "Does the 25-per-page default apply to the library screen as well as the API?",
+      "why_it_matters": "The library screen currently asks for 20 per page explicitly, so an API-only change would not be visible to readers.",
+      "default_assumption": "Yes; both the API default and the library screen use 25."
+    }
+  ]
+}

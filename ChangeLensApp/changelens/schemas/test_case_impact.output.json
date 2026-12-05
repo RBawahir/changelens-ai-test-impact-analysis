@@ -1,0 +1,233 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TestCaseImpact",
+  "type": "object",
+  "properties": {
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "impact_id": {
+            "type": "string",
+            "pattern": "^IMP-T-\\d+$"
+          },
+          "tc_id": {
+            "type": "string",
+            "pattern": "^TC-\\d+$"
+          },
+          "action": {
+            "enum": [
+              "Keep",
+              "Modify",
+              "Re-baseline",
+              "Retire"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "chg_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^CHG-\\d+$"
+            }
+          },
+          "req_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(FR|NFR)-\\d+$"
+            }
+          },
+          "predicted_v10_on_v11": {
+            "enum": [
+              "pass",
+              "fail",
+              "uncertain"
+            ]
+          },
+          "prediction_reason": {
+            "type": "string"
+          },
+          "field_changes": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "preconditions": {
+                "type": "string"
+              },
+              "steps": {
+                "type": "string"
+              },
+              "test_data": {
+                "type": "string"
+              },
+              "expected": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "confidence": {
+            "enum": [
+              "High",
+              "Medium",
+              "Low"
+            ]
+          }
+        },
+        "required": [
+          "impact_id",
+          "tc_id",
+          "action",
+          "reason",
+          "chg_ids",
+          "req_ids",
+          "predicted_v10_on_v11",
+          "prediction_reason",
+          "field_changes",
+          "confidence"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "new_test_cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "new_id": {
+            "type": "string",
+            "pattern": "^NTC-\\d+$"
+          },
+          "impact_id": {
+            "type": "string",
+            "pattern": "^IMP-T-\\d+$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "req_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(FR|NFR)-\\d+$"
+            },
+            "minItems": 1
+          },
+          "chg_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^CHG-\\d+$"
+            },
+            "minItems": 1
+          },
+          "technique": {
+            "enum": [
+              "Boundary value analysis",
+              "Equivalence partitioning",
+              "State transition",
+              "Decision table",
+              "Error guessing",
+              "Negative testing",
+              "Use case",
+              "Performance measurement",
+              "Data migration check"
+            ]
+          },
+          "area": {
+            "enum": [
+              "api",
+              "ui"
+            ]
+          },
+          "type": {
+            "type": "string"
+          },
+          "priority": {
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "preconditions": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "string"
+          },
+          "test_data": {
+            "type": "string"
+          },
+          "expected": {
+            "type": "string"
+          },
+          "amb_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "new_id",
+          "impact_id",
+          "title",
+          "req_ids",
+          "chg_ids",
+          "technique",
+          "area",
+          "type",
+          "priority",
+          "preconditions",
+          "steps",
+          "test_data",
+          "expected",
+          "amb_ids"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "coverage_gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "req_id": {
+            "type": "string",
+            "pattern": "^(FR|NFR)-\\d+$"
+          },
+          "gap": {
+            "type": "string"
+          },
+          "covered_by_new": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "req_id",
+          "gap",
+          "covered_by_new"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "actions",
+    "new_test_cases",
+    "coverage_gaps"
+  ],
+  "additionalProperties": false
+}

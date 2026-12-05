@@ -1,0 +1,559 @@
+{
+ "dependencies": [
+  {
+   "req_id": "FR-01",
+   "reads": [
+    "User.email"
+   ],
+   "writes": [
+    "User.email",
+    "User.password_hash"
+   ],
+   "states": [],
+   "endpoints": [
+    "POST /api/auth/register"
+   ],
+   "rationale": "Creates the account and issues a JWT.",
+   "inferred": false,
+   "confidence": "High"
+  },
+  {
+   "req_id": "FR-02",
+   "reads": [
+    "User.email",
+    "User.password_hash"
+   ],
+   "writes": [],
+   "states": [],
+   "endpoints": [
+    "POST /api/auth/login"
+   ],
+   "rationale": "Checks credentials and issues a JWT.",
+   "inferred": false,
+   "confidence": "High"
+  },
+  {
+   "req_id": "FR-03",
+   "reads": [],
+   "writes": [
+    "Book.*",
+    "Book.status=want_to_read"
+   ],
+   "states": [
+    "want_to_read"
+   ],
+   "endpoints": [
+    "POST /api/books"
+   ],
+   "rationale": "New books start in want_to_read.",
+   "inferred": false,
+   "confidence": "High"
+  },
+  {
+   "req_id": "FR-04",
+   "reads": [
+    "Book.*"
+   ],
+   "writes": [
+    "Book.title",
+    "Book.author",
+    "Book.isbn",
+    "Book.genre",
+    "Book.pages",
+    "Book.published_year",
+    "Book.cover_url"
+   ],
+   "states": [],
+   "endpoints": [
+    "PATCH /api/books/{book_id}"
+   ],
+   "rationale": "Edits descriptive fields; the PRD says rating rules apply to edits but the PATCH body has no rating field.",
+   "inferred": true,
+   "confidence": "Medium"
+  },
+  {
+   "req_id": "FR-05",
+   "reads": [
+    "Book.owner_id"
+   ],
+   "writes": [
+    "Book (row deleted)",
+    "BookShelf (rows deleted)",
+    "Tag (rows deleted)"
+   ],
+   "states": [],
+   "endpoints": [
+    "DELETE /api/books/{book_id}"
+   ],
+   "rationale": "Hard delete cascades to shelf links and tags; GET afterwards returns 404.",
+   "inferred": false,
+   "confidence": "High"
+  },
+  {
+   "req_id": "FR-06",
+   "reads": [
+    "Book.*",
+    "BookShelf.shelf_id",
+    "Tag.label"
+   ],
+   "writes": [],
+   "states": [],
+   "endpoints": [
+    "GET /api/books",
+    "GET /api/books/{book_id}"
+   ],
+   "rationale": "Lists every row owned by the user; there is no notion of hidden or archived rows.",
+   "inferred": true,
+   "confidence": "High"
+  },
+  {
+   "req_id": "FR-07",
+   "reads": [
+    "Book.status",
+    "Book.current_page"
+   ],
+   "writes": [
+    "Book.status",
+    "Book.current_page",
+    "Book.finished_at"
+   ],
+   "states": [
+    "want_to_read",
+    "reading",
+    "finished",
+    "abandoned"
+   ],
+   "endpoints": [
+    "POST /api/books/{book_id}/status"
+   ],
+   "rationale": "Transition graph is hard-coded; finished and abandoned are terminal and set finished_at.",
+   "inferred": false,
+   "confidence": "High"
+  },
+  {
+   "req_id": "FR-08",
+   "reads": [
+    "Book.status",
+    "Book.pages"
+   ],
+   "writes": [
+    "Book.current_page",
+    "Book.percent_complete"
+   ],
+   "states": [
+    "reading"
+   ],
+   "endpoints": [
+    "POST /api/books/{book_id}/progress"
+   ],
+   "rationale": "Progress is accepted only in reading.",
+   "inferred": false,
+   "confidence": "High"
+  },
+  {
+   "req_id": "FR-09",
+   "reads": [
+    "Book.status"
+   ],
+   "writes": [
+    "Book.rating"
+   ],
+   "states": [
+    "finished",
+    "abandoned"
+   ],
+   "endpoints": [
+    "POST /api/books/{book_id}/rating"
+   ],
+   "rationale": "Rating is an integer 1-5 stored in an Integer column; allowed only in terminal states.",
+   "inferred": false,
+   "confidence": "High"
+  },
+  {
+   "req_id": "FR-10",
+   "reads": [
+    "Book.status"
+   ],
+   "writes": [
+    "Book.review"
+   ],
+   "states": [
+    "finished",
+    "abandoned"
+   ],
+   "endpoints": [
+    "POST /api/books/{book_id}/rating"
+   ],
+   "rationale": "Review shares the rating endpoint and its terminal-state rule.",
+   "inferred": false,
+   "confidence": "High"
+  },
+  {
+   "req_id": "FR-11",
+   "reads": [
+    "Shelf.name",
+    "BookShelf"
+   ],
+   "writes": [
+    "Shelf"
+   ],
+   "states": [],
+   "endpoints": [
+    "POST /api/shelves",
+    "GET /api/shelves",
+    "DELETE /api/shelves/{shelf_id}"
+   ],
+   "rationale": "Shelf list shows book_count = count of BookShelf rows, including any book regardless of state.",
+   "inferred": true,
+   "confidence": "High"
+  },
+  {
+   "req_id": "FR-12",
+   "reads": [
+    "Book.owner_id",
+    "Shelf.owner_id"
+   ],
+   "writes": [
+    "BookShelf"
+   ],
+   "states": [],
+   "endpoints": [
+    "POST /api/books/{book_id}/shelves/{shelf_id}",
+    "DELETE /api/books/{book_id}/shelves/{shelf_id}"
+   ],
+   "rationale": "All shelves are user-managed; there is no system shelf.",
+   "inferred": true,
+   "confidence": "High"
+  },
+  {
+   "req_id": "FR-13",
+   "reads": [
+    "Tag.label"
+   ],
+   "writes": [
+    "Tag"
+   ],
+   "states": [],
+   "endpoints": [
+    "PUT /api/books/{book_id}/tags"
+   ],
+   "rationale": "Tags are rows linked to the book and cascade on delete.",
+   "inferred": false,
+   "confidence": "High"
+  },
+  {
+   "req_id": "FR-14",
+   "reads": [
+    "Book.title",
+    "Book.author",
+    "Book.isbn"
+   ],
+   "writes": [],
+   "states": [],
+   "endpoints": [
+    "GET /api/books"
+   ],
+   "rationale": "ILIKE search over all of the user's books; latency is bounded by NFR-02.",
+   "inferred": true,
+   "confidence": "High"
+  },
+  {
+   "req_id": "FR-15",
+   "reads": [
+    "Book.status",
+    "Book.genre",
+    "BookShelf.shelf_id",
+    "Book.rating"
+   ],
+   "writes": [],
+   "states": [
+    "want_to_read",
+    "reading",
+    "finished",
+    "abandoned"
+   ],
+   "endpoints": [
+    "GET /api/books"
+   ],
+   "rationale": "status filter is validated against the ReadingStatus enum; min_rating is an integer 1-5.",
+   "inferred": true,
+   "confidence": "High"
+  },
+  {
+   "req_id": "FR-16",
+   "reads": [
+    "Book.*"
+   ],
+   "writes": [],
+   "states": [],
+   "endpoints": [
+    "GET /api/books"
+   ],
+   "rationale": "page_size default 20 and max 100 come from config; the Library UI also hard-codes page_size 20.",
+   "inferred": true,
+   "confidence": "High"
+  },
+  {
+   "req_id": "FR-17",
+   "reads": [
+    "Book.status",
+    "Book.finished_at",
+    "ReadingGoal.target_books"
+   ],
+   "writes": [
+    "ReadingGoal"
+   ],
+   "states": [
+    "finished"
+   ],
+   "endpoints": [
+    "PUT /api/goals",
+    "GET /api/goals/{year}"
+   ],
+   "rationale": "books_read counts every owned book with status finished and finished_at in the year; nothing excludes hidden books.",
+   "inferred": true,
+   "confidence": "High"
+  },
+  {
+   "req_id": "FR-18",
+   "reads": [
+    "Book.status",
+    "Book.finished_at",
+    "Book.pages",
+    "Book.rating"
+   ],
+   "writes": [],
+   "states": [
+    "want_to_read",
+    "reading",
+    "finished",
+    "abandoned"
+   ],
+   "endpoints": [
+    "GET /api/stats"
+   ],
+   "rationale": "Stats loop over all owned books; status_breakdown keys are the raw enum values present.",
+   "inferred": true,
+   "confidence": "High"
+  },
+  {
+   "req_id": "NFR-01",
+   "reads": [
+    "User",
+    "Book.owner_id",
+    "Shelf.owner_id"
+   ],
+   "writes": [],
+   "states": [],
+   "endpoints": [
+    "(all authenticated endpoints)"
+   ],
+   "rationale": "Every endpoint must enforce JWT and owner-scoped 404; applies to any new endpoint.",
+   "inferred": true,
+   "confidence": "High"
+  },
+  {
+   "req_id": "NFR-02",
+   "reads": [
+    "Book.title",
+    "Book.author",
+    "Book.isbn"
+   ],
+   "writes": [],
+   "states": [],
+   "endpoints": [
+    "GET /api/books"
+   ],
+   "rationale": "300 ms p95 at 500 books, measured in-process.",
+   "inferred": false,
+   "confidence": "High"
+  },
+  {
+   "req_id": "NFR-03",
+   "reads": [],
+   "writes": [],
+   "states": [],
+   "endpoints": [
+    "(all endpoints)"
+   ],
+   "rationale": "Error shape {code, message, details}; applies to any new endpoint.",
+   "inferred": true,
+   "confidence": "High"
+  },
+  {
+   "req_id": "NFR-04",
+   "reads": [
+    "(seed dataset)"
+   ],
+   "writes": [
+    "(all tables)"
+   ],
+   "states": [],
+   "endpoints": [
+    "POST /api/dev/reset-seed"
+   ],
+   "rationale": "Fixed seed: priya has 5 books (one per status incl. abandoned, 2 finished this year, ratings 5,5,2), sam has 1.",
+   "inferred": false,
+   "confidence": "High"
+  },
+  {
+   "req_id": "NFR-05",
+   "reads": [
+    "Book.isbn",
+    "Book.rating"
+   ],
+   "writes": [],
+   "states": [],
+   "endpoints": [
+    "POST /api/books",
+    "POST /api/books/{book_id}/rating",
+    "GET /api/books",
+    "PUT /api/goals"
+   ],
+   "rationale": "Rating strictly integer 1-5; decimals rejected.",
+   "inferred": false,
+   "confidence": "High"
+  },
+  {
+   "req_id": "NFR-06",
+   "reads": [],
+   "writes": [],
+   "states": [],
+   "endpoints": [
+    "GET /health"
+   ],
+   "rationale": "Unauthenticated liveness.",
+   "inferred": false,
+   "confidence": "High"
+  }
+ ],
+ "tc_dependencies": [
+  {
+   "tc_id": "TC-012",
+   "depends_on": [
+    "enum value 'abandoned'",
+    "transition reading->abandoned"
+   ],
+   "note": "Asserts a 200 for status=abandoned."
+  },
+  {
+   "tc_id": "TC-027",
+   "depends_on": [
+    "default page_size=20"
+   ],
+   "note": "Asserts page_size == 20 on a request without page_size."
+  },
+  {
+   "tc_id": "TC-030",
+   "depends_on": [
+    "seed data",
+    "status_breakdown keys",
+    "enum value 'abandoned'"
+   ],
+   "note": "Asserts the exact dict {finished:2, reading:1, want_to_read:1, abandoned:1}."
+  },
+  {
+   "tc_id": "TC-011",
+   "depends_on": [
+    "seed data counts (5 and 1)"
+   ],
+   "note": "Count-based; sensitive to seed changes and to hidden rows."
+  },
+  {
+   "tc_id": "TC-036",
+   "depends_on": [
+    "seed data counts (5 and 1)"
+   ],
+   "note": "Count-based; sensitive to seed changes."
+  },
+  {
+   "tc_id": "TC-028",
+   "depends_on": [
+    "seed data: 2 finished this year"
+   ],
+   "note": "books_read == 2, percent 20."
+  },
+  {
+   "tc_id": "TC-042",
+   "depends_on": [
+    "seed data",
+    "status badge text 'finished'"
+   ],
+   "note": "Asserts raw enum text in the UI badge."
+  },
+  {
+   "tc_id": "TC-045",
+   "depends_on": [
+    "status label 'finished' in book-detail-status",
+    "rating input accepts 4"
+   ],
+   "note": "Asserts raw enum text."
+  },
+  {
+   "tc_id": "TC-043",
+   "depends_on": [
+    "testid status-to-abandoned"
+   ],
+   "note": "Asserts absence of an abandoned button on a want_to_read book."
+  },
+  {
+   "tc_id": "TC-049",
+   "depends_on": [
+    "status filter option values",
+    "seed data: 2 finished"
+   ],
+   "note": "Selects option value 'finished'."
+  },
+  {
+   "tc_id": "TC-050",
+   "depends_on": [
+    "UI page size 20",
+    "20 filler books + 5 seeded = 25 books"
+   ],
+   "note": "Needs more than one page; exactly 25 books gives 2 pages only while page size is 20."
+  },
+  {
+   "tc_id": "TC-046",
+   "depends_on": [
+    "shelf toggle list on book detail ('last' toggle)",
+    "shelf list text '(1 books)'"
+   ],
+   "note": "Clicks the last shelf toggle; a system shelf added to the list would change which toggle is last."
+  },
+  {
+   "tc_id": "TC-052",
+   "depends_on": [
+    "seed ratings",
+    "average rating rendered as '5'"
+   ],
+   "note": "Display format of average rating."
+  },
+  {
+   "tc_id": "TC-053",
+   "depends_on": [
+    "300 ms threshold"
+   ],
+   "note": "Latency budget asserted in-process."
+  },
+  {
+   "tc_id": "TC-009",
+   "depends_on": [
+    "hard delete: GET after DELETE returns 404"
+   ],
+   "note": "Verifies permanent deletion."
+  },
+  {
+   "tc_id": "TC-041",
+   "depends_on": [
+    "delete button navigates to library",
+    "row disappears"
+   ],
+   "note": "UI delete flow."
+  }
+ ],
+ "notes": [
+  "Status values are rendered raw in the UI (badges, buttons 'Mark as <status>', filter options); any rename of a status is user-visible everywhere.",
+  "Stats, goal progress and shelf book counts aggregate over every owned book; there is no concept of hidden books.",
+  "Rating is an Integer column and an integer API field; a fractional rating needs a schema and storage change."
+ ]
+}

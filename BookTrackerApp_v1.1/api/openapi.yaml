@@ -1,0 +1,1553 @@
+openapi: 3.1.0
+info:
+  title: Books Tracker API
+  description: 'Single-user reading tracker: books, status/progress, ratings, shelves/tags,
+    yearly goal, stats.'
+  version: 1.1.0
+paths:
+  /health:
+    get:
+      tags:
+      - health
+      summary: Health
+      operationId: health_health_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+      x-fr-ids:
+      - NFR-06
+  /api/auth/register:
+    post:
+      tags:
+      - auth
+      summary: Register
+      operationId: register_api_auth_register_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      x-fr-ids:
+      - FR-01
+  /api/auth/login:
+    post:
+      tags:
+      - auth
+      summary: Login
+      operationId: login_api_auth_login_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      x-fr-ids:
+      - FR-02
+  /api/books:
+    post:
+      tags:
+      - books
+      summary: Create Book
+      operationId: create_book_api_books_post
+      parameters:
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      x-fr-ids:
+      - FR-03
+    get:
+      tags:
+      - books
+      summary: List Books
+      operationId: list_books_api_books_get
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Q
+      - name: status
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - $ref: '#/components/schemas/ReadingStatus'
+          - type: 'null'
+          title: Status
+      - name: genre
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Genre
+      - name: shelf_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Shelf Id
+      - name: min_rating
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: number
+            maximum: 5.0
+            minimum: 0.5
+          - type: 'null'
+          title: Min Rating
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          default: date_added
+          title: Sort
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+          title: Page
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 25
+          title: Page Size
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedBooks'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      x-fr-ids:
+      - FR-06
+      - FR-14
+      - FR-15
+      - FR-16
+  /api/books/archive:
+    get:
+      tags:
+      - books
+      summary: List Archived
+      description: 'CR-001 CHG-05 (proposed FR-19): the caller''s archived books.'
+      operationId: list_archived_api_books_archive_get
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+          title: Page
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 25
+          title: Page Size
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedBooks'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      x-fr-ids:
+      - FR-19
+  /api/books/{book_id}:
+    get:
+      tags:
+      - books
+      summary: Get Book
+      operationId: get_book_api_books__book_id__get
+      parameters:
+      - name: book_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Book Id
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      x-fr-ids:
+      - FR-06
+    patch:
+      tags:
+      - books
+      summary: Update Book
+      operationId: update_book_api_books__book_id__patch
+      parameters:
+      - name: book_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Book Id
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      x-fr-ids:
+      - FR-04
+    delete:
+      tags:
+      - books
+      summary: Delete Book
+      description: 'CR-001 CHG-04: deleting archives the book (restorable); nothing
+        is removed.'
+      operationId: delete_book_api_books__book_id__delete
+      parameters:
+      - name: book_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Book Id
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      x-fr-ids:
+      - FR-05
+  /api/books/{book_id}/restore:
+    post:
+      tags:
+      - books
+      summary: Restore Book
+      description: CR-001 CHG-05 (proposed FR-19).
+      operationId: restore_book_api_books__book_id__restore_post
+      parameters:
+      - name: book_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Book Id
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      x-fr-ids:
+      - FR-19
+  /api/books/{book_id}/loans:
+    post:
+      tags:
+      - books
+      summary: Create Loan
+      description: CR-001 CHG-07 (proposed FR-20). Archived books are not found (AMB-06);
+        one open loan per book (AMB-07).
+      operationId: create_loan_api_books__book_id__loans_post
+      parameters:
+      - name: book_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Book Id
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoanCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoanOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      x-fr-ids:
+      - FR-20
+  /api/books/{book_id}/status:
+    post:
+      tags:
+      - books
+      summary: Change Status
+      operationId: change_status_api_books__book_id__status_post
+      parameters:
+      - name: book_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Book Id
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StatusUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      x-fr-ids:
+      - FR-07
+  /api/books/{book_id}/progress:
+    post:
+      tags:
+      - books
+      summary: Update Progress
+      operationId: update_progress_api_books__book_id__progress_post
+      parameters:
+      - name: book_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Book Id
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProgressUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      x-fr-ids:
+      - FR-08
+  /api/books/{book_id}/rating:
+    post:
+      tags:
+      - books
+      summary: Set Rating
+      operationId: set_rating_api_books__book_id__rating_post
+      parameters:
+      - name: book_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Book Id
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RatingReviewUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      x-fr-ids:
+      - FR-09
+      - FR-10
+  /api/books/{book_id}/shelves/{shelf_id}:
+    post:
+      tags:
+      - books
+      summary: Add To Shelf
+      operationId: add_to_shelf_api_books__book_id__shelves__shelf_id__post
+      parameters:
+      - name: book_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Book Id
+      - name: shelf_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Shelf Id
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      x-fr-ids:
+      - FR-12
+    delete:
+      tags:
+      - books
+      summary: Remove From Shelf
+      operationId: remove_from_shelf_api_books__book_id__shelves__shelf_id__delete
+      parameters:
+      - name: book_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Book Id
+      - name: shelf_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Shelf Id
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      x-fr-ids:
+      - FR-12
+  /api/books/{book_id}/tags:
+    put:
+      tags:
+      - books
+      summary: Set Tags
+      operationId: set_tags_api_books__book_id__tags_put
+      parameters:
+      - name: book_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Book Id
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TagsUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      x-fr-ids:
+      - FR-13
+  /api/shelves:
+    post:
+      tags:
+      - shelves
+      summary: Create Shelf
+      operationId: create_shelf_api_shelves_post
+      parameters:
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShelfCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShelfOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      x-fr-ids:
+      - FR-11
+    get:
+      tags:
+      - shelves
+      summary: List Shelves
+      operationId: list_shelves_api_shelves_get
+      parameters:
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ShelfOut'
+                title: Response List Shelves Api Shelves Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      x-fr-ids:
+      - FR-11
+  /api/shelves/lent-out:
+    get:
+      tags:
+      - shelves
+      summary: Lent Out Shelf
+      description: 'CR-001 CHG-10 (proposed FR-23): automatic, read-only shelf of
+        books with an open loan.'
+      operationId: lent_out_shelf_api_shelves_lent_out_get
+      parameters:
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BookOut'
+                title: Response Lent Out Shelf Api Shelves Lent Out Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      x-fr-ids:
+      - FR-23
+  /api/shelves/{shelf_id}:
+    delete:
+      tags:
+      - shelves
+      summary: Delete Shelf
+      operationId: delete_shelf_api_shelves__shelf_id__delete
+      parameters:
+      - name: shelf_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Shelf Id
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      x-fr-ids:
+      - FR-11
+  /api/loans:
+    get:
+      tags:
+      - loans
+      summary: List Loans
+      operationId: list_loans_api_loans_get
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          enum:
+          - all
+          - open
+          - returned
+          - overdue
+          type: string
+          default: all
+          title: Status
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LoanOut'
+                title: Response List Loans Api Loans Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      x-fr-ids:
+      - FR-20
+      - FR-22
+  /api/loans/{loan_id}/return:
+    post:
+      tags:
+      - loans
+      summary: Return Loan
+      operationId: return_loan_api_loans__loan_id__return_post
+      parameters:
+      - name: loan_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Loan Id
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoanOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      x-fr-ids:
+      - FR-21
+  /api/goals:
+    put:
+      tags:
+      - goals
+      summary: Set Goal
+      operationId: set_goal_api_goals_put
+      parameters:
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoalCreate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoalProgressOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      x-fr-ids:
+      - FR-17
+  /api/goals/{year}:
+    get:
+      tags:
+      - goals
+      summary: Get Goal Progress
+      operationId: get_goal_progress_api_goals__year__get
+      parameters:
+      - name: year
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Year
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoalProgressOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      x-fr-ids:
+      - FR-17
+  /api/stats:
+    get:
+      tags:
+      - stats
+      summary: Get Stats
+      operationId: get_stats_api_stats_get
+      parameters:
+      - name: year
+        in: query
+        required: false
+        schema:
+          type: integer
+          title: Year
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatsOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      x-fr-ids:
+      - FR-18
+  /api/dev/reset-seed:
+    post:
+      tags:
+      - dev
+      summary: Reset Seed
+      operationId: reset_seed_api_dev_reset_seed_post
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+      x-fr-ids:
+      - NFR-04
+components:
+  schemas:
+    BookCreate:
+      properties:
+        title:
+          type: string
+          title: Title
+        author:
+          type: string
+          title: Author
+        isbn:
+          type: string
+          title: Isbn
+        genre:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Genre
+        pages:
+          anyOf:
+          - type: integer
+            exclusiveMinimum: 0.0
+          - type: 'null'
+          title: Pages
+        published_year:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Published Year
+        cover_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cover Url
+      type: object
+      required:
+      - title
+      - author
+      - isbn
+      title: BookCreate
+    BookOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        title:
+          type: string
+          title: Title
+        author:
+          type: string
+          title: Author
+        isbn:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Isbn
+        genre:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Genre
+        pages:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Pages
+        published_year:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Published Year
+        cover_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cover Url
+        status:
+          $ref: '#/components/schemas/ReadingStatus'
+        current_page:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Current Page
+        percent_complete:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Percent Complete
+        rating:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Rating
+        review:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Review
+        finished_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Finished At
+        archived_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Archived At
+        current_loan:
+          anyOf:
+          - $ref: '#/components/schemas/LoanOut'
+          - type: 'null'
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        updated_at:
+          type: string
+          format: date-time
+          title: Updated At
+        shelf_ids:
+          items:
+            type: integer
+          type: array
+          title: Shelf Ids
+          default: []
+        tags:
+          items:
+            type: string
+          type: array
+          title: Tags
+          default: []
+      type: object
+      required:
+      - id
+      - title
+      - author
+      - isbn
+      - genre
+      - pages
+      - published_year
+      - cover_url
+      - status
+      - current_page
+      - percent_complete
+      - rating
+      - review
+      - finished_at
+      - created_at
+      - updated_at
+      title: BookOut
+    BookUpdate:
+      properties:
+        title:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Title
+        author:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Author
+        isbn:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Isbn
+        genre:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Genre
+        pages:
+          anyOf:
+          - type: integer
+            exclusiveMinimum: 0.0
+          - type: 'null'
+          title: Pages
+        published_year:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Published Year
+        cover_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cover Url
+      type: object
+      title: BookUpdate
+    GoalCreate:
+      properties:
+        year:
+          type: integer
+          title: Year
+        target_books:
+          type: integer
+          maximum: 1000.0
+          exclusiveMinimum: 0.0
+          title: Target Books
+      type: object
+      required:
+      - year
+      - target_books
+      title: GoalCreate
+    GoalProgressOut:
+      properties:
+        year:
+          type: integer
+          title: Year
+        goal_set:
+          type: boolean
+          title: Goal Set
+        target_books:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Target Books
+        books_read:
+          type: integer
+          title: Books Read
+          default: 0
+        percent_complete:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Percent Complete
+      type: object
+      required:
+      - year
+      - goal_set
+      title: GoalProgressOut
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    LoanCreate:
+      properties:
+        borrower_name:
+          type: string
+          maxLength: 100
+          minLength: 1
+          title: Borrower Name
+        lent_on:
+          type: string
+          format: date
+          title: Lent On
+        due_on:
+          type: string
+          format: date
+          title: Due On
+      type: object
+      required:
+      - borrower_name
+      - lent_on
+      - due_on
+      title: LoanCreate
+    LoanOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        book_id:
+          type: integer
+          title: Book Id
+        book_title:
+          type: string
+          title: Book Title
+          default: ''
+        borrower_name:
+          type: string
+          title: Borrower Name
+        lent_on:
+          type: string
+          format: date
+          title: Lent On
+        due_on:
+          type: string
+          format: date
+          title: Due On
+        returned_on:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Returned On
+        overdue:
+          type: boolean
+          title: Overdue
+          default: false
+      type: object
+      required:
+      - id
+      - book_id
+      - borrower_name
+      - lent_on
+      - due_on
+      - returned_on
+      title: LoanOut
+    LoginRequest:
+      properties:
+        email:
+          type: string
+          format: email
+          title: Email
+        password:
+          type: string
+          title: Password
+      type: object
+      required:
+      - email
+      - password
+      title: LoginRequest
+    PaginatedBooks:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/BookOut'
+          type: array
+          title: Items
+        total_count:
+          type: integer
+          title: Total Count
+        page:
+          type: integer
+          title: Page
+        page_size:
+          type: integer
+          title: Page Size
+        total_pages:
+          type: integer
+          title: Total Pages
+      type: object
+      required:
+      - items
+      - total_count
+      - page
+      - page_size
+      - total_pages
+      title: PaginatedBooks
+    ProgressUpdate:
+      properties:
+        current_page:
+          type: integer
+          minimum: 0.0
+          title: Current Page
+      type: object
+      required:
+      - current_page
+      title: ProgressUpdate
+    RatingReviewUpdate:
+      properties:
+        rating:
+          anyOf:
+          - type: number
+            maximum: 5.0
+            minimum: 0.5
+          - type: 'null'
+          title: Rating
+        review:
+          anyOf:
+          - type: string
+            maxLength: 2000
+          - type: 'null'
+          title: Review
+      type: object
+      title: RatingReviewUpdate
+    ReadingStatus:
+      type: string
+      enum:
+      - want_to_read
+      - reading
+      - paused
+      - finished
+      - did_not_finish
+      title: ReadingStatus
+    RegisterRequest:
+      properties:
+        email:
+          type: string
+          format: email
+          title: Email
+        password:
+          type: string
+          title: Password
+      type: object
+      required:
+      - email
+      - password
+      title: RegisterRequest
+    ShelfCreate:
+      properties:
+        name:
+          type: string
+          maxLength: 50
+          title: Name
+      type: object
+      required:
+      - name
+      title: ShelfCreate
+    ShelfOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        name:
+          type: string
+          title: Name
+        book_count:
+          type: integer
+          title: Book Count
+          default: 0
+      type: object
+      required:
+      - id
+      - name
+      title: ShelfOut
+    StatsOut:
+      properties:
+        year:
+          type: integer
+          title: Year
+        books_finished:
+          type: integer
+          title: Books Finished
+        pages_read:
+          type: integer
+          title: Pages Read
+        average_rating:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Average Rating
+        status_breakdown:
+          additionalProperties:
+            type: integer
+          type: object
+          title: Status Breakdown
+      type: object
+      required:
+      - year
+      - books_finished
+      - pages_read
+      - average_rating
+      - status_breakdown
+      title: StatsOut
+    StatusUpdate:
+      properties:
+        status:
+          $ref: '#/components/schemas/ReadingStatus'
+      type: object
+      required:
+      - status
+      title: StatusUpdate
+    TagsUpdate:
+      properties:
+        tags:
+          items:
+            type: string
+          type: array
+          title: Tags
+      type: object
+      required:
+      - tags
+      title: TagsUpdate
+    TokenResponse:
+      properties:
+        access_token:
+          type: string
+          title: Access Token
+        token_type:
+          type: string
+          title: Token Type
+          default: bearer
+      type: object
+      required:
+      - access_token
+      title: TokenResponse
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+servers:
+- url: http://localhost:8000
+  description: Local development

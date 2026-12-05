@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Node
+node_modules/
+dist/
+
+# Local data, never publish
+ChangeLensApp/data/
+ChangeLensApp/runs/
+ChangeLensApp/.env
+*.db
+*.db-journal
+*.log
+.env.local
+
+# OS / editor
+.DS_Store
+Thumbs.db

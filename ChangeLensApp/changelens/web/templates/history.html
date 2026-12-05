@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Run history · ChangeLens{% endblock %}
+{% block content %}
+<h1>Run history</h1>
+{% if not runs %}<p class="muted">No runs yet. <a href="/">Start one</a>.</p>{% else %}
+<table data-testid="history-table"><tr><th>Run</th><th>Name</th><th>Created (UTC)</th><th>Status</th><th>Provider / model</th><th>Tokens</th></tr>
+{% for r in runs %}<tr><td><a href="/runs/{{ r.run_id }}" class="mono">{{ r.run_id }}</a></td><td>{{ r.name }}</td><td>{{ r.created_at }}</td>
+<td><span class="pill s-{{ r.status.split('_')[0] }}">{{ r.status.replace('_', ' ') }}</span></td>
+<td>{{ r.provider }}{% if r.provider == 'demo' %} <span class="pill s-awaiting">DEMO</span>{% else %} / {{ r.model }}{% endif %}</td><td>{{ r.usage.total_tokens or 0 }}</td></tr>{% endfor %}
+</table>{% endif %}
+{% endblock %}

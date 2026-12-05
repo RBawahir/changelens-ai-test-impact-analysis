@@ -1,0 +1,2110 @@
+{
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/health",
+      "operation_id": "health_health_get",
+      "summary": "Health",
+      "req_ids": [
+        "NFR-06"
+      ],
+      "params": [],
+      "request_schema": null,
+      "response_schema": null,
+      "status_codes": [
+        "200"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/register",
+      "operation_id": "register_api_auth_register_post",
+      "summary": "Register",
+      "req_ids": [
+        "FR-01"
+      ],
+      "params": [],
+      "request_schema": "RegisterRequest",
+      "response_schema": "TokenResponse",
+      "status_codes": [
+        "201",
+        "422"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "operation_id": "login_api_auth_login_post",
+      "summary": "Login",
+      "req_ids": [
+        "FR-02"
+      ],
+      "params": [],
+      "request_schema": "LoginRequest",
+      "response_schema": "TokenResponse",
+      "status_codes": [
+        "200",
+        "422"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/books",
+      "operation_id": "list_books_api_books_get",
+      "summary": "List Books",
+      "req_ids": [
+        "FR-06",
+        "FR-14",
+        "FR-15",
+        "FR-16"
+      ],
+      "params": [
+        {
+          "name": "q",
+          "in": "query",
+          "required": false,
+          "type": "string|null",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        },
+        {
+          "name": "status",
+          "in": "query",
+          "required": false,
+          "type": "ReadingStatus|null",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        },
+        {
+          "name": "genre",
+          "in": "query",
+          "required": false,
+          "type": "string|null",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        },
+        {
+          "name": "shelf_id",
+          "in": "query",
+          "required": false,
+          "type": "integer|null",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        },
+        {
+          "name": "min_rating",
+          "in": "query",
+          "required": false,
+          "type": "integer|null",
+          "default": null,
+          "enum": null,
+          "constraints": {
+            "minimum": 1,
+            "maximum": 5
+          }
+        },
+        {
+          "name": "sort",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "default": "date_added",
+          "enum": null,
+          "constraints": {}
+        },
+        {
+          "name": "page",
+          "in": "query",
+          "required": false,
+          "type": "integer",
+          "default": 1,
+          "enum": null,
+          "constraints": {
+            "minimum": 1
+          }
+        },
+        {
+          "name": "page_size",
+          "in": "query",
+          "required": false,
+          "type": "integer",
+          "default": 20,
+          "enum": null,
+          "constraints": {
+            "minimum": 1
+          }
+        },
+        {
+          "name": "authorization",
+          "in": "header",
+          "required": false,
+          "type": "string|null",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        }
+      ],
+      "request_schema": null,
+      "response_schema": "PaginatedBooks",
+      "status_codes": [
+        "200",
+        "422"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/books",
+      "operation_id": "create_book_api_books_post",
+      "summary": "Create Book",
+      "req_ids": [
+        "FR-03"
+      ],
+      "params": [
+        {
+          "name": "authorization",
+          "in": "header",
+          "required": false,
+          "type": "string|null",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        }
+      ],
+      "request_schema": "BookCreate",
+      "response_schema": "BookOut",
+      "status_codes": [
+        "201",
+        "422"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/books/{book_id}",
+      "operation_id": "get_book_api_books__book_id__get",
+      "summary": "Get Book",
+      "req_ids": [
+        "FR-06"
+      ],
+      "params": [
+        {
+          "name": "book_id",
+          "in": "path",
+          "required": true,
+          "type": "integer",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        },
+        {
+          "name": "authorization",
+          "in": "header",
+          "required": false,
+          "type": "string|null",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        }
+      ],
+      "request_schema": null,
+      "response_schema": "BookOut",
+      "status_codes": [
+        "200",
+        "422"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/books/{book_id}",
+      "operation_id": "update_book_api_books__book_id__patch",
+      "summary": "Update Book",
+      "req_ids": [
+        "FR-04"
+      ],
+      "params": [
+        {
+          "name": "book_id",
+          "in": "path",
+          "required": true,
+          "type": "integer",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        },
+        {
+          "name": "authorization",
+          "in": "header",
+          "required": false,
+          "type": "string|null",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        }
+      ],
+      "request_schema": "BookUpdate",
+      "response_schema": "BookOut",
+      "status_codes": [
+        "200",
+        "422"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/books/{book_id}",
+      "operation_id": "delete_book_api_books__book_id__delete",
+      "summary": "Delete Book",
+      "req_ids": [
+        "FR-05"
+      ],
+      "params": [
+        {
+          "name": "book_id",
+          "in": "path",
+          "required": true,
+          "type": "integer",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        },
+        {
+          "name": "authorization",
+          "in": "header",
+          "required": false,
+          "type": "string|null",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        }
+      ],
+      "request_schema": null,
+      "response_schema": null,
+      "status_codes": [
+        "204",
+        "422"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/books/{book_id}/status",
+      "operation_id": "change_status_api_books__book_id__status_post",
+      "summary": "Change Status",
+      "req_ids": [
+        "FR-07"
+      ],
+      "params": [
+        {
+          "name": "book_id",
+          "in": "path",
+          "required": true,
+          "type": "integer",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        },
+        {
+          "name": "authorization",
+          "in": "header",
+          "required": false,
+          "type": "string|null",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        }
+      ],
+      "request_schema": "StatusUpdate",
+      "response_schema": "BookOut",
+      "status_codes": [
+        "200",
+        "422"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/books/{book_id}/progress",
+      "operation_id": "update_progress_api_books__book_id__progress_post",
+      "summary": "Update Progress",
+      "req_ids": [
+        "FR-08"
+      ],
+      "params": [
+        {
+          "name": "book_id",
+          "in": "path",
+          "required": true,
+          "type": "integer",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        },
+        {
+          "name": "authorization",
+          "in": "header",
+          "required": false,
+          "type": "string|null",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        }
+      ],
+      "request_schema": "ProgressUpdate",
+      "response_schema": "BookOut",
+      "status_codes": [
+        "200",
+        "422"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/books/{book_id}/rating",
+      "operation_id": "set_rating_api_books__book_id__rating_post",
+      "summary": "Set Rating",
+      "req_ids": [
+        "FR-09",
+        "FR-10"
+      ],
+      "params": [
+        {
+          "name": "book_id",
+          "in": "path",
+          "required": true,
+          "type": "integer",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        },
+        {
+          "name": "authorization",
+          "in": "header",
+          "required": false,
+          "type": "string|null",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        }
+      ],
+      "request_schema": "RatingReviewUpdate",
+      "response_schema": "BookOut",
+      "status_codes": [
+        "200",
+        "422"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/books/{book_id}/shelves/{shelf_id}",
+      "operation_id": "add_to_shelf_api_books__book_id__shelves__shelf_id__post",
+      "summary": "Add To Shelf",
+      "req_ids": [
+        "FR-12"
+      ],
+      "params": [
+        {
+          "name": "book_id",
+          "in": "path",
+          "required": true,
+          "type": "integer",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        },
+        {
+          "name": "shelf_id",
+          "in": "path",
+          "required": true,
+          "type": "integer",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        },
+        {
+          "name": "authorization",
+          "in": "header",
+          "required": false,
+          "type": "string|null",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        }
+      ],
+      "request_schema": null,
+      "response_schema": "BookOut",
+      "status_codes": [
+        "200",
+        "422"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/books/{book_id}/shelves/{shelf_id}",
+      "operation_id": "remove_from_shelf_api_books__book_id__shelves__shelf_id__delete",
+      "summary": "Remove From Shelf",
+      "req_ids": [
+        "FR-12"
+      ],
+      "params": [
+        {
+          "name": "book_id",
+          "in": "path",
+          "required": true,
+          "type": "integer",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        },
+        {
+          "name": "shelf_id",
+          "in": "path",
+          "required": true,
+          "type": "integer",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        },
+        {
+          "name": "authorization",
+          "in": "header",
+          "required": false,
+          "type": "string|null",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        }
+      ],
+      "request_schema": null,
+      "response_schema": "BookOut",
+      "status_codes": [
+        "200",
+        "422"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/books/{book_id}/tags",
+      "operation_id": "set_tags_api_books__book_id__tags_put",
+      "summary": "Set Tags",
+      "req_ids": [
+        "FR-13"
+      ],
+      "params": [
+        {
+          "name": "book_id",
+          "in": "path",
+          "required": true,
+          "type": "integer",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        },
+        {
+          "name": "authorization",
+          "in": "header",
+          "required": false,
+          "type": "string|null",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        }
+      ],
+      "request_schema": "TagsUpdate",
+      "response_schema": "BookOut",
+      "status_codes": [
+        "200",
+        "422"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/shelves",
+      "operation_id": "list_shelves_api_shelves_get",
+      "summary": "List Shelves",
+      "req_ids": [
+        "FR-11"
+      ],
+      "params": [
+        {
+          "name": "authorization",
+          "in": "header",
+          "required": false,
+          "type": "string|null",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        }
+      ],
+      "request_schema": null,
+      "response_schema": "ShelfOut[]",
+      "status_codes": [
+        "200",
+        "422"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/shelves",
+      "operation_id": "create_shelf_api_shelves_post",
+      "summary": "Create Shelf",
+      "req_ids": [
+        "FR-11"
+      ],
+      "params": [
+        {
+          "name": "authorization",
+          "in": "header",
+          "required": false,
+          "type": "string|null",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        }
+      ],
+      "request_schema": "ShelfCreate",
+      "response_schema": "ShelfOut",
+      "status_codes": [
+        "201",
+        "422"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/shelves/{shelf_id}",
+      "operation_id": "delete_shelf_api_shelves__shelf_id__delete",
+      "summary": "Delete Shelf",
+      "req_ids": [
+        "FR-11"
+      ],
+      "params": [
+        {
+          "name": "shelf_id",
+          "in": "path",
+          "required": true,
+          "type": "integer",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        },
+        {
+          "name": "authorization",
+          "in": "header",
+          "required": false,
+          "type": "string|null",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        }
+      ],
+      "request_schema": null,
+      "response_schema": null,
+      "status_codes": [
+        "204",
+        "422"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/goals",
+      "operation_id": "set_goal_api_goals_put",
+      "summary": "Set Goal",
+      "req_ids": [
+        "FR-17"
+      ],
+      "params": [
+        {
+          "name": "authorization",
+          "in": "header",
+          "required": false,
+          "type": "string|null",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        }
+      ],
+      "request_schema": "GoalCreate",
+      "response_schema": "GoalProgressOut",
+      "status_codes": [
+        "200",
+        "422"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/goals/{year}",
+      "operation_id": "get_goal_progress_api_goals__year__get",
+      "summary": "Get Goal Progress",
+      "req_ids": [
+        "FR-17"
+      ],
+      "params": [
+        {
+          "name": "year",
+          "in": "path",
+          "required": true,
+          "type": "integer",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        },
+        {
+          "name": "authorization",
+          "in": "header",
+          "required": false,
+          "type": "string|null",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        }
+      ],
+      "request_schema": null,
+      "response_schema": "GoalProgressOut",
+      "status_codes": [
+        "200",
+        "422"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/stats",
+      "operation_id": "get_stats_api_stats_get",
+      "summary": "Get Stats",
+      "req_ids": [
+        "FR-18"
+      ],
+      "params": [
+        {
+          "name": "year",
+          "in": "query",
+          "required": false,
+          "type": "integer",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        },
+        {
+          "name": "authorization",
+          "in": "header",
+          "required": false,
+          "type": "string|null",
+          "default": null,
+          "enum": null,
+          "constraints": {}
+        }
+      ],
+      "request_schema": null,
+      "response_schema": "StatsOut",
+      "status_codes": [
+        "200",
+        "422"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/dev/reset-seed",
+      "operation_id": "reset_seed_api_dev_reset_seed_post",
+      "summary": "Reset Seed",
+      "req_ids": [
+        "NFR-04"
+      ],
+      "params": [],
+      "request_schema": null,
+      "response_schema": null,
+      "status_codes": [
+        "200"
+      ]
+    }
+  ],
+  "schemas": [
+    {
+      "name": "BookCreate",
+      "fields": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "author",
+          "type": "string",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "isbn",
+          "type": "string",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "genre",
+          "type": "string|null",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "pages",
+          "type": "integer|null",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "constraints": {
+            "exclusiveMinimum": 0.0
+          }
+        },
+        {
+          "name": "published_year",
+          "type": "integer|null",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "cover_url",
+          "type": "string|null",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        }
+      ]
+    },
+    {
+      "name": "BookOut",
+      "fields": [
+        {
+          "name": "id",
+          "type": "integer",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "author",
+          "type": "string",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "isbn",
+          "type": "string|null",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "genre",
+          "type": "string|null",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "pages",
+          "type": "integer|null",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "published_year",
+          "type": "integer|null",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "cover_url",
+          "type": "string|null",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "status",
+          "type": "ReadingStatus",
+          "required": true,
+          "enum": [
+            "want_to_read",
+            "reading",
+            "finished",
+            "abandoned"
+          ],
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "current_page",
+          "type": "integer|null",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "percent_complete",
+          "type": "integer|null",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "rating",
+          "type": "integer|null",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "review",
+          "type": "string|null",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "finished_at",
+          "type": "string|null",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {
+            "format": "date-time"
+          }
+        },
+        {
+          "name": "created_at",
+          "type": "string",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {
+            "format": "date-time"
+          }
+        },
+        {
+          "name": "updated_at",
+          "type": "string",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {
+            "format": "date-time"
+          }
+        },
+        {
+          "name": "shelf_ids",
+          "type": "array",
+          "required": false,
+          "enum": null,
+          "default": [],
+          "constraints": {}
+        },
+        {
+          "name": "tags",
+          "type": "array",
+          "required": false,
+          "enum": null,
+          "default": [],
+          "constraints": {}
+        }
+      ]
+    },
+    {
+      "name": "BookUpdate",
+      "fields": [
+        {
+          "name": "title",
+          "type": "string|null",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "author",
+          "type": "string|null",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "isbn",
+          "type": "string|null",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "genre",
+          "type": "string|null",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "pages",
+          "type": "integer|null",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "constraints": {
+            "exclusiveMinimum": 0.0
+          }
+        },
+        {
+          "name": "published_year",
+          "type": "integer|null",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "cover_url",
+          "type": "string|null",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        }
+      ]
+    },
+    {
+      "name": "GoalCreate",
+      "fields": [
+        {
+          "name": "year",
+          "type": "integer",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "target_books",
+          "type": "integer",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {
+            "maximum": 1000.0,
+            "exclusiveMinimum": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "GoalProgressOut",
+      "fields": [
+        {
+          "name": "year",
+          "type": "integer",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "goal_set",
+          "type": "boolean",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "target_books",
+          "type": "integer|null",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "books_read",
+          "type": "integer",
+          "required": false,
+          "enum": null,
+          "default": 0,
+          "constraints": {}
+        },
+        {
+          "name": "percent_complete",
+          "type": "integer|null",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        }
+      ]
+    },
+    {
+      "name": "HTTPValidationError",
+      "fields": [
+        {
+          "name": "detail",
+          "type": "array",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        }
+      ]
+    },
+    {
+      "name": "LoginRequest",
+      "fields": [
+        {
+          "name": "email",
+          "type": "string",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {
+            "format": "email"
+          }
+        },
+        {
+          "name": "password",
+          "type": "string",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        }
+      ]
+    },
+    {
+      "name": "PaginatedBooks",
+      "fields": [
+        {
+          "name": "items",
+          "type": "array",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "total_count",
+          "type": "integer",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "page",
+          "type": "integer",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "page_size",
+          "type": "integer",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "total_pages",
+          "type": "integer",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        }
+      ]
+    },
+    {
+      "name": "ProgressUpdate",
+      "fields": [
+        {
+          "name": "current_page",
+          "type": "integer",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {
+            "minimum": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "RatingReviewUpdate",
+      "fields": [
+        {
+          "name": "rating",
+          "type": "integer|null",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "constraints": {
+            "minimum": 1.0,
+            "maximum": 5.0
+          }
+        },
+        {
+          "name": "review",
+          "type": "string|null",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "constraints": {
+            "maxLength": 2000
+          }
+        }
+      ]
+    },
+    {
+      "name": "ReadingStatus",
+      "fields": [
+        {
+          "name": "(enum)",
+          "type": "string",
+          "required": true,
+          "enum": [
+            "want_to_read",
+            "reading",
+            "finished",
+            "abandoned"
+          ],
+          "default": null,
+          "constraints": {}
+        }
+      ]
+    },
+    {
+      "name": "RegisterRequest",
+      "fields": [
+        {
+          "name": "email",
+          "type": "string",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {
+            "format": "email"
+          }
+        },
+        {
+          "name": "password",
+          "type": "string",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        }
+      ]
+    },
+    {
+      "name": "ShelfCreate",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {
+            "maxLength": 50
+          }
+        }
+      ]
+    },
+    {
+      "name": "ShelfOut",
+      "fields": [
+        {
+          "name": "id",
+          "type": "integer",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "book_count",
+          "type": "integer",
+          "required": false,
+          "enum": null,
+          "default": 0,
+          "constraints": {}
+        }
+      ]
+    },
+    {
+      "name": "StatsOut",
+      "fields": [
+        {
+          "name": "year",
+          "type": "integer",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "books_finished",
+          "type": "integer",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "pages_read",
+          "type": "integer",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "average_rating",
+          "type": "number|null",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "status_breakdown",
+          "type": "object",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        }
+      ]
+    },
+    {
+      "name": "StatusUpdate",
+      "fields": [
+        {
+          "name": "status",
+          "type": "ReadingStatus",
+          "required": true,
+          "enum": [
+            "want_to_read",
+            "reading",
+            "finished",
+            "abandoned"
+          ],
+          "default": null,
+          "constraints": {}
+        }
+      ]
+    },
+    {
+      "name": "TagsUpdate",
+      "fields": [
+        {
+          "name": "tags",
+          "type": "array",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        }
+      ]
+    },
+    {
+      "name": "TokenResponse",
+      "fields": [
+        {
+          "name": "access_token",
+          "type": "string",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "token_type",
+          "type": "string",
+          "required": false,
+          "enum": null,
+          "default": "bearer",
+          "constraints": {}
+        }
+      ]
+    },
+    {
+      "name": "ValidationError",
+      "fields": [
+        {
+          "name": "loc",
+          "type": "array",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "msg",
+          "type": "string",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "input",
+          "type": "any",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        },
+        {
+          "name": "ctx",
+          "type": "object",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "constraints": {}
+        }
+      ]
+    }
+  ],
+  "change_items": {
+    "cr_id": "CR-001",
+    "title": "Reading Flexibility and Book Lending",
+    "summary": "CR-001 asks for release 1.1 of Books Tracker to add half-star ratings, a Paused reading status, rename Abandoned to Did Not Finish, turn deletion into a restorable archive, show 25 books per page, add book lending (record a loan, mark it returned, list overdue loans, a 'Lent Out' shelf) and make search faster (0.2 s p95 at 500 books). It is split into 11 atomic change items. The CR does not say how these changes affect counts, totals, filters or existing data; those questions are listed below.",
+    "items": [
+      {
+        "id": "CHG-01",
+        "type": "Modify",
+        "title": "Half-star ratings",
+        "description": "Ratings move from whole stars 1-5 to half-star steps from 0.5 to 5.0. Existing ratings keep their value.",
+        "source_excerpt": "Readers can rate a book from half a star up to five stars, in half-star steps (0.5, 1.0, 1.5 … 5.0). Ratings that readers have already given keep their current value.",
+        "acceptance_criteria": [
+          "A finished book can be rated 3.5 and shows 3.5 afterwards.",
+          "0.5 and 5.0 are accepted.",
+          "3.3, 0 and values above 5 are refused with a clear message.",
+          "A rating of 4 given before the release still shows 4."
+        ],
+        "priority": "Must have"
+      },
+      {
+        "id": "CHG-02",
+        "type": "Add",
+        "title": "Paused reading status",
+        "description": "New status Paused. A book being read can be paused and later resumed; the current page is kept.",
+        "source_excerpt": "Add a new reading status called Paused. A reader who is reading a book can pause it, and can later pick it up again and carry on reading.",
+        "acceptance_criteria": [
+          "Reading -> Paused and Paused -> Reading are allowed.",
+          "current_page is unchanged while paused.",
+          "The library can be filtered to Paused books."
+        ],
+        "priority": "Must have"
+      },
+      {
+        "id": "CHG-03",
+        "type": "Rename",
+        "title": "Rename Abandoned to Did Not Finish",
+        "description": "The Abandoned status is renamed Did Not Finish everywhere readers see it; existing Abandoned books show as Did Not Finish. Behaviour (rating/review allowed) is unchanged.",
+        "source_excerpt": "Rename the Abandoned status to Did Not Finish everywhere readers see it. Books that readers have already marked as Abandoned should simply show as Did Not Finish.",
+        "acceptance_criteria": [
+          "No screen, filter or message shows 'Abandoned'.",
+          "A book Abandoned before the release shows as Did Not Finish.",
+          "A Did Not Finish book can be rated and reviewed.",
+          "The library can be filtered to Did Not Finish books."
+        ],
+        "priority": "Must have"
+      },
+      {
+        "id": "CHG-04",
+        "type": "Modify",
+        "title": "Deleting a book archives it",
+        "description": "Delete no longer removes the book permanently; it moves the book to an Archive. Archived books are excluded from the library list and search.",
+        "source_excerpt": "When a reader deletes a book, it is not removed for good. It moves to an Archive. Archived books no longer appear in the reader's library list or in search results.",
+        "acceptance_criteria": [
+          "After delete, the book is not in the library list or search.",
+          "Another reader still cannot archive the book."
+        ],
+        "priority": "Must have"
+      },
+      {
+        "id": "CHG-05",
+        "type": "Add",
+        "title": "View archive and restore a book",
+        "description": "Readers can list their archived books and restore one; it returns with rating, review, shelves, tags and progress intact.",
+        "source_excerpt": "The reader can see their archived books and restore any of them. A restored book comes back exactly as it was, with its rating, review, shelves, tags and reading progress.",
+        "acceptance_criteria": [
+          "The archived book is listed in the Archive.",
+          "Restore brings it back to the library unchanged.",
+          "Another reader cannot see or restore it."
+        ],
+        "priority": "Must have"
+      },
+      {
+        "id": "CHG-06",
+        "type": "Modify",
+        "title": "Default page size 25",
+        "description": "The library list shows 25 books per page by default instead of 20; readers can still choose another page size up to the existing maximum.",
+        "source_excerpt": "The library list shows 25 books per page by default, instead of 20. Readers who choose a different page size today can still do so.",
+        "acceptance_criteria": [
+          "30 books with no page size chosen: 25 on page 1, 5 on page 2.",
+          "An explicit page size up to the maximum still works."
+        ],
+        "priority": "Should have"
+      },
+      {
+        "id": "CHG-07",
+        "type": "Add",
+        "title": "Record a loan",
+        "description": "A reader records that a book was lent to a friend: borrower name, lend date, due date.",
+        "source_excerpt": "A reader can record that they have lent a book to a friend, with the friend's name, the date it was lent and the date it is due back.",
+        "acceptance_criteria": [
+          "A loan with name, lend date and due date is saved.",
+          "Name is required.",
+          "Due date cannot be before lend date.",
+          "Another reader cannot see or change the loan."
+        ],
+        "priority": "Should have"
+      },
+      {
+        "id": "CHG-08",
+        "type": "Add",
+        "title": "Mark a loan returned",
+        "description": "A reader marks a lent book as returned; it leaves the Lent Out shelf.",
+        "source_excerpt": "The reader can mark a lent book as returned.",
+        "acceptance_criteria": [
+          "After marking returned, the book leaves the Lent Out shelf.",
+          "A returned loan never appears as overdue."
+        ],
+        "priority": "Should have"
+      },
+      {
+        "id": "CHG-09",
+        "type": "Add",
+        "title": "Overdue loans list",
+        "description": "A reader sees loans whose due date has passed and that are not returned.",
+        "source_excerpt": "The reader can see a list of their overdue loans: books that are past their due date and have not been returned.",
+        "acceptance_criteria": [
+          "A past-due, unreturned loan is listed.",
+          "A returned loan is never listed."
+        ],
+        "priority": "Should have"
+      },
+      {
+        "id": "CHG-10",
+        "type": "Add",
+        "title": "Lent Out shelf",
+        "description": "Books currently lent out appear on a 'Lent Out' shelf.",
+        "source_excerpt": "Books that are currently lent out appear on a \"Lent Out\" shelf, so readers can see at a glance what is away from home.",
+        "acceptance_criteria": [
+          "A lent book appears on Lent Out.",
+          "A returned book leaves Lent Out."
+        ],
+        "priority": "Should have"
+      },
+      {
+        "id": "CHG-11",
+        "type": "NFR change",
+        "title": "Faster search",
+        "description": "Search p95 latency target tightens from 0.3 s to 0.2 s for a 500-book library.",
+        "source_excerpt": "For a library of 500 books, search results should come back within 0.2 seconds for 95% of searches, down from today's 0.3 seconds.",
+        "acceptance_criteria": [
+          "With 500 books, 95% of searches return within 0.2 s."
+        ],
+        "priority": "Should have"
+      }
+    ],
+    "ambiguities": [
+      {
+        "id": "AMB-01",
+        "chg_ids": [
+          "CHG-03"
+        ],
+        "question": "Is 'Abandoned' renamed only on screen, or also in the API and stored data?",
+        "why_it_matters": "Renaming the stored/API value is a breaking API change and needs a data migration; a label-only rename keeps the API stable but leaves 'abandoned' visible to API users.",
+        "default_assumption": "The value is renamed to did_not_finish in the API and data, existing rows are migrated, and 'abandoned' is no longer accepted."
+      },
+      {
+        "id": "AMB-02",
+        "chg_ids": [
+          "CHG-02",
+          "CHG-03"
+        ],
+        "question": "Which transitions are allowed from Paused? Can a paused book go straight to Did Not Finish or Finished?",
+        "why_it_matters": "Defines the state-transition test set and what the UI offers on a paused book.",
+        "default_assumption": "Paused -> Reading and Paused -> Did Not Finish are allowed; Paused -> Finished is not (resume first). Only Reading -> Paused enters Paused."
+      },
+      {
+        "id": "AMB-03",
+        "chg_ids": [
+          "CHG-02"
+        ],
+        "question": "Can reading progress be updated while a book is Paused?",
+        "why_it_matters": "Changes the progress rule, which today allows updates only in Reading.",
+        "default_assumption": "No. Progress updates are rejected while Paused; the current page is kept."
+      },
+      {
+        "id": "AMB-04",
+        "chg_ids": [
+          "CHG-04"
+        ],
+        "question": "Do archived books still count in the stats dashboard, reading-goal progress and shelf book counts?",
+        "why_it_matters": "The CR only says archived books leave lists and search. Stats, goal progress and shelf counts read every book today, so archiving a finished book would otherwise still count.",
+        "default_assumption": "Archived books are excluded from stats, goal progress and shelf counts until restored."
+      },
+      {
+        "id": "AMB-05",
+        "chg_ids": [
+          "CHG-04",
+          "CHG-05"
+        ],
+        "question": "Can an archived book still be opened, edited, re-statused or rated by its direct link?",
+        "why_it_matters": "Decides whether the book detail endpoint returns the archived book or 404, and whether edits are allowed.",
+        "default_assumption": "No. An archived book is only reachable through the Archive; normal detail returns 404 until it is restored."
+      },
+      {
+        "id": "AMB-06",
+        "chg_ids": [
+          "CHG-04",
+          "CHG-07"
+        ],
+        "question": "Can an archived book be lent out, and can a lent book be archived?",
+        "why_it_matters": "Interaction between two new features; affects validation rules and the Lent Out shelf.",
+        "default_assumption": "An archived book cannot be lent. A book with an open loan cannot be archived until it is returned."
+      },
+      {
+        "id": "AMB-07",
+        "chg_ids": [
+          "CHG-07"
+        ],
+        "question": "Can one book have more than one open loan at a time?",
+        "why_it_matters": "Physical books can only be in one place; affects validation and the overdue list.",
+        "default_assumption": "At most one open loan per book; a second loan is rejected until the first is returned."
+      },
+      {
+        "id": "AMB-08",
+        "chg_ids": [
+          "CHG-10"
+        ],
+        "question": "Is 'Lent Out' a real shelf readers can edit, or an automatic view? What if a reader already has a shelf called 'Lent Out'?",
+        "why_it_matters": "A real shelf would appear in shelf lists and toggles and collide with user shelf names; an automatic view does not.",
+        "default_assumption": "Lent Out is an automatic, read-only shelf derived from open loans. It cannot be added to or removed from by hand, and the name is reserved for new user shelves."
+      },
+      {
+        "id": "AMB-09",
+        "chg_ids": [
+          "CHG-01"
+        ],
+        "question": "Do the minimum-rating filter and the stats average follow half-star values?",
+        "why_it_matters": "The filter accepts integers 1-5 today; the stats average is rounded to 2 decimals.",
+        "default_assumption": "The filter accepts half-star values 0.5-5.0; the average keeps 2-decimal rounding."
+      },
+      {
+        "id": "AMB-10",
+        "chg_ids": [
+          "CHG-09"
+        ],
+        "question": "Is a loan due today overdue? Which time zone defines 'today'?",
+        "why_it_matters": "Boundary of the overdue rule.",
+        "default_assumption": "Overdue means due date is before today (UTC); a loan due today is not overdue."
+      },
+      {
+        "id": "AMB-11",
+        "chg_ids": [
+          "CHG-11"
+        ],
+        "question": "How is the 0.2 s search target measured?",
+        "why_it_matters": "The baseline measures in-process latency, not end-to-end; the method decides whether the target is met.",
+        "default_assumption": "Same method and dataset as the baseline performance test (500 books, in-process, p95 of 20 searches)."
+      },
+      {
+        "id": "AMB-12",
+        "chg_ids": [
+          "CHG-06"
+        ],
+        "question": "Does the 25-per-page default apply to the library screen as well as the API?",
+        "why_it_matters": "The library screen currently asks for 20 per page explicitly, so an API-only change would not be visible to readers.",
+        "default_assumption": "Yes; both the API default and the library screen use 25."
+      }
+    ]
+  },
+  "dependencies": [
+    {
+      "req_id": "FR-01",
+      "reads": [
+        "User.email"
+      ],
+      "writes": [
+        "User.email",
+        "User.password_hash"
+      ],
+      "states": [],
+      "endpoints": [
+        "POST /api/auth/register"
+      ],
+      "rationale": "Creates the account and issues a JWT.",
+      "inferred": false,
+      "confidence": "High"
+    },
+    {
+      "req_id": "FR-02",
+      "reads": [
+        "User.email",
+        "User.password_hash"
+      ],
+      "writes": [],
+      "states": [],
+      "endpoints": [
+        "POST /api/auth/login"
+      ],
+      "rationale": "Checks credentials and issues a JWT.",
+      "inferred": false,
+      "confidence": "High"
+    },
+    {
+      "req_id": "FR-03",
+      "reads": [],
+      "writes": [
+        "Book.*",
+        "Book.status=want_to_read"
+      ],
+      "states": [
+        "want_to_read"
+      ],
+      "endpoints": [
+        "POST /api/books"
+      ],
+      "rationale": "New books start in want_to_read.",
+      "inferred": false,
+      "confidence": "High"
+    },
+    {
+      "req_id": "FR-04",
+      "reads": [
+        "Book.*"
+      ],
+      "writes": [
+        "Book.title",
+        "Book.author",
+        "Book.isbn",
+        "Book.genre",
+        "Book.pages",
+        "Book.published_year",
+        "Book.cover_url"
+      ],
+      "states": [],
+      "endpoints": [
+        "PATCH /api/books/{book_id}"
+      ],
+      "rationale": "Edits descriptive fields; the PRD says rating rules apply to edits but the PATCH body has no rating field.",
+      "inferred": true,
+      "confidence": "Medium"
+    },
+    {
+      "req_id": "FR-05",
+      "reads": [
+        "Book.owner_id"
+      ],
+      "writes": [
+        "Book (row deleted)",
+        "BookShelf (rows deleted)",
+        "Tag (rows deleted)"
+      ],
+      "states": [],
+      "endpoints": [
+        "DELETE /api/books/{book_id}"
+      ],
+      "rationale": "Hard delete cascades to shelf links and tags; GET afterwards returns 404.",
+      "inferred": false,
+      "confidence": "High"
+    },
+    {
+      "req_id": "FR-06",
+      "reads": [
+        "Book.*",
+        "BookShelf.shelf_id",
+        "Tag.label"
+      ],
+      "writes": [],
+      "states": [],
+      "endpoints": [
+        "GET /api/books",
+        "GET /api/books/{book_id}"
+      ],
+      "rationale": "Lists every row owned by the user; there is no notion of hidden or archived rows.",
+      "inferred": true,
+      "confidence": "High"
+    },
+    {
+      "req_id": "FR-07",
+      "reads": [
+        "Book.status",
+        "Book.current_page"
+      ],
+      "writes": [
+        "Book.status",
+        "Book.current_page",
+        "Book.finished_at"
+      ],
+      "states": [
+        "want_to_read",
+        "reading",
+        "finished",
+        "abandoned"
+      ],
+      "endpoints": [
+        "POST /api/books/{book_id}/status"
+      ],
+      "rationale": "Transition graph is hard-coded; finished and abandoned are terminal and set finished_at.",
+      "inferred": false,
+      "confidence": "High"
+    },
+    {
+      "req_id": "FR-08",
+      "reads": [
+        "Book.status",
+        "Book.pages"
+      ],
+      "writes": [
+        "Book.current_page",
+        "Book.percent_complete"
+      ],
+      "states": [
+        "reading"
+      ],
+      "endpoints": [
+        "POST /api/books/{book_id}/progress"
+      ],
+      "rationale": "Progress is accepted only in reading.",
+      "inferred": false,
+      "confidence": "High"
+    },
+    {
+      "req_id": "FR-09",
+      "reads": [
+        "Book.status"
+      ],
+      "writes": [
+        "Book.rating"
+      ],
+      "states": [
+        "finished",
+        "abandoned"
+      ],
+      "endpoints": [
+        "POST /api/books/{book_id}/rating"
+      ],
+      "rationale": "Rating is an integer 1-5 stored in an Integer column; allowed only in terminal states.",
+      "inferred": false,
+      "confidence": "High"
+    },
+    {
+      "req_id": "FR-10",
+      "reads": [
+        "Book.status"
+      ],
+      "writes": [
+        "Book.review"
+      ],
+      "states": [
+        "finished",
+        "abandoned"
+      ],
+      "endpoints": [
+        "POST /api/books/{book_id}/rating"
+      ],
+      "rationale": "Review shares the rating endpoint and its terminal-state rule.",
+      "inferred": false,
+      "confidence": "High"
+    },
+    {
+      "req_id": "FR-11",
+      "reads": [
+        "Shelf.name",
+        "BookShelf"
+      ],
+      "writes": [
+        "Shelf"
+      ],
+      "states": [],
+      "endpoints": [
+        "POST /api/shelves",
+        "GET /api/shelves",
+        "DELETE /api/shelves/{shelf_id}"
+      ],
+      "rationale": "Shelf list shows book_count = count of BookShelf rows, including any book regardless of state.",
+      "inferred": true,
+      "confidence": "High"
+    },
+    {
+      "req_id": "FR-12",
+      "reads": [
+        "Book.owner_id",
+        "Shelf.owner_id"
+      ],
+      "writes": [
+        "BookShelf"
+      ],
+      "states": [],
+      "endpoints": [
+        "POST /api/books/{book_id}/shelves/{shelf_id}",
+        "DELETE /api/books/{book_id}/shelves/{shelf_id}"
+      ],
+      "rationale": "All shelves are user-managed; there is no system shelf.",
+      "inferred": true,
+      "confidence": "High"
+    },
+    {
+      "req_id": "FR-13",
+      "reads": [
+        "Tag.label"
+      ],
+      "writes": [
+        "Tag"
+      ],
+      "states": [],
+      "endpoints": [
+        "PUT /api/books/{book_id}/tags"
+      ],
+      "rationale": "Tags are rows linked to the book and cascade on delete.",
+      "inferred": false,
+      "confidence": "High"
+    },
+    {
+      "req_id": "FR-14",
+      "reads": [
+        "Book.title",
+        "Book.author",
+        "Book.isbn"
+      ],
+      "writes": [],
+      "states": [],
+      "endpoints": [
+        "GET /api/books"
+      ],
+      "rationale": "ILIKE search over all of the user's books; latency is bounded by NFR-02.",
+      "inferred": true,
+      "confidence": "High"
+    },
+    {
+      "req_id": "FR-15",
+      "reads": [
+        "Book.status",
+        "Book.genre",
+        "BookShelf.shelf_id",
+        "Book.rating"
+      ],
+      "writes": [],
+      "states": [
+        "want_to_read",
+        "reading",
+        "finished",
+        "abandoned"
+      ],
+      "endpoints": [
+        "GET /api/books"
+      ],
+      "rationale": "status filter is validated against the ReadingStatus enum; min_rating is an integer 1-5.",
+      "inferred": true,
+      "confidence": "High"
+    },
+    {
+      "req_id": "FR-16",
+      "reads": [
+        "Book.*"
+      ],
+      "writes": [],
+      "states": [],
+      "endpoints": [
+        "GET /api/books"
+      ],
+      "rationale": "page_size default 20 and max 100 come from config; the Library UI also hard-codes page_size 20.",
+      "inferred": true,
+      "confidence": "High"
+    },
+    {
+      "req_id": "FR-17",
+      "reads": [
+        "Book.status",
+        "Book.finished_at",
+        "ReadingGoal.target_books"
+      ],
+      "writes": [
+        "ReadingGoal"
+      ],
+      "states": [
+        "finished"
+      ],
+      "endpoints": [
+        "PUT /api/goals",
+        "GET /api/goals/{year}"
+      ],
+      "rationale": "books_read counts every owned book with status finished and finished_at in the year; nothing excludes hidden books.",
+      "inferred": true,
+      "confidence": "High"
+    },
+    {
+      "req_id": "FR-18",
+      "reads": [
+        "Book.status",
+        "Book.finished_at",
+        "Book.pages",
+        "Book.rating"
+      ],
+      "writes": [],
+      "states": [
+        "want_to_read",
+        "reading",
+        "finished",
+        "abandoned"
+      ],
+      "endpoints": [
+        "GET /api/stats"
+      ],
+      "rationale": "Stats loop over all owned books; status_breakdown keys are the raw enum values present.",
+      "inferred": true,
+      "confidence": "High"
+    },
+    {
+      "req_id": "NFR-01",
+      "reads": [
+        "User",
+        "Book.owner_id",
+        "Shelf.owner_id"
+      ],
+      "writes": [],
+      "states": [],
+      "endpoints": [
+        "(all authenticated endpoints)"
+      ],
+      "rationale": "Every endpoint must enforce JWT and owner-scoped 404; applies to any new endpoint.",
+      "inferred": true,
+      "confidence": "High"
+    },
+    {
+      "req_id": "NFR-02",
+      "reads": [
+        "Book.title",
+        "Book.author",
+        "Book.isbn"
+      ],
+      "writes": [],
+      "states": [],
+      "endpoints": [
+        "GET /api/books"
+      ],
+      "rationale": "300 ms p95 at 500 books, measured in-process.",
+      "inferred": false,
+      "confidence": "High"
+    },
+    {
+      "req_id": "NFR-03",
+      "reads": [],
+      "writes": [],
+      "states": [],
+      "endpoints": [
+        "(all endpoints)"
+      ],
+      "rationale": "Error shape {code, message, details}; applies to any new endpoint.",
+      "inferred": true,
+      "confidence": "High"
+    },
+    {
+      "req_id": "NFR-04",
+      "reads": [
+        "(seed dataset)"
+      ],
+      "writes": [
+        "(all tables)"
+      ],
+      "states": [],
+      "endpoints": [
+        "POST /api/dev/reset-seed"
+      ],
+      "rationale": "Fixed seed: priya has 5 books (one per status incl. abandoned, 2 finished this year, ratings 5,5,2), sam has 1.",
+      "inferred": false,
+      "confidence": "High"
+    },
+    {
+      "req_id": "NFR-05",
+      "reads": [
+        "Book.isbn",
+        "Book.rating"
+      ],
+      "writes": [],
+      "states": [],
+      "endpoints": [
+        "POST /api/books",
+        "POST /api/books/{book_id}/rating",
+        "GET /api/books",
+        "PUT /api/goals"
+      ],
+      "rationale": "Rating strictly integer 1-5; decimals rejected.",
+      "inferred": false,
+      "confidence": "High"
+    },
+    {
+      "req_id": "NFR-06",
+      "reads": [],
+      "writes": [],
+      "states": [],
+      "endpoints": [
+        "GET /health"
+      ],
+      "rationale": "Unauthenticated liveness.",
+      "inferred": false,
+      "confidence": "High"
+    }
+  ]
+}

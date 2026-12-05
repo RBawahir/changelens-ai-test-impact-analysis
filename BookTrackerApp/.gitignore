@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Node
+node_modules/
+dist/
+
+# App runtime data / local DBs (seeded/reset at runtime, not source)
+*.db
+*.db-journal
+
+# Env files with secrets (app/.env is a template without secrets; real
+# secrets are passed via environment variables, never committed)
+.env.local
+
+# Generated render artifacts from docx verification (not deliverables)
+docs/*.pdf
+docs/tcpage-*.jpg
+docs/prdpage-*.jpg
+
+# OS / editor cruft
+.DS_Store
+
+# Local virtual environment and test logs
+.venv/
+tests/ui/*.log

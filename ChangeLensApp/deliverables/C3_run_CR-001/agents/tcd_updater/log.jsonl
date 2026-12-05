@@ -1,0 +1,2 @@
+{"ts": "2026-12-05T04:08:40.358+00:00", "agent": "tcd_updater", "event": "llm_call", "provider": "demo", "model": null, "attempt": 1, "prompt_chars": 56039}
+{"ts": "2026-12-05T04:08:41.516+00:00", "agent": "tcd_updater", "event": "llm_done", "usage": {"input_tokens": 0, "output_tokens": 0, "total_tokens": 0}, "json_attempts": 1, "duration_s": 1.16, "model": "demo-replay"}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Settings · ChangeLens{% endblock %}
+{% block content %}
+<h1>Provider and model settings</h1>
+<p class="muted">Defaults for new runs; every run can override them. Settings and keys are stored only on this machine (<code>data/</code>, git-ignored). Environment variables take precedence over saved keys. Model list checked against vendor docs on {{ catalog_checked }}; use a custom model ID for anything newer.</p>
+<form id="settings" class="card">
+  <div class="grid3">
+    <div><label>Default provider</label><select name="provider" data-testid="settings-provider">
+      {% for p in providers %}<option value="{{ p.id }}" {% if settings.provider == p.id %}selected{% endif %}>{{ p.label }}</option>{% endfor %}</select></div>
+    <div><label>Temperature <span class="hint">(blank = provider default)</span></label><input type="number" step="0.1" min="0" max="2" name="temperature" value="{{ settings.temperature if settings.temperature is not none else '' }}" data-testid="settings-temperature"></div>
+    <div><label>Max tokens per call</label><input type="number" name="max_tokens" value="{{ settings.max_tokens }}" data-testid="settings-max-tokens"></div>
+  </div>
+  <h2>Anthropic API</h2>
+  <div class="grid3">
+    <div><label>Model</label><select name="model_anthropic" data-testid="anthropic-model">{% for m in models.anthropic %}<option value="{{ m.id }}" {% if settings.models.anthropic == m.id %}selected{% endif %}>{{ m.label }}</option>{% endfor %}</select></div>
+    <div><label>API key <span class="hint">({{ keys.anthropic.source }}{% if keys.anthropic.masked %}: {{ keys.anthropic.masked }}{% endif %})</span></label><input type="password" name="key_anthropic" autocomplete="off" placeholder="sk-ant-… (leave blank to keep)" data-testid="anthropic-key"></div>
+    <div><label>&nbsp;</label><div class="row"><button type="button" class="secondary" data-test="anthropic" data-testid="test-anthropic">Test connection</button><button type="button" class="secondary" data-clear="anthropic">Forget saved key</button></div></div>
+  </div>
+  <h2>OpenAI API</h2>
+  <div class="grid3">
+    <div><label>Model</label><select name="model_openai" data-testid="openai-model">{% for m in models.openai %}<option value="{{ m.id }}" {% if settings.models.openai == m.id %}selected{% endif %}>{{ m.label }}</option>{% endfor %}</select></div>
+    <div><label>API key <span class="hint">({{ keys.openai.source }}{% if keys.openai.masked %}: {{ keys.openai.masked }}{% endif %})</span></label><input type="password" name="key_openai" autocomplete="off" placeholder="sk-… (leave blank to keep)" data-testid="openai-key"></div>
+    <div><label>&nbsp;</label><div class="row"><button type="button" class="secondary" data-test="openai" data-testid="test-openai">Test connection</button><button type="button" class="secondary" data-clear="openai">Forget saved key</button></div></div>
+  </div>
+  <h2>Claude CLI <span class="hint">(uses your Claude sign-in; no API key)</span></h2>
+  <div class="grid3">
+    <div><label>Model</label><select name="model_cli" data-testid="cli-model">{% for m in models['claude-cli'] %}<option value="{{ m.id }}" {% if settings.models['claude-cli'] == m.id %}selected{% endif %}>{{ m.label }}</option>{% endfor %}</select></div>
+    <div><label>Path to <code>claude</code> <span class="hint">(blank = find on PATH)</span></label><input type="text" name="claude_cli_path" value="{{ settings.claude_cli_path }}" data-testid="cli-path"></div>
+    <div><label>&nbsp;</label><button type="button" class="secondary" data-test="claude-cli" data-testid="test-cli">Test connection</button></div>
+  </div>
+  <h2>Custom model and gates</h2>
+  <div class="grid3">
+    <div><label>Custom model ID <span class="hint">(applies to the default provider; overrides the list)</span></label><input type="text" name="custom_model" value="{{ settings.custom_model }}" data-testid="custom-model"></div>
+    <div><label>Demo Mode streaming delay (s per chunk)</label><input type="number" step="0.01" name="demo_delay" value="{{ settings.demo_delay }}" data-testid="demo-delay"></div>
+    <div><label>Default gates</label>
+      <label class="row" style="font-weight:400"><input type="checkbox" name="gate_1" {% if settings.gates.gate_1 %}checked{% endif %}> Gate 1 (change items)</label>
+      <label class="row" style="font-weight:400"><input type="checkbox" checked disabled> Gate 2 (Impact Report, mandatory)</label>
+      <label class="row" style="font-weight:400"><input type="checkbox" name="gate_3" {% if settings.gates.gate_3 %}checked{% endif %}> Gate 3 (TCD v1.1)</label></div>
+  </div>
+  <div class="row" style="margin-top:14px"><button type="submit" data-testid="save-settings">Save settings</button><span id="msg"></span></div>
+</form>
+<script>
+const f = document.getElementById('settings'), msg = document.getElementById('msg');
+function payload(){ return {provider: f.provider.value, temperature: f.temperature.value, max_tokens: f.max_tokens.value,
+  models: {anthropic: f.model_anthropic.value, openai: f.model_openai.value, 'claude-cli': f.model_cli.value},
+  custom_model: f.custom_model.value, claude_cli_path: f.claude_cli_path.value, demo_delay: parseFloat(f.demo_delay.value||'0'),
+  gates: {gate_1: f.gate_1.checked, gate_3: f.gate_3.checked},
+  api_keys: {anthropic: f.key_anthropic.value, openai: f.key_openai.value}}; }
+f.onsubmit = async e => { e.preventDefault(); const r = await fetch('/api/settings', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload())});
+  msg.innerHTML = r.ok ? '<span class="msg ok" data-testid="settings-saved">Saved.</span>' : '<span class="msg err">Could not save.</span>'; f.key_anthropic.value=''; f.key_openai.value=''; setTimeout(()=>location.reload(), 600); };
+document.querySelectorAll('[data-clear]').forEach(b => b.onclick = async () => { const k = {}; k[b.dataset.clear] = '__clear__';
+  await fetch('/api/settings', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({api_keys: k})}); location.reload(); });
+document.querySelectorAll('[data-test]').forEach(b => b.onclick = async () => { const p = b.dataset.test;
+  if (p !== 'claude-cli') await fetch('/api/settings', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload())});
+  msg.innerHTML = 'Testing ' + p + '…'; const model = {anthropic: f.model_anthropic.value, openai: f.model_openai.value, 'claude-cli': f.model_cli.value}[p];
+  const r = await fetch('/api/settings/test', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({provider: p, model})});
+  const j = await r.json(); msg.innerHTML = `<span class="msg ${j.ok?'ok':'err'}" data-testid="connection-result">${j.message}</span>`; });
+</script>
+{% endblock %}

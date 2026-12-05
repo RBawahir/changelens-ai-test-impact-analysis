@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TcdUpdateDraft",
+  "type": "object",
+  "properties": {
+    "modified": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "tc_id": {
+            "type": "string",
+            "pattern": "^TC-\\d+$"
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "preconditions": {
+                "type": "string"
+              },
+              "steps": {
+                "type": "string"
+              },
+              "test_data": {
+                "type": "string"
+              },
+              "expected": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "revision_note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "tc_id",
+          "fields",
+          "revision_note"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "new": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "new_id": {
+            "type": "string",
+            "pattern": "^NTC-\\d+$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "req_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(FR|NFR)-\\d+$"
+            }
+          },
+          "area": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "string"
+          },
+          "preconditions": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "string"
+          },
+          "test_data": {
+            "type": "string"
+          },
+          "expected": {
+            "type": "string"
+          },
+          "planned_test_ref": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "new_id",
+          "title",
+          "req_ids",
+          "area",
+          "type",
+          "priority",
+          "preconditions",
+          "steps",
+          "test_data",
+          "expected",
+          "planned_test_ref"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "retired": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "tc_id": {
+            "type": "string",
+            "pattern": "^TC-\\d+$"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "tc_id",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "modified",
+    "new",
+    "retired"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,411 @@
+{
+ "task": "requirement_impact",
+ "curated": true,
+ "response": {
+  "impacts": [
+   {
+    "impact_id": "IMP-R-01",
+    "req_id": "FR-01",
+    "v10_text": "",
+    "change_type": "Not impacted",
+    "chg_ids": [],
+    "v11_text": null,
+    "rationale": "Registration does not read or write any data the CR changes.",
+    "confidence": "High",
+    "inferred": false
+   },
+   {
+    "impact_id": "IMP-R-02",
+    "req_id": "FR-02",
+    "v10_text": "",
+    "change_type": "Not impacted",
+    "chg_ids": [],
+    "v11_text": null,
+    "rationale": "Login is unaffected.",
+    "confidence": "High",
+    "inferred": false
+   },
+   {
+    "impact_id": "IMP-R-03",
+    "req_id": "FR-03",
+    "v10_text": "",
+    "change_type": "Regression-only",
+    "chg_ids": [
+     "CHG-01"
+    ],
+    "v11_text": null,
+    "rationale": "Adding a book is unchanged (still starts in want_to_read), but the Book schema gains fields (rating type, archive and loan data); re-run creation tests.",
+    "confidence": "Medium",
+    "inferred": true
+   },
+   {
+    "impact_id": "IMP-R-04",
+    "req_id": "FR-04",
+    "v10_text": "",
+    "change_type": "Regression-only",
+    "chg_ids": [
+     "CHG-01",
+     "CHG-04"
+    ],
+    "v11_text": null,
+    "rationale": "The text says rating rules apply to edits, but the edit endpoint has no rating field, so half-stars do not change edit behaviour. Editing archived books is covered by AMB-05.",
+    "confidence": "Medium",
+    "inferred": true
+   },
+   {
+    "impact_id": "IMP-R-05",
+    "req_id": "FR-05",
+    "v10_text": "",
+    "change_type": "Modified",
+    "chg_ids": [
+     "CHG-04"
+    ],
+    "v11_text": "Given a logged-in user and a book they own, When they request deletion, Then the book is archived (not permanently removed): it keeps its rating, review, progress, shelf links and tags, disappears from the library list and search, and HTTP 204 is returned. Given a book belonging to another user, When deletion is attempted, Then HTTP 404 is returned. A book with an open loan cannot be archived until it is returned (HTTP 409).",
+    "rationale": "Delete changes from hard delete to archive.",
+    "confidence": "High",
+    "inferred": false
+   },
+   {
+    "impact_id": "IMP-R-06",
+    "req_id": "FR-06",
+    "v10_text": "",
+    "change_type": "Modified",
+    "chg_ids": [
+     "CHG-04",
+     "CHG-07"
+    ],
+    "v11_text": "Given a logged-in user, When they request their book list or a single book by ID, Then only books they own that are not archived are returned (an archived book's detail returns HTTP 404 until restored), including computed fields (current shelves, current tags, current open loan).",
+    "rationale": "Lists and detail must exclude archived books; book responses gain loan information.",
+    "confidence": "High",
+    "inferred": false
+   },
+   {
+    "impact_id": "IMP-R-07",
+    "req_id": "FR-07",
+    "v10_text": "",
+    "change_type": "Modified",
+    "chg_ids": [
+     "CHG-02",
+     "CHG-03"
+    ],
+    "v11_text": "The valid states are want_to_read, reading, paused, finished, did_not_finish. Valid transitions: want_to_read → reading, reading → paused, paused → reading, paused → did_not_finish, reading → finished, reading → did_not_finish. All other transitions are rejected with HTTP 422. Given a book moves into reading, When no prior progress exists, Then current_page initializes to 0; a book resumed from paused keeps its current_page. Given a book moves into finished or did_not_finish, Then finished_at is set to the current UTC timestamp. Existing abandoned books are migrated to did_not_finish.",
+    "rationale": "New Paused state and transitions; Abandoned renamed to Did Not Finish (per AMB-01/AMB-02 defaults).",
+    "confidence": "High",
+    "inferred": false
+   },
+   {
+    "impact_id": "IMP-R-08",
+    "req_id": "FR-08",
+    "v10_text": "",
+    "change_type": "Indirectly impacted",
+    "chg_ids": [
+     "CHG-02"
+    ],
+    "v11_text": null,
+    "rationale": "Progress is allowed only in reading. Paused is a new non-reading state, so progress must be rejected while paused and the current page kept (AMB-03). Found through the state dependency of FR-08 on Book.status.",
+    "confidence": "Medium",
+    "inferred": true
+   },
+   {
+    "impact_id": "IMP-R-09",
+    "req_id": "FR-09",
+    "v10_text": "",
+    "change_type": "Modified",
+    "chg_ids": [
+     "CHG-01",
+     "CHG-03"
+    ],
+    "v11_text": "Given a book in finished or did_not_finish status, When the user sets a rating, Then it must be a multiple of 0.5 from 0.5 to 5.0; any other value (including 0, 3.3 and values above 5) is rejected with HTTP 422. Ratings given before v1.1 keep their value. Given a book not in a terminal status, When a rating is attempted, Then it is rejected with HTTP 422.",
+    "rationale": "Half-star scale and the renamed terminal status.",
+    "confidence": "High",
+    "inferred": false
+   },
+   {
+    "impact_id": "IMP-R-10",
+    "req_id": "FR-10",
+    "v10_text": "",
+    "change_type": "Indirectly impacted",
+    "chg_ids": [
+     "CHG-03"
+    ],
+    "v11_text": null,
+    "rationale": "Review is allowed in finished or abandoned; the precondition now reads finished or did_not_finish. Text change only through the rename.",
+    "confidence": "High",
+    "inferred": true
+   },
+   {
+    "impact_id": "IMP-R-11",
+    "req_id": "FR-11",
+    "v10_text": "",
+    "change_type": "Indirectly impacted",
+    "chg_ids": [
+     "CHG-04",
+     "CHG-10"
+    ],
+    "v11_text": null,
+    "rationale": "Shelf book counts read every BookShelf row, so archived books would still be counted (AMB-04). The automatic 'Lent Out' shelf could collide with a user shelf of the same name (AMB-08).",
+    "confidence": "Medium",
+    "inferred": true
+   },
+   {
+    "impact_id": "IMP-R-12",
+    "req_id": "FR-12",
+    "v10_text": "",
+    "change_type": "Indirectly impacted",
+    "chg_ids": [
+     "CHG-10",
+     "CHG-04"
+    ],
+    "v11_text": null,
+    "rationale": "Today every shelf is user-managed. Lent Out is system-managed and must not be toggled by hand; archived books should not be added to shelves.",
+    "confidence": "Medium",
+    "inferred": true
+   },
+   {
+    "impact_id": "IMP-R-13",
+    "req_id": "FR-13",
+    "v10_text": "",
+    "change_type": "Regression-only",
+    "chg_ids": [
+     "CHG-05"
+    ],
+    "v11_text": null,
+    "rationale": "Tags must survive archive and restore; tagging itself is unchanged.",
+    "confidence": "High",
+    "inferred": true
+   },
+   {
+    "impact_id": "IMP-R-14",
+    "req_id": "FR-14",
+    "v10_text": "",
+    "change_type": "Modified",
+    "chg_ids": [
+     "CHG-04",
+     "CHG-11"
+    ],
+    "v11_text": "Given a q query parameter, When supplied, Then the user's non-archived books whose title, author, or ISBN contains the (case-insensitive) search term are returned.",
+    "rationale": "Search must exclude archived books and is subject to the tighter latency target.",
+    "confidence": "High",
+    "inferred": false
+   },
+   {
+    "impact_id": "IMP-R-15",
+    "req_id": "FR-15",
+    "v10_text": "",
+    "change_type": "Modified",
+    "chg_ids": [
+     "CHG-01",
+     "CHG-02",
+     "CHG-03"
+    ],
+    "v11_text": "Given any combination of status (want_to_read, reading, paused, finished, did_not_finish), genre, shelf_id, and min_rating (0.5-5.0 in half-star steps) query parameters, When supplied, Then results are restricted to non-archived books matching all supplied filters simultaneously (logical AND).",
+    "rationale": "Status filter values change and min_rating becomes half-star.",
+    "confidence": "High",
+    "inferred": true
+   },
+   {
+    "impact_id": "IMP-R-16",
+    "req_id": "FR-16",
+    "v10_text": "",
+    "change_type": "Modified",
+    "chg_ids": [
+     "CHG-06"
+    ],
+    "v11_text": "Given a sort parameter (title, author, date_added, date_finished, or rating) and page/page_size parameters (defaults: page=1, page_size=25, max 100), When supplied, Then the correctly sorted and paginated slice is returned along with total_count, page, page_size, and total_pages; a page_size above 100 is rejected with HTTP 422.",
+    "rationale": "Default page size 20 → 25.",
+    "confidence": "High",
+    "inferred": false
+   },
+   {
+    "impact_id": "IMP-R-17",
+    "req_id": "FR-17",
+    "v10_text": "",
+    "change_type": "Indirectly impacted",
+    "chg_ids": [
+     "CHG-04",
+     "CHG-03"
+    ],
+    "v11_text": null,
+    "rationale": "books_read counts every finished book. An archived finished book would still count towards the goal unless excluded (AMB-04). Did Not Finish books must stay excluded after the rename. Found through FR-17 reading Book.status and finished_at with no archive filter.",
+    "confidence": "Medium",
+    "inferred": true
+   },
+   {
+    "impact_id": "IMP-R-18",
+    "req_id": "FR-18",
+    "v10_text": "",
+    "change_type": "Indirectly impacted",
+    "chg_ids": [
+     "CHG-01",
+     "CHG-02",
+     "CHG-03",
+     "CHG-04"
+    ],
+    "v11_text": null,
+    "rationale": "status_breakdown keys are raw enum values: 'abandoned' becomes 'did_not_finish' and 'paused' appears. Average rating now averages half-stars. Archived books would still be counted (AMB-04).",
+    "confidence": "High",
+    "inferred": true
+   },
+   {
+    "impact_id": "IMP-R-19",
+    "req_id": "NFR-01",
+    "v10_text": "",
+    "change_type": "Indirectly impacted",
+    "chg_ids": [
+     "CHG-05",
+     "CHG-07",
+     "CHG-08",
+     "CHG-09"
+    ],
+    "v11_text": null,
+    "rationale": "New archive, restore and loan endpoints must enforce JWT and return 404 (never 403) for other users' data.",
+    "confidence": "High",
+    "inferred": true
+   },
+   {
+    "impact_id": "IMP-R-20",
+    "req_id": "NFR-02",
+    "v10_text": "",
+    "change_type": "Modified",
+    "chg_ids": [
+     "CHG-11"
+    ],
+    "v11_text": "The book-list/search endpoint responds within 200ms at the 95th percentile for a library of up to 500 books (archived books excluded from results), measured under the baseline load-test configuration documented in the test plan.",
+    "rationale": "Target tightens from 300 ms to 200 ms; the archive filter adds work to the same query.",
+    "confidence": "High",
+    "inferred": false
+   },
+   {
+    "impact_id": "IMP-R-21",
+    "req_id": "NFR-03",
+    "v10_text": "",
+    "change_type": "Regression-only",
+    "chg_ids": [
+     "CHG-07"
+    ],
+    "v11_text": null,
+    "rationale": "New endpoints must use the same error JSON shape.",
+    "confidence": "High",
+    "inferred": true
+   },
+   {
+    "impact_id": "IMP-R-22",
+    "req_id": "NFR-04",
+    "v10_text": "",
+    "change_type": "Indirectly impacted",
+    "chg_ids": [
+     "CHG-02",
+     "CHG-04",
+     "CHG-07"
+    ],
+    "v11_text": null,
+    "rationale": "New features need seed data (paused, archived, loans) and data-testids on new UI. Changing the existing seeded users' books would break count-based tests; add new seed data without changing the existing counts.",
+    "confidence": "Medium",
+    "inferred": true
+   },
+   {
+    "impact_id": "IMP-R-23",
+    "req_id": "NFR-05",
+    "v10_text": "",
+    "change_type": "Modified",
+    "chg_ids": [
+     "CHG-01",
+     "CHG-07"
+    ],
+    "v11_text": "ISBN-10 and ISBN-13 values are checksum-validated. Rating is a multiple of 0.5 in the closed range 0.5-5.0; any other value is rejected. A loan's due date may not be before its lend date. page_size above 100 and target_books above 1000 are rejected with HTTP 422.",
+    "rationale": "Rating integrity rule changes; loan date rule is new.",
+    "confidence": "High",
+    "inferred": false
+   },
+   {
+    "impact_id": "IMP-R-24",
+    "req_id": "NFR-06",
+    "v10_text": "",
+    "change_type": "Not impacted",
+    "chg_ids": [],
+    "v11_text": null,
+    "rationale": "Health endpoint unchanged.",
+    "confidence": "High",
+    "inferred": false
+   }
+  ],
+  "proposed_requirements": [
+   {
+    "impact_id": "IMP-R-25",
+    "id": "FR-19",
+    "title": "Archive view and restore",
+    "status": "proposed",
+    "chg_ids": [
+     "CHG-05",
+     "CHG-04"
+    ],
+    "text": "A logged-in user can list their archived books and restore any of them. A restored book returns to the library with its status, progress, rating, review, shelves and tags unchanged.",
+    "acceptance_criteria": [
+     "Given a user archived a book, When they open the Archive, Then the book is listed.",
+     "Given an archived book, When the user restores it, Then it appears in the library and search again, unchanged.",
+     "Given another user's archived book, When restore is attempted, Then HTTP 404 is returned."
+    ]
+   },
+   {
+    "impact_id": "IMP-R-26",
+    "id": "FR-20",
+    "title": "Record a loan",
+    "status": "proposed",
+    "chg_ids": [
+     "CHG-07"
+    ],
+    "text": "A logged-in user can record that a book they own was lent to a friend, with borrower name (required, max 100 characters), lend date and due date.",
+    "acceptance_criteria": [
+     "Given a non-archived book with no open loan, When a loan with borrower, lend date and due date is recorded, Then HTTP 201 and the loan is open.",
+     "Given a due date before the lend date or an empty borrower, Then HTTP 422.",
+     "Given a book with an open loan, When another loan is recorded, Then HTTP 409.",
+     "Given an archived book, When a loan is recorded, Then it is rejected."
+    ]
+   },
+   {
+    "impact_id": "IMP-R-27",
+    "id": "FR-21",
+    "title": "Mark a loan returned",
+    "status": "proposed",
+    "chg_ids": [
+     "CHG-08"
+    ],
+    "text": "A logged-in user can mark an open loan as returned, recording the return date.",
+    "acceptance_criteria": [
+     "Given an open loan, When it is marked returned, Then returned_at is set and the book leaves the Lent Out shelf.",
+     "Given an already returned loan, When it is marked returned again, Then HTTP 409."
+    ]
+   },
+   {
+    "impact_id": "IMP-R-28",
+    "id": "FR-22",
+    "title": "Overdue loans",
+    "status": "proposed",
+    "chg_ids": [
+     "CHG-09"
+    ],
+    "text": "A logged-in user can list their overdue loans: open loans whose due date is before today (UTC).",
+    "acceptance_criteria": [
+     "Given an open loan due yesterday, Then it is listed as overdue.",
+     "Given an open loan due today, Then it is not overdue.",
+     "Given a returned loan, Then it is never overdue."
+    ]
+   },
+   {
+    "impact_id": "IMP-R-29",
+    "id": "FR-23",
+    "title": "Lent Out shelf",
+    "status": "proposed",
+    "chg_ids": [
+     "CHG-10"
+    ],
+    "text": "Books with an open loan appear on an automatic, read-only 'Lent Out' shelf. Users cannot add books to it or remove books from it by hand, and cannot create a user shelf with that name.",
+    "acceptance_criteria": [
+     "Given a book with an open loan, Then it appears on Lent Out.",
+     "Given the loan is returned, Then it leaves Lent Out.",
+     "Given a user creates a shelf named 'Lent Out', Then HTTP 409."
+    ]
+   }
+  ]
+ }
+}

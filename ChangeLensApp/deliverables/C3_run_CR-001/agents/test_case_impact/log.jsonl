@@ -1,0 +1,4 @@
+{"ts": "2026-12-05T03:39:04.956+00:00", "agent": "test_case_impact", "event": "llm_call", "provider": "demo", "model": null, "attempt": 1, "prompt_chars": 75403}
+{"ts": "2026-12-05T03:39:07.042+00:00", "agent": "test_case_impact", "event": "llm_done", "usage": {"input_tokens": 0, "output_tokens": 0, "total_tokens": 0}, "json_attempts": 1, "duration_s": 2.09, "model": "demo-replay"}
+{"ts": "2026-12-05T03:39:07.719+00:00", "agent": "test_case_impact", "event": "llm_call", "provider": "demo", "model": null, "attempt": 2, "prompt_chars": 75576}
+{"ts": "2026-12-05T03:39:09.876+00:00", "agent": "test_case_impact", "event": "llm_done", "usage": {"input_tokens": 0, "output_tokens": 0, "total_tokens": 0}, "json_attempts": 1, "duration_s": 2.16, "model": "demo-replay"}

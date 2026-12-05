@@ -1,0 +1,287 @@
+{
+  "items": [
+    {
+      "file": "api/test_books_crud.py",
+      "function": "test_delete_own_book",
+      "tc_ids": [
+        "TC-009"
+      ],
+      "action": "Removal",
+      "detail": "Remove (TC-009 retired). Archive behaviour moves to tests/api/test_archive.py (NTC-10).",
+      "effort_hours": 0.25
+    },
+    {
+      "file": "api/test_status_progress.py",
+      "function": "test_valid_transitions",
+      "tc_ids": [
+        "TC-012"
+      ],
+      "action": "Assertion change",
+      "detail": "Replace status 'abandoned' with 'did_not_finish'; add reading → paused → reading and check current_page is kept.",
+      "effort_hours": 0.75
+    },
+    {
+      "file": "api/test_status_progress.py",
+      "function": "test_invalid_transitions_rejected",
+      "tc_ids": [
+        "TC-013"
+      ],
+      "action": "Assertion change",
+      "detail": "Add want_to_read → paused, paused → finished and status=abandoned cases.",
+      "effort_hours": 0.5
+    },
+    {
+      "file": "api/test_status_progress.py",
+      "function": "test_progress_rejected_when_not_reading",
+      "tc_ids": [
+        "TC-015"
+      ],
+      "action": "Assertion change",
+      "detail": "Add a paused book; assert invalid_state and current_page unchanged.",
+      "effort_hours": 0.5
+    },
+    {
+      "file": "api/test_rating_review.py",
+      "function": "test_set_valid_rating",
+      "tc_ids": [
+        "TC-016"
+      ],
+      "action": "Test data change",
+      "detail": "Add rating=4.5.",
+      "effort_hours": 0.25
+    },
+    {
+      "file": "api/test_rating_review.py",
+      "function": "test_rating_rejected_out_of_range_or_wrong_state",
+      "tc_ids": [
+        "TC-017"
+      ],
+      "action": "Test data change",
+      "detail": "Add 0, 3.3 and 5.5 to the invalid values.",
+      "effort_hours": 0.25
+    },
+    {
+      "file": "api/test_search_filter_sort.py",
+      "function": "test_pagination_default_and_max",
+      "tc_ids": [
+        "TC-027"
+      ],
+      "action": "Assertion change",
+      "detail": "Assert page_size == 25.",
+      "effort_hours": 0.1
+    },
+    {
+      "file": "api/test_goal_stats.py",
+      "function": "test_stats_dashboard_totals",
+      "tc_ids": [
+        "TC-030"
+      ],
+      "action": "Assertion change",
+      "detail": "status_breakdown key 'abandoned' → 'did_not_finish'.",
+      "effort_hours": 0.1
+    },
+    {
+      "file": "api/test_performance.py",
+      "function": "test_search_latency_p95_under_target",
+      "tc_ids": [
+        "TC-053"
+      ],
+      "action": "Assertion change",
+      "detail": "Threshold 300 → 200 ms; archive 50 of the 500 fixture books and assert none is returned.",
+      "effort_hours": 0.5
+    },
+    {
+      "file": "ui/test_book_crud_ui.py",
+      "function": "test_delete_book_flow",
+      "tc_ids": [
+        "TC-041"
+      ],
+      "action": "Assertion change",
+      "detail": "After delete, open the Archive page and assert the book is listed.",
+      "effort_hours": 0.5
+    },
+    {
+      "file": "ui/test_library_ui.py",
+      "function": "test_library_lists_seeded_books",
+      "tc_ids": [
+        "TC-042"
+      ],
+      "action": "Assertion change",
+      "detail": "Expect the label 'Finished' instead of 'finished'.",
+      "effort_hours": 0.1
+    },
+    {
+      "file": "ui/test_library_ui.py",
+      "function": "test_filter_and_sort_controls",
+      "tc_ids": [
+        "TC-049"
+      ],
+      "action": "Assertion change",
+      "detail": "Assert filter options include paused and did_not_finish and not abandoned; select did_not_finish → 1 row.",
+      "effort_hours": 0.5
+    },
+    {
+      "file": "ui/test_library_ui.py",
+      "function": "test_pagination_controls",
+      "tc_ids": [
+        "TC-050"
+      ],
+      "action": "Test data change",
+      "detail": "Create 21 filler books instead of 20 so a second page exists at 25 per page.",
+      "effort_hours": 0.1
+    },
+    {
+      "file": "ui/test_status_ui.py",
+      "function": "test_only_valid_transitions_shown",
+      "tc_ids": [
+        "TC-043"
+      ],
+      "action": "Assertion change",
+      "detail": "Add a reading book (The Hobbit): expect status-to-paused, status-to-finished, status-to-did_not_finish; no status-to-abandoned.",
+      "effort_hours": 0.5
+    },
+    {
+      "file": "ui/test_status_ui.py",
+      "function": "test_rating_form_gated_by_status",
+      "tc_ids": [
+        "TC-045"
+      ],
+      "action": "Assertion change",
+      "detail": "Expect status label 'Finished'; enter 4.5 and assert it is shown.",
+      "effort_hours": 0.25
+    },
+    {
+      "file": "ui/test_shelves_ui.py",
+      "function": "test_create_and_toggle_shelf",
+      "tc_ids": [
+        "TC-046"
+      ],
+      "action": "No change",
+      "detail": "No change if Lent Out is not rendered as a toggle (AMB-08). If it is, select the toggle by shelf name instead of '.last'.",
+      "effort_hours": 0.0
+    },
+    {
+      "file": "api/conftest.py",
+      "function": "archived_book, open_loan (fixtures)",
+      "tc_ids": [
+        "NTC-10",
+        "NTC-11",
+        "NTC-17",
+        "NTC-19",
+        "NTC-27"
+      ],
+      "action": "New fixture",
+      "detail": "Fixtures that create an archived book and an open loan (with configurable due date) for the new API tests.",
+      "effort_hours": 0.75
+    },
+    {
+      "file": "api/test_rating_review.py",
+      "function": "test_half_star_boundaries_accepted / test_invalid_ratings_rejected / test_whole_star_ratings_preserved",
+      "tc_ids": [
+        "NTC-01",
+        "NTC-02",
+        "NTC-03"
+      ],
+      "action": "New test",
+      "detail": "Parametrized boundary tests for valid and invalid half-star ratings; migration check on seeded ratings.",
+      "effort_hours": 1.0
+    },
+    {
+      "file": "api/test_search_filter_sort.py",
+      "function": "test_min_rating_half_star / test_default_page_size_25",
+      "tc_ids": [
+        "NTC-04",
+        "NTC-16"
+      ],
+      "action": "New test",
+      "detail": "Half-star min_rating filter and page-size boundaries at 25/26/30 books.",
+      "effort_hours": 1.0
+    },
+    {
+      "file": "api/test_status_progress.py",
+      "function": "test_pause_resume_keeps_page / test_invalid_paused_transitions / test_did_not_finish / test_abandoned_migrated",
+      "tc_ids": [
+        "NTC-05",
+        "NTC-06",
+        "NTC-07",
+        "NTC-08"
+      ],
+      "action": "New test",
+      "detail": "State transition tests for Paused and Did Not Finish; migration check.",
+      "effort_hours": 1.5
+    },
+    {
+      "file": "api/test_archive.py",
+      "function": "test_delete_archives / test_restore_unchanged / test_cross_user_archive / test_shelf_counts_exclude_archived / test_archived_not_lendable",
+      "tc_ids": [
+        "NTC-10",
+        "NTC-11",
+        "NTC-12",
+        "NTC-15",
+        "NTC-27"
+      ],
+      "action": "New test",
+      "detail": "New file for archive and restore.",
+      "effort_hours": 2.5
+    },
+    {
+      "file": "api/test_goal_stats.py",
+      "function": "test_archived_excluded_from_stats_and_goal / test_breakdown_new_statuses",
+      "tc_ids": [
+        "NTC-13",
+        "NTC-14"
+      ],
+      "action": "New test",
+      "detail": "Archive, check stats and goal, restore, check again.",
+      "effort_hours": 1.0
+    },
+    {
+      "file": "api/test_lending.py",
+      "function": "test_record_loan / test_loan_validation / test_return_loan / test_overdue_boundaries / test_cross_user_loans / test_lent_out_reserved / test_new_endpoints_auth",
+      "tc_ids": [
+        "NTC-17",
+        "NTC-18",
+        "NTC-19",
+        "NTC-20",
+        "NTC-21",
+        "NTC-22",
+        "NTC-28"
+      ],
+      "action": "New test",
+      "detail": "New file for lending.",
+      "effort_hours": 3.5
+    },
+    {
+      "file": "api/test_performance.py",
+      "function": "test_search_latency_with_archive",
+      "tc_ids": [
+        "NTC-23"
+      ],
+      "action": "New test",
+      "detail": "Merged into the modified TC-053 test if preferred.",
+      "effort_hours": 0.5
+    },
+    {
+      "file": "ui/test_archive_lending_ui.py",
+      "function": "test_archive_restore_flow / test_lend_return_overdue_flow",
+      "tc_ids": [
+        "NTC-24",
+        "NTC-25"
+      ],
+      "action": "New test",
+      "detail": "New Playwright file; needs Archive and Loans pages with data-testids.",
+      "effort_hours": 3.0
+    },
+    {
+      "file": "ui/test_status_ui.py",
+      "function": "test_no_abandoned_text / test_half_star_rating_ui",
+      "tc_ids": [
+        "NTC-09",
+        "NTC-26"
+      ],
+      "action": "New test",
+      "detail": "Text scan for 'Abandoned'; half-star input.",
+      "effort_hours": 1.5
+    }
+  ]
+}

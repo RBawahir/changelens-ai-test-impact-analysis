@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TestCodeImpact",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "function": {
+            "type": "string"
+          },
+          "tc_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "action": {
+            "enum": [
+              "Assertion change",
+              "Test data change",
+              "New fixture",
+              "New test",
+              "Removal",
+              "No change"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          },
+          "effort_hours": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "file",
+          "function",
+          "tc_ids",
+          "action",
+          "detail",
+          "effort_hours"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "items"
+  ],
+  "additionalProperties": false
+}
